@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { estaPausadoHoje } from "@/lib/periodo";
+import { trabalhaHoje } from "@/lib/jornada";
 import { requireBarbeariaBySlug } from "@/lib/tenant";
 import { TotemForm } from "./totem-form";
 
@@ -12,11 +13,12 @@ export default async function TotemPage({ params }: { params: Promise<{ barbeari
   const [todosBarbeiros, configuracao] = await Promise.all([
     prisma.barbeiro.findMany({
       where: { ativo: true, barbeariaId: barbearia.id },
+      include: { jornadas: true },
       orderBy: { nome: "asc" },
     }),
     prisma.configuracaoTotem.findUnique({ where: { barbeariaId: barbearia.id } }),
   ]);
-  const barbeiros = todosBarbeiros.filter((b) => !estaPausadoHoje(b.pausadoEm));
+  const barbeiros = todosBarbeiros.filter((b) => !estaPausadoHoje(b.pausadoEm) && trabalhaHoje(b.jornadas));
 
   return (
     <div

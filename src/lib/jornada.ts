@@ -57,6 +57,18 @@ export function minutosDisponiveis(jornadas: JornadaDia[], inicio: Date, fim: Da
   return totalMin;
 }
 
+/**
+ * Se o barbeiro atende hoje, segundo a jornada cadastrada. Sem nenhum dia cadastrado, considera
+ * que atende todo dia (comportamento de antes de existir essa configuração — não quebra quem
+ * nunca configurou jornada). Com pelo menos um dia cadastrado, só os dias cadastrados contam:
+ * é assim que o dono marca "só trabalho sexta e sábado" e o totem/agenda escondem os outros dias
+ * sozinhos, sem precisar pausar manualmente todo dia.
+ */
+export function trabalhaHoje(jornadas: JornadaDia[], data: Date = new Date()): boolean {
+  if (jornadas.length === 0) return true;
+  return jornadas.some((j) => j.diaSemana === data.getDay());
+}
+
 /** Menor hora de abertura e maior hora de fechamento entre as jornadas informadas (de um ou mais barbeiros). */
 export function limitesJornada(jornadas: JornadaDia[]): { horaMin: number; horaMax: number } | null {
   if (jornadas.length === 0) return null;
