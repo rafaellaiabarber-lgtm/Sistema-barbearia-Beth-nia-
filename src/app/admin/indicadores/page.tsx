@@ -213,50 +213,49 @@ export default async function IndicadoresPage({
         </div>
       )}
 
-      <div className="overflow-x-auto bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-sm">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-neutral-200 dark:border-neutral-800 text-left text-neutral-500 dark:text-neutral-400">
-              <th className="p-3 font-medium">Barbeiro</th>
-              <th className="p-3 font-medium">Atendimentos</th>
-              <th className="p-3 font-medium">Ticket médio</th>
-              <th className="p-3 font-medium">Produtos vendidos</th>
-              <th className="p-3 font-medium">Conversão produtos</th>
-              <th className="p-3 font-medium">Extras vendidos</th>
-              <th className="p-3 font-medium">Conversão extras</th>
-              <th className="p-3 font-medium">Comissão</th>
-            </tr>
-          </thead>
-          <tbody>
-            {linhas.map((l) => (
-              <tr key={l.id} className="border-b border-neutral-100 dark:border-neutral-800 last:border-0">
-                <td className="p-3 font-semibold">{l.nome}</td>
-                <td className="p-3">{l.qtd}</td>
-                <td className={`p-3 font-semibold ${classeComparativo(l.ticketMedioCentavos, mediaTicket)}`}>
+      <div className="space-y-2">
+        {linhas.map((l) => (
+          <div
+            key={l.id}
+            className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <p className="font-semibold text-neutral-900 dark:text-white">{l.nome}</p>
+              <p className="text-neutral-400 dark:text-neutral-500 text-xs">{l.qtd} atendimento(s)</p>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <p className="text-neutral-400 dark:text-neutral-500 text-xs">Ticket médio</p>
+                <p className={`font-semibold ${classeComparativo(l.ticketMedioCentavos, mediaTicket)}`}>
                   <Valor>{formatarReais(l.ticketMedioCentavos)}</Valor>
-                </td>
-                <td className="p-3">{l.qtdProdutos}</td>
-                <td className={`p-3 font-semibold ${classeComparativo(l.taxaProdutos, mediaTaxaProdutos)}`}>
-                  {l.qtd > 0 ? `${l.taxaProdutos.toFixed(0)}%` : "—"}
-                </td>
-                <td className="p-3">{l.qtdExtras}</td>
-                <td className={`p-3 font-semibold ${classeComparativo(l.taxaExtras, mediaTaxaExtras)}`}>
-                  {l.qtd > 0 ? `${l.taxaExtras.toFixed(0)}%` : "—"}
-                </td>
-                <td className="p-3 text-orange-600 dark:text-orange-400 font-semibold">
+                </p>
+              </div>
+              <div>
+                <p className="text-neutral-400 dark:text-neutral-500 text-xs">Comissão</p>
+                <p className="font-semibold text-orange-600 dark:text-orange-400">
                   <Valor>{formatarReais(l.comissaoCentavos)}</Valor>
-                </td>
-              </tr>
-            ))}
-            {linhas.length === 0 && (
-              <tr>
-                <td colSpan={8} className="p-4 text-center text-neutral-400 dark:text-neutral-500">
-                  Nenhum atendimento concluído no período.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+                </p>
+              </div>
+              <div>
+                <p className="text-neutral-400 dark:text-neutral-500 text-xs">Conversão produtos ({l.qtdProdutos} vendido(s))</p>
+                <p className={`font-semibold ${classeComparativo(l.taxaProdutos, mediaTaxaProdutos)}`}>
+                  {l.qtd > 0 ? `${l.taxaProdutos.toFixed(0)}%` : "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-neutral-400 dark:text-neutral-500 text-xs">Conversão extras ({l.qtdExtras} vendido(s))</p>
+                <p className={`font-semibold ${classeComparativo(l.taxaExtras, mediaTaxaExtras)}`}>
+                  {l.qtd > 0 ? `${l.taxaExtras.toFixed(0)}%` : "—"}
+                </p>
+              </div>
+            </div>
+          </div>
+        ))}
+        {linhas.length === 0 && (
+          <p className="text-neutral-400 dark:text-neutral-500 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+            Nenhum atendimento concluído no período.
+          </p>
+        )}
       </div>
       <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-3">
         Verde = na média da equipe ou acima. Amarelo = abaixo da média. Vermelho = bem abaixo (menos de 70% da
