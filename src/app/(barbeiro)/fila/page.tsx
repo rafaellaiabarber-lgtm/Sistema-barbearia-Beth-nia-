@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { Wallet, Target, Quote, ListChecks, BookOpen } from "lucide-react";
 import { requireSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
@@ -20,6 +21,7 @@ import { limitesJornada } from "@/lib/jornada";
 import { buscarAtendimentosParaAvaliacao } from "@/lib/avaliacao";
 import { AutoRefresh } from "./auto-refresh";
 import { AtendendoAgora } from "./atendendo-agora";
+import { FilaStatusQr } from "./fila-status-qr";
 import { Valor } from "../../valor";
 import { ClienteAvaliacaoRow } from "../../cliente-avaliacao-row";
 
@@ -106,6 +108,9 @@ export default async function FilaPage({
   searchParams: Promise<{ periodo?: string; dataInicio?: string; dataFim?: string }>;
 }) {
   const session = await requireSession(["ADMIN", "BARBEIRO"]);
+  const headersList = await headers();
+  const host = headersList.get("host") ?? "localhost:3000";
+  const baseUrl = `${host.includes("localhost") ? "http" : "https"}://${host}`;
   const { periodo: periodoParam, dataInicio, dataFim } = await searchParams;
   const periodoFila: PeriodoFila =
     periodoParam === "ontem" || periodoParam === "semana" || periodoParam === "mes" ? periodoParam : "hoje";
@@ -342,6 +347,12 @@ export default async function FilaPage({
       <header className="mb-8">
         <h1 className="text-2xl font-bold">Fila de atendimento</h1>
       </header>
+
+      {session.role === "ADMIN" && (
+        <div className="mb-8">
+          <FilaStatusQr baseUrl={baseUrl} barbeariaSlug={session.barbeariaSlug} />
+        </div>
+      )}
 
       {session.barbeiroId && (
         <div className="mb-8 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 shadow-sm flex items-start gap-3">
