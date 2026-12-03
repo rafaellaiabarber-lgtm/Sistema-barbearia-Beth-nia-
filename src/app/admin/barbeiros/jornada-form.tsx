@@ -72,6 +72,11 @@ export function JornadaForm({ barbeiroId, jornadas }: { barbeiroId: string; jorn
         <p className="text-neutral-400 dark:text-neutral-500 text-xs">
           Almoço é opcional — deixe os dois campos em branco se o barbeiro não tiver horário fixo de almoço nesse dia.
         </p>
+        <p className="text-neutral-400 dark:text-neutral-500 text-xs">
+          Marcando pelo menos um dia aqui, o totem passa a mostrar esse barbeiro só nos dias marcados — nos outros
+          dias ele some sozinho, sem precisar pausar manualmente. Sem nenhum dia marcado, continua aparecendo todo
+          dia (como hoje).
+        </p>
         <div className="flex items-center gap-3 pt-1">
           <button
             type="submit"

@@ -9,6 +9,10 @@ export default async function AgendarPage({ params }: { params: Promise<{ barbea
   const { barbeariaSlug } = await params;
   const barbearia = await requireBarbeariaBySlug(barbeariaSlug);
 
+  // Não filtra por trabalhaHoje aqui — ao contrário do totem (só pra quem atende agora), o
+  // cliente escolhe o barbeiro ANTES de escolher a data, podendo marcar pra um dia futuro em
+  // que ele trabalhe (ex. um barbeiro só de fim de semana continua agendável numa quarta-feira).
+  // A disponibilidade por dia já é calculada certo pelos horários livres de cada data.
   const [todosBarbeiros, servicos] = await Promise.all([
     prisma.barbeiro.findMany({ where: { ativo: true, barbeariaId: barbearia.id }, orderBy: { nome: "asc" } }),
     prisma.servico.findMany({ where: { ativo: true, barbeariaId: barbearia.id }, orderBy: { nome: "asc" } }),
