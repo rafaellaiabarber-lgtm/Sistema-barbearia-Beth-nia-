@@ -398,6 +398,9 @@ export default async function AdminHomePage() {
       </div>
 
       <div className="flex flex-wrap gap-3">
+        <Link href="/admin/indicadores" className="text-orange-600 dark:text-orange-400 hover:underline text-sm">
+          Ver indicadores por barbeiro →
+        </Link>
         <Link href="/admin/financeiro" className="text-orange-600 dark:text-orange-400 hover:underline text-sm">
           Ver relatório financeiro completo →
         </Link>

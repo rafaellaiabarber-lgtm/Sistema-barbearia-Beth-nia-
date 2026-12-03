@@ -33,6 +33,7 @@ import {
   Building2,
   GitCompare,
   CalendarDays,
+  Radar,
   type LucideIcon,
 } from "lucide-react";
 
@@ -71,4 +72,5 @@ export const ICONES_NAV: Record<string, LucideIcon> = {
   plataforma: Building2,
   comparativo: GitCompare,
   agenda: CalendarDays,
+  indicadores: Radar,
 };

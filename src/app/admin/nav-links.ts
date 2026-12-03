@@ -7,6 +7,7 @@ export const gruposNav: NavGrupo[] = [
     icone: "dashboard",
     links: [
       { href: "/admin", label: "Visão geral", icone: "dashboard" },
+      { href: "/admin/indicadores", label: "Indicadores", icone: "indicadores" },
       { href: "/fila", label: "Fila", icone: "atendimentos" },
       { href: "/admin/agenda", label: "Agenda", icone: "agenda" },
       { href: "/admin/agenda-configuracoes", label: "Configurações do agendamento", icone: "configuracoes" },
