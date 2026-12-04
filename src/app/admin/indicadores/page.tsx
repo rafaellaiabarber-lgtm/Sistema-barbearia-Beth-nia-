@@ -3,22 +3,9 @@ import { requireSession } from "@/lib/session";
 import { formatarReais } from "@/lib/format";
 import { type Periodo, calcularIntervalo, validarPeriodo } from "@/lib/periodo";
 import { comissaoServicos, comissaoProdutos } from "@/lib/comissao";
+import { media, classeComparativo, LIMIAR_ABAIXO_MEDIA } from "@/lib/indicadores";
 import { FiltroRelatorio } from "../filtro-relatorio";
 import { Valor } from "../../valor";
-
-const LIMIAR_ABAIXO = 0.7; // abaixo de 70% da média da equipe já vira alerta
-
-function media(valores: number[]) {
-  if (valores.length === 0) return 0;
-  return valores.reduce((s, v) => s + v, 0) / valores.length;
-}
-
-function classeComparativo(valor: number, mediaEquipe: number) {
-  if (mediaEquipe <= 0) return "text-neutral-500 dark:text-neutral-400";
-  if (valor >= mediaEquipe) return "text-green-600 dark:text-green-400";
-  if (valor >= mediaEquipe * LIMIAR_ABAIXO) return "text-amber-600 dark:text-amber-400";
-  return "text-red-600 dark:text-red-400";
-}
 
 export default async function IndicadoresPage({
   searchParams,
@@ -122,7 +109,7 @@ export default async function IndicadoresPage({
     const piorProdutos = [...comAtendimento].sort((a, b) => a.taxaProdutos - b.taxaProdutos)[0];
     const melhorProdutos = [...comAtendimento].sort((a, b) => b.taxaProdutos - a.taxaProdutos)[0];
 
-    if (mediaTaxaExtras > 0 && piorExtras.taxaExtras < mediaTaxaExtras * LIMIAR_ABAIXO) {
+    if (mediaTaxaExtras > 0 && piorExtras.taxaExtras < mediaTaxaExtras * LIMIAR_ABAIXO_MEDIA) {
       alertas.push({
         tipo: "atencao",
         texto: `${piorExtras.nome} vendeu serviço extra em ${piorExtras.taxaExtras.toFixed(0)}% dos atendimentos — abaixo da média da equipe (${mediaTaxaExtras.toFixed(0)}%). Vale reforçar a oferta de extras com ${piorExtras.nome.split(" ")[0]}.`,
@@ -134,7 +121,7 @@ export default async function IndicadoresPage({
         texto: `${melhorExtras.nome} é quem mais vende serviço extra: ${melhorExtras.taxaExtras.toFixed(0)}% dos atendimentos.`,
       });
     }
-    if (mediaTaxaProdutos > 0 && piorProdutos.taxaProdutos < mediaTaxaProdutos * LIMIAR_ABAIXO) {
+    if (mediaTaxaProdutos > 0 && piorProdutos.taxaProdutos < mediaTaxaProdutos * LIMIAR_ABAIXO_MEDIA) {
       alertas.push({
         tipo: "atencao",
         texto: `${piorProdutos.nome} vendeu produto em ${piorProdutos.taxaProdutos.toFixed(0)}% dos atendimentos — abaixo da média da equipe (${mediaTaxaProdutos.toFixed(0)}%). Vale reforçar a oferta de produto com ${piorProdutos.nome.split(" ")[0]}.`,
@@ -147,7 +134,7 @@ export default async function IndicadoresPage({
       });
     }
     const piorTicket = [...comAtendimento].sort((a, b) => a.ticketMedioCentavos - b.ticketMedioCentavos)[0];
-    if (mediaTicket > 0 && piorTicket.ticketMedioCentavos < mediaTicket * LIMIAR_ABAIXO) {
+    if (mediaTicket > 0 && piorTicket.ticketMedioCentavos < mediaTicket * LIMIAR_ABAIXO_MEDIA) {
       alertas.push({
         tipo: "atencao",
         texto: `${piorTicket.nome} tem o ticket médio mais baixo da equipe (${formatarReais(piorTicket.ticketMedioCentavos)} vs. média de ${formatarReais(Math.round(mediaTicket))}) — veja se é falta de combo/extra ou preço do corte.`,
