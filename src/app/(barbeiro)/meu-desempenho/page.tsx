@@ -29,27 +29,31 @@ function calcularLinha(
   categoriaPorServicoId: Map<string, string>,
   comissaoPercentual: number
 ) {
-  let faturamentoCentavos = 0;
+  let faturamentoServicosCentavos = 0;
   let comissaoCentavos = 0;
   let qtdExtras = 0;
   for (const a of atendimentos) {
-    faturamentoCentavos += a.precoTotalCentavos;
+    faturamentoServicosCentavos += a.precoTotalCentavos;
     if (!a.cobertoPorAssinatura) comissaoCentavos += comissaoServicos(a.servicos, comissaoPercentual);
     for (const s of a.servicos) {
       if (categoriaPorServicoId.get(s.servicoId) === "EXTRA") qtdExtras += 1;
     }
   }
   const qtdProdutos = vendasProduto.reduce((s, v) => s + v.quantidade, 0);
+  // Faturamento total do barbeiro inclui venda de produto — igual à conta de Minhas Metas,
+  // senão os dois painéis mostram números diferentes pro mesmo mês e confundem o barbeiro.
+  const faturamentoProdutosCentavos = vendasProduto.reduce((s, v) => s + v.totalCentavos, 0);
   comissaoCentavos += comissaoProdutos(vendasProduto);
 
   const qtd = atendimentos.length;
   return {
     qtd,
-    faturamentoCentavos,
+    faturamentoCentavos: faturamentoServicosCentavos + faturamentoProdutosCentavos,
     comissaoCentavos,
     qtdExtras,
     qtdProdutos,
-    ticketMedioCentavos: qtd > 0 ? Math.round(faturamentoCentavos / qtd) : 0,
+    // Ticket médio é por atendimento — só a parte de serviço, não mistura com venda de produto avulsa.
+    ticketMedioCentavos: qtd > 0 ? Math.round(faturamentoServicosCentavos / qtd) : 0,
     taxaExtras: qtd > 0 ? (qtdExtras / qtd) * 100 : 0,
     taxaProdutos: qtd > 0 ? (qtdProdutos / qtd) * 100 : 0,
   };
