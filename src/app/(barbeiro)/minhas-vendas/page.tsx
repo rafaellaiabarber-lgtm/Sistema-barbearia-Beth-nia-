@@ -2,11 +2,12 @@ import { ShoppingBag } from "lucide-react";
 import { requireSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { formatarReais } from "@/lib/format";
-import { calcularIntervalo } from "@/lib/periodo";
+import { calcularIntervalo, semanaDoMes } from "@/lib/periodo";
 import { buscarResumoMetaFaturamento } from "@/lib/metas-financeiras-server";
 import { gerarSugestoesVenda, type ItemVendavel } from "@/lib/sugestao-vendas";
 import { Valor } from "../../valor";
 import { BarraProgresso } from "../barra-progresso";
+import { EvolucaoSemanal } from "../evolucao-semanal";
 
 type LinhaVenda = {
   id: string;
@@ -129,10 +130,8 @@ export default async function MinhasVendasPage() {
 
   // Evolução no mês: quantidade total (produto + serviço extra) por semana do mês.
   const semanas = [0, 0, 0, 0, 0];
-  const semanaDoMes = (data: Date) => Math.min(Math.floor((data.getDate() - 1) / 7), 4);
   for (const v of vendasProdutoMes) semanas[semanaDoMes(v.criadoEm)] += v.quantidade;
   for (const s of atendimentosServicoMes) if (s.atendimento.concluidoEm) semanas[semanaDoMes(s.atendimento.concluidoEm)] += 1;
-  const maxSemana = Math.max(...semanas, 1);
 
   const itensVendaveis: ItemVendavel[] = [
     ...produtos.map((p) => ({ nome: p.nome, tipo: "produto" as const, precoCentavos: p.precoCentavos })),
@@ -184,21 +183,11 @@ export default async function MinhasVendasPage() {
         )}
       </div>
 
-      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
-        <p className="text-sm font-semibold text-neutral-700 dark:text-neutral-200 mb-3">Evolução das vendas no mês</p>
-        <div className="flex items-end gap-2 h-24">
-          {semanas.map((qtd, i) => (
-            <div key={i} className="flex-1 flex flex-col items-center gap-1">
-              <div
-                className="w-full bg-orange-400 dark:bg-orange-600 rounded-t"
-                style={{ height: `${Math.max((qtd / maxSemana) * 100, qtd > 0 ? 8 : 2)}%` }}
-              />
-              <p className="text-neutral-400 dark:text-neutral-500 text-xs">S{i + 1}</p>
-            </div>
-          ))}
-        </div>
-        <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-3">Unidades vendidas (produto + serviço extra) por semana do mês.</p>
-      </div>
+      <EvolucaoSemanal
+        valores={semanas}
+        titulo="Evolução das vendas no mês"
+        descricao="Unidades vendidas (produto + serviço extra) por semana do mês."
+      />
     </div>
   );
 }

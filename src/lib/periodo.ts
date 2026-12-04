@@ -39,6 +39,11 @@ export function calcularIntervalo(
   return { inicio, fim: agora };
 }
 
+/** Em qual semana do mês (0 a 4) uma data cai — usado pra agrupar evolução mensal em barras semanais. */
+export function semanaDoMes(data: Date): number {
+  return Math.min(Math.floor((data.getDate() - 1) / 7), 4);
+}
+
 export function estaPausadoHoje(pausadoEm: Date | null, agora: Date = new Date()): boolean {
   if (!pausadoEm) return false;
   return pausadoEm.getTime() >= calcularIntervalo("hoje", agora).inicio.getTime();

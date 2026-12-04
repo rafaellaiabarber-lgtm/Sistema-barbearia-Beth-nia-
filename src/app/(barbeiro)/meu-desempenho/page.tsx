@@ -1,0 +1,221 @@
+import { BarChart3 } from "lucide-react";
+import { requireSession } from "@/lib/session";
+import { prisma } from "@/lib/prisma";
+import { formatarReais } from "@/lib/format";
+import { calcularIntervalo, intervaloAnterior, semanaDoMes } from "@/lib/periodo";
+import { comissaoServicos, comissaoProdutos } from "@/lib/comissao";
+import { calcularPrevisao } from "@/lib/gerente-virtual";
+import { media, classeComparativo } from "@/lib/indicadores";
+import { Valor } from "../../valor";
+import { EvolucaoSemanal } from "../evolucao-semanal";
+
+type ServicoAtendimento = {
+  servicoId: string;
+  precoCentavos: number;
+  precoComissaoCentavos?: number | null;
+  comissaoPercentual: number | null;
+};
+type AtendimentoLinha = {
+  precoTotalCentavos: number;
+  cobertoPorAssinatura: boolean;
+  concluidoEm: Date | null;
+  servicos: ServicoAtendimento[];
+};
+type VendaProdutoLinha = { quantidade: number; totalCentavos: number; comissaoPercentual: number | null };
+
+function calcularLinha(
+  atendimentos: AtendimentoLinha[],
+  vendasProduto: VendaProdutoLinha[],
+  categoriaPorServicoId: Map<string, string>,
+  comissaoPercentual: number
+) {
+  let faturamentoCentavos = 0;
+  let comissaoCentavos = 0;
+  let qtdExtras = 0;
+  for (const a of atendimentos) {
+    faturamentoCentavos += a.precoTotalCentavos;
+    if (!a.cobertoPorAssinatura) comissaoCentavos += comissaoServicos(a.servicos, comissaoPercentual);
+    for (const s of a.servicos) {
+      if (categoriaPorServicoId.get(s.servicoId) === "EXTRA") qtdExtras += 1;
+    }
+  }
+  const qtdProdutos = vendasProduto.reduce((s, v) => s + v.quantidade, 0);
+  comissaoCentavos += comissaoProdutos(vendasProduto);
+
+  const qtd = atendimentos.length;
+  return {
+    qtd,
+    faturamentoCentavos,
+    comissaoCentavos,
+    qtdExtras,
+    qtdProdutos,
+    ticketMedioCentavos: qtd > 0 ? Math.round(faturamentoCentavos / qtd) : 0,
+    taxaExtras: qtd > 0 ? (qtdExtras / qtd) * 100 : 0,
+    taxaProdutos: qtd > 0 ? (qtdProdutos / qtd) * 100 : 0,
+  };
+}
+
+function variacaoTexto(atual: number, anterior: number) {
+  if (anterior <= 0) return atual > 0 ? "novo" : "—";
+  const variacao = ((atual - anterior) / anterior) * 100;
+  const sinal = variacao >= 0 ? "+" : "";
+  return `${sinal}${variacao.toFixed(0)}%`;
+}
+
+export default async function MeuDesempenhoPage() {
+  const session = await requireSession(["ADMIN", "BARBEIRO"]);
+
+  if (!session.barbeiroId) {
+    return (
+      <div className="p-6">
+        <h1 className="text-2xl font-bold mb-2">Meu desempenho</h1>
+        <p className="text-neutral-500 dark:text-neutral-400">Essa área é pessoal de cada barbeiro.</p>
+      </div>
+    );
+  }
+
+  const agora = new Date();
+  const mesAtual = calcularIntervalo("mes", agora);
+  const mesAnterior = intervaloAnterior("mes", mesAtual.inicio, mesAtual.fim);
+
+  const [barbeiro, servicos, atendimentosAmbosMeses, vendasAmbosMeses, barbeirosAtivos, atendimentosTimeMes, vendasTimeMes] =
+    await Promise.all([
+      prisma.barbeiro.findUnique({ where: { id: session.barbeiroId } }),
+      prisma.servico.findMany({ where: { barbeariaId: session.barbeariaId }, select: { id: true, categoria: true } }),
+      prisma.atendimento.findMany({
+        where: {
+          barbeariaId: session.barbeariaId,
+          barbeiroId: session.barbeiroId,
+          status: "CONCLUIDO",
+          concluidoEm: { gte: mesAnterior.inicio, lte: mesAtual.fim },
+        },
+        include: { servicos: true },
+      }),
+      prisma.vendaProduto.findMany({
+        where: {
+          barbeariaId: session.barbeariaId,
+          barbeiroId: session.barbeiroId,
+          criadoEm: { gte: mesAnterior.inicio, lte: mesAtual.fim },
+        },
+      }),
+      prisma.barbeiro.findMany({ where: { ativo: true, barbeariaId: session.barbeariaId }, select: { id: true, comissaoPercentual: true } }),
+      prisma.atendimento.findMany({
+        where: { barbeariaId: session.barbeariaId, status: "CONCLUIDO", concluidoEm: { gte: mesAtual.inicio, lte: mesAtual.fim } },
+        include: { barbeiro: true, servicos: true },
+      }),
+      prisma.vendaProduto.findMany({ where: { barbeariaId: session.barbeariaId, criadoEm: { gte: mesAtual.inicio, lte: mesAtual.fim } } }),
+    ]);
+
+  const categoriaPorServicoId = new Map(servicos.map((s) => [s.id, s.categoria]));
+  const comissaoPercentual = barbeiro?.comissaoPercentual ?? 0;
+
+  const atendimentosAtual = atendimentosAmbosMeses.filter((a) => a.concluidoEm && a.concluidoEm >= mesAtual.inicio);
+  const atendimentosAnterior = atendimentosAmbosMeses.filter(
+    (a) => a.concluidoEm && a.concluidoEm >= mesAnterior.inicio && a.concluidoEm <= mesAnterior.fim
+  );
+  const vendasAtual = vendasAmbosMeses.filter((v) => v.criadoEm >= mesAtual.inicio);
+  const vendasAnterior = vendasAmbosMeses.filter((v) => v.criadoEm >= mesAnterior.inicio && v.criadoEm <= mesAnterior.fim);
+
+  const linhaAtual = calcularLinha(atendimentosAtual, vendasAtual, categoriaPorServicoId, comissaoPercentual);
+  const linhaAnterior = calcularLinha(atendimentosAnterior, vendasAnterior, categoriaPorServicoId, comissaoPercentual);
+
+  // Médias da equipe (só o número, nunca os dados individuais de outro barbeiro).
+  const porBarbeiroTime = new Map<string, { atendimentos: AtendimentoLinha[]; vendas: VendaProdutoLinha[]; comissaoPercentual: number }>();
+  for (const b of barbeirosAtivos) porBarbeiroTime.set(b.id, { atendimentos: [], vendas: [], comissaoPercentual: b.comissaoPercentual });
+  for (const a of atendimentosTimeMes) {
+    if (!a.barbeiroId) continue;
+    const atual = porBarbeiroTime.get(a.barbeiroId);
+    if (atual) atual.atendimentos.push(a);
+  }
+  for (const v of vendasTimeMes) {
+    if (!v.barbeiroId) continue;
+    const atual = porBarbeiroTime.get(v.barbeiroId);
+    if (atual) atual.vendas.push(v);
+  }
+  const linhasTime = [...porBarbeiroTime.values()]
+    .map((t) => calcularLinha(t.atendimentos, t.vendas, categoriaPorServicoId, t.comissaoPercentual))
+    .filter((l) => l.qtd > 0);
+  const mediaTicketTime = media(linhasTime.map((l) => l.ticketMedioCentavos));
+  const mediaTaxaProdutosTime = media(linhasTime.map((l) => l.taxaProdutos));
+  const mediaTaxaExtrasTime = media(linhasTime.map((l) => l.taxaExtras));
+
+  const diaDoMes = agora.getDate();
+  const diasNoMes = new Date(agora.getFullYear(), agora.getMonth() + 1, 0).getDate();
+  const previsao = calcularPrevisao(linhaAtual.faturamentoCentavos, diaDoMes, diasNoMes, null);
+
+  const semanas = [0, 0, 0, 0, 0];
+  for (const a of atendimentosAtual) if (a.concluidoEm) semanas[semanaDoMes(a.concluidoEm)] += 1;
+
+  return (
+    <div className="p-6">
+      <header className="mb-6 flex items-center gap-2">
+        <BarChart3 className="w-6 h-6 text-orange-600 dark:text-orange-400" />
+        <h1 className="text-2xl font-bold">Meu desempenho</h1>
+      </header>
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+          <p className="text-neutral-400 dark:text-neutral-500 text-xs">Faturamento do mês</p>
+          <p className="text-xl font-bold text-neutral-900 dark:text-white">
+            <Valor>{formatarReais(linhaAtual.faturamentoCentavos)}</Valor>
+          </p>
+          <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">vs. mês anterior: {variacaoTexto(linhaAtual.faturamentoCentavos, linhaAnterior.faturamentoCentavos)}</p>
+        </div>
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+          <p className="text-neutral-400 dark:text-neutral-500 text-xs">Comissão acumulada</p>
+          <p className="text-xl font-bold text-orange-600 dark:text-orange-400">
+            <Valor>{formatarReais(linhaAtual.comissaoCentavos)}</Valor>
+          </p>
+          <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">vs. mês anterior: {variacaoTexto(linhaAtual.comissaoCentavos, linhaAnterior.comissaoCentavos)}</p>
+        </div>
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+          <p className="text-neutral-400 dark:text-neutral-500 text-xs">Atendimentos</p>
+          <p className="text-xl font-bold text-neutral-900 dark:text-white">{linhaAtual.qtd}</p>
+          <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">vs. mês anterior: {variacaoTexto(linhaAtual.qtd, linhaAnterior.qtd)}</p>
+        </div>
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+          <p className="text-neutral-400 dark:text-neutral-500 text-xs">Média diária de faturamento</p>
+          <p className="text-xl font-bold text-neutral-900 dark:text-white">
+            <Valor>{formatarReais(previsao.ritmoDiarioCentavos)}</Valor>
+          </p>
+        </div>
+      </div>
+
+      <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-3">Comparado com a média da equipe (só o número — não mostra dados de outro barbeiro)</p>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+          <p className="text-neutral-400 dark:text-neutral-500 text-xs">Ticket médio</p>
+          <p className={`text-xl font-bold ${classeComparativo(linhaAtual.ticketMedioCentavos, mediaTicketTime)}`}>
+            <Valor>{formatarReais(linhaAtual.ticketMedioCentavos)}</Valor>
+          </p>
+          <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">equipe: <Valor>{formatarReais(Math.round(mediaTicketTime))}</Valor></p>
+        </div>
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+          <p className="text-neutral-400 dark:text-neutral-500 text-xs">Conversão de produtos ({linhaAtual.qtdProdutos} vendido(s))</p>
+          <p className={`text-xl font-bold ${classeComparativo(linhaAtual.taxaProdutos, mediaTaxaProdutosTime)}`}>
+            {linhaAtual.qtd > 0 ? `${linhaAtual.taxaProdutos.toFixed(0)}%` : "—"}
+          </p>
+          <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">equipe: {mediaTaxaProdutosTime.toFixed(0)}%</p>
+        </div>
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+          <p className="text-neutral-400 dark:text-neutral-500 text-xs">Conversão de extras ({linhaAtual.qtdExtras} vendido(s))</p>
+          <p className={`text-xl font-bold ${classeComparativo(linhaAtual.taxaExtras, mediaTaxaExtrasTime)}`}>
+            {linhaAtual.qtd > 0 ? `${linhaAtual.taxaExtras.toFixed(0)}%` : "—"}
+          </p>
+          <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">equipe: {mediaTaxaExtrasTime.toFixed(0)}%</p>
+        </div>
+      </div>
+
+      <EvolucaoSemanal
+        valores={semanas}
+        titulo="Evolução no mês"
+        descricao="Atendimentos concluídos por semana do mês."
+      />
+
+      <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-3">
+        Verde = na média da equipe ou acima. Amarelo = abaixo da média. Vermelho = bem abaixo (menos de 70% da
+        média da equipe).
+      </p>
+    </div>
+  );
+}
