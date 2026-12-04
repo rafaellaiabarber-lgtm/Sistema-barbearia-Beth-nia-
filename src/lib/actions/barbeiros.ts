@@ -5,6 +5,7 @@ import { put } from "@vercel/blob";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { hashSenha } from "@/lib/auth";
+import { reaisParaCentavos } from "@/lib/format";
 
 export type BarbeiroState = { erro?: string; aviso?: string; sucesso?: boolean };
 
@@ -90,6 +91,8 @@ export async function atualizarBarbeiro(
   const comissao = Number(formData.get("comissao") ?? 50);
   const login = String(formData.get("login") ?? "").trim();
   const senha = String(formData.get("senha") ?? "");
+  const metaFaturamentoTexto = String(formData.get("metaFaturamento") ?? "").trim();
+  const metaFaturamentoCentavos = metaFaturamentoTexto ? reaisParaCentavos(metaFaturamentoTexto) : null;
 
   if (!nome) return { erro: "Informe o nome do barbeiro." };
   if (Number.isNaN(comissao) || comissao < 0 || comissao > 100) {
@@ -116,7 +119,7 @@ export async function atualizarBarbeiro(
 
   await prisma.barbeiro.updateMany({
     where: { id, barbeariaId: session.barbeariaId },
-    data: { nome, telefone: telefone || null, comissaoPercentual: comissao },
+    data: { nome, telefone: telefone || null, comissaoPercentual: comissao, metaFaturamentoCentavos },
   });
 
   revalidatePath("/admin/barbeiros");

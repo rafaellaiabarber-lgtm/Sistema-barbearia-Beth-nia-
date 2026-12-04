@@ -49,6 +49,30 @@ export function valorAtualPorTipo(tipo: string, progresso: ProgressoBarbeiro): n
   }
 }
 
+export type MetaFaturamentoProRata = {
+  metaMensalCentavos: number;
+  metaSemanalCentavos: number;
+  metaDiariaCentavos: number;
+};
+
+/**
+ * Divide a meta mensal de faturamento em diária e semanal, proporcional aos dias de trabalho
+ * (não dias corridos) — um barbeiro que só trabalha sexta e sábado não pode ter a meta mensal
+ * dividida por ~30, senão a meta diária sai artificialmente baixa.
+ */
+export function calcularMetaProRata(
+  metaMensalCentavos: number,
+  diasTrabalhoNoMes: number,
+  diasTrabalhoPorSemana: number
+): MetaFaturamentoProRata {
+  const metaDiariaCentavos = diasTrabalhoNoMes > 0 ? Math.round(metaMensalCentavos / diasTrabalhoNoMes) : 0;
+  return {
+    metaMensalCentavos,
+    metaSemanalCentavos: metaDiariaCentavos * diasTrabalhoPorSemana,
+    metaDiariaCentavos,
+  };
+}
+
 export type NivelComProgresso = {
   ordem: number;
   nome: string;
