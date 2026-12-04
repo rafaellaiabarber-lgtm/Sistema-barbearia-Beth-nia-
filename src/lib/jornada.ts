@@ -69,6 +69,20 @@ export function trabalhaHoje(jornadas: JornadaDia[], data: Date = new Date()): b
   return jornadas.some((j) => j.diaSemana === data.getDay());
 }
 
+/** Conta quantos dias, dentro de [inicio, fim] (por dia de calendário, inclusive), o barbeiro trabalha segundo a jornada cadastrada. */
+export function contarDiasTrabalho(jornadas: JornadaDia[], inicio: Date, fim: Date): number {
+  let total = 0;
+  const cursor = new Date(inicio);
+  cursor.setHours(0, 0, 0, 0);
+  const limite = new Date(fim);
+  limite.setHours(0, 0, 0, 0);
+  while (cursor <= limite) {
+    if (trabalhaHoje(jornadas, cursor)) total++;
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  return total;
+}
+
 /** Menor hora de abertura e maior hora de fechamento entre as jornadas informadas (de um ou mais barbeiros). */
 export function limitesJornada(jornadas: JornadaDia[]): { horaMin: number; horaMax: number } | null {
   if (jornadas.length === 0) return null;

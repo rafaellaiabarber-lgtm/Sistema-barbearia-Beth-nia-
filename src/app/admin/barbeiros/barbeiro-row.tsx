@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import type { Barbeiro, Usuario } from "@prisma/client";
 import { atualizarBarbeiro, alternarAtivoBarbeiro, excluirBarbeiro, type BarbeiroState } from "@/lib/actions/barbeiros";
+import { formatarReais } from "@/lib/format";
 import { FotoBarbeiroForm } from "./foto-barbeiro-form";
 
 const estadoInicial: BarbeiroState = {};
@@ -60,6 +61,18 @@ export function BarbeiroRow({ barbeiro }: { barbeiro: Barbeiro & { usuario: Usua
               className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-20"
             />
           </div>
+          <div>
+            <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">Meta mensal (R$)</label>
+            <input
+              name="metaFaturamento"
+              inputMode="decimal"
+              placeholder="ex: 5000,00"
+              defaultValue={
+                barbeiro.metaFaturamentoCentavos != null ? (barbeiro.metaFaturamentoCentavos / 100).toFixed(2).replace(".", ",") : ""
+              }
+              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-28"
+            />
+          </div>
           {barbeiro.usuario && (
             <>
               <div>
@@ -108,6 +121,9 @@ export function BarbeiroRow({ barbeiro }: { barbeiro: Barbeiro & { usuario: Usua
               <p className="text-neutral-500 dark:text-neutral-400 text-sm">
                 {barbeiro.telefone ?? "sem telefone"} · comissão {barbeiro.comissaoPercentual}% · login:{" "}
                 {barbeiro.usuario?.login}
+                {barbeiro.metaFaturamentoCentavos != null && (
+                  <> · meta mensal {formatarReais(barbeiro.metaFaturamentoCentavos)}</>
+                )}
               </p>
             </div>
           </div>
