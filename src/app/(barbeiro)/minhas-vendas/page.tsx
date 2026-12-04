@@ -67,11 +67,11 @@ export default async function MinhasVendasPage() {
   const agora = new Date();
   const intervaloMes = calcularIntervalo("mes", agora);
 
-  const [barbeiro, produtos, servicosExtra, vendasProdutoMes, atendimentosServicoMes, itensMeta, resumoFaturamento] = await Promise.all([
+  const [barbeiro, produtos, servicosAtivos, vendasProdutoMes, atendimentosServicoMes, itensMeta, resumoFaturamento] = await Promise.all([
     prisma.barbeiro.findUnique({ where: { id: session.barbeiroId }, select: { comissaoPercentual: true } }),
     prisma.produto.findMany({ where: { barbeariaId: session.barbeariaId, ativo: true }, orderBy: { nome: "asc" } }),
     prisma.servico.findMany({
-      where: { barbeariaId: session.barbeariaId, ativo: true, categoria: "EXTRA" },
+      where: { barbeariaId: session.barbeariaId, ativo: true },
       orderBy: { nome: "asc" },
     }),
     prisma.vendaProduto.findMany({
@@ -99,6 +99,8 @@ export default async function MinhasVendasPage() {
     }),
     buscarResumoMetaFaturamento(session.barbeariaId, session.barbeiroId, agora),
   ]);
+
+  const servicosExtra = servicosAtivos.filter((s) => s.categoria === "EXTRA");
 
   const metaPorProduto = new Map(itensMeta.filter((i) => i.produtoId).map((i) => [i.produtoId as string, i.quantidadeAlvo]));
   const metaPorServico = new Map(itensMeta.filter((i) => i.servicoId).map((i) => [i.servicoId as string, i.quantidadeAlvo]));
@@ -134,21 +136,15 @@ export default async function MinhasVendasPage() {
   for (const v of vendasProdutoMes) semanas[semanaDoMes(v.criadoEm)] += v.quantidade;
   for (const s of atendimentosServicoMes) if (s.atendimento.concluidoEm) semanas[semanaDoMes(s.atendimento.concluidoEm)] += 1;
 
+  // Sugestão de venda foca em serviço (corte, barba, sobrancelha, extras) — não em produto, que
+  // tem comissão mais baixa e exigiria uma quantidade pouco realista de unidades num dia só.
   const comissaoPadrao = barbeiro?.comissaoPercentual ?? 0;
-  const itensVendaveis: ItemVendavel[] = [
-    ...produtos.map((p) => ({
-      nome: p.nome,
-      tipo: "produto" as const,
-      precoCentavos: p.precoCentavos,
-      comissaoCentavos: Math.round((p.precoCentavos * (p.comissaoPercentual ?? 0)) / 100),
-    })),
-    ...servicosExtra.map((s) => ({
-      nome: s.nome,
-      tipo: "servico" as const,
-      precoCentavos: s.precoCentavos,
-      comissaoCentavos: Math.round((s.precoCentavos * (s.comissaoPercentual ?? comissaoPadrao)) / 100),
-    })),
-  ];
+  const itensVendaveis: ItemVendavel[] = servicosAtivos.map((s) => ({
+    nome: s.nome,
+    tipo: "servico" as const,
+    precoCentavos: s.precoCentavos,
+    comissaoCentavos: Math.round((s.precoCentavos * (s.comissaoPercentual ?? comissaoPadrao)) / 100),
+  }));
   const faltaHojeCentavos = resumoFaturamento
     ? Math.max(resumoFaturamento.proRata.metaDiariaCentavos - resumoFaturamento.faturamentoHojeCentavos, 0)
     : 0;
@@ -169,7 +165,7 @@ export default async function MinhasVendasPage() {
           <ul className="space-y-1">
             {sugestoes.map((s, i) => (
               <li key={i} className="text-sm text-orange-700 dark:text-orange-200">
-                • {s.quantidade}x {s.nome} ({formatarReais(s.comissaoCentavos)} de comissão cada, vendido a {formatarReais(s.precoCentavos)})
+                • {s.quantidade}x {s.nome} ({formatarReais(s.comissaoCentavos)} de comissão cada, cobrado {formatarReais(s.precoCentavos)})
               </li>
             ))}
           </ul>

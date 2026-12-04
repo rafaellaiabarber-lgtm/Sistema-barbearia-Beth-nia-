@@ -44,6 +44,25 @@ export function semanaDoMes(data: Date): number {
   return Math.min(Math.floor((data.getDate() - 1) / 7), 4);
 }
 
+/**
+ * Conta dias úteis (segunda a sábado, só domingo fica de fora) num intervalo de calendário,
+ * inclusive. Usado pra dividir a meta mensal em diária/semanal supondo que o barbeiro vai dar
+ * todos os dias úteis — não lê a jornada cadastrada de cada um, pra não depender desse cadastro
+ * estar completo/correto.
+ */
+export function contarDiasUteis(inicio: Date, fim: Date): number {
+  let total = 0;
+  const cursor = new Date(inicio);
+  cursor.setHours(0, 0, 0, 0);
+  const limite = new Date(fim);
+  limite.setHours(0, 0, 0, 0);
+  while (cursor <= limite) {
+    if (cursor.getDay() !== 0) total++; // 0 = domingo
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  return total;
+}
+
 export function estaPausadoHoje(pausadoEm: Date | null, agora: Date = new Date()): boolean {
   if (!pausadoEm) return false;
   return pausadoEm.getTime() >= calcularIntervalo("hoje", agora).inicio.getTime();
