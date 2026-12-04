@@ -67,7 +67,8 @@ export default async function MinhasVendasPage() {
   const agora = new Date();
   const intervaloMes = calcularIntervalo("mes", agora);
 
-  const [produtos, servicosExtra, vendasProdutoMes, atendimentosServicoMes, itensMeta, resumoFaturamento] = await Promise.all([
+  const [barbeiro, produtos, servicosExtra, vendasProdutoMes, atendimentosServicoMes, itensMeta, resumoFaturamento] = await Promise.all([
+    prisma.barbeiro.findUnique({ where: { id: session.barbeiroId }, select: { comissaoPercentual: true } }),
     prisma.produto.findMany({ where: { barbeariaId: session.barbeariaId, ativo: true }, orderBy: { nome: "asc" } }),
     prisma.servico.findMany({
       where: { barbeariaId: session.barbeariaId, ativo: true, categoria: "EXTRA" },
@@ -133,9 +134,20 @@ export default async function MinhasVendasPage() {
   for (const v of vendasProdutoMes) semanas[semanaDoMes(v.criadoEm)] += v.quantidade;
   for (const s of atendimentosServicoMes) if (s.atendimento.concluidoEm) semanas[semanaDoMes(s.atendimento.concluidoEm)] += 1;
 
+  const comissaoPadrao = barbeiro?.comissaoPercentual ?? 0;
   const itensVendaveis: ItemVendavel[] = [
-    ...produtos.map((p) => ({ nome: p.nome, tipo: "produto" as const, precoCentavos: p.precoCentavos })),
-    ...servicosExtra.map((s) => ({ nome: s.nome, tipo: "servico" as const, precoCentavos: s.precoCentavos })),
+    ...produtos.map((p) => ({
+      nome: p.nome,
+      tipo: "produto" as const,
+      precoCentavos: p.precoCentavos,
+      comissaoCentavos: Math.round((p.precoCentavos * (p.comissaoPercentual ?? 0)) / 100),
+    })),
+    ...servicosExtra.map((s) => ({
+      nome: s.nome,
+      tipo: "servico" as const,
+      precoCentavos: s.precoCentavos,
+      comissaoCentavos: Math.round((s.precoCentavos * (s.comissaoPercentual ?? comissaoPadrao)) / 100),
+    })),
   ];
   const faltaHojeCentavos = resumoFaturamento
     ? Math.max(resumoFaturamento.proRata.metaDiariaCentavos - resumoFaturamento.faturamentoHojeCentavos, 0)
@@ -152,12 +164,12 @@ export default async function MinhasVendasPage() {
       {sugestoes.length > 0 && (
         <div className="mb-6 bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-900 rounded-xl p-4">
           <p className="text-sm font-semibold text-orange-800 dark:text-orange-300 mb-2">
-            Faltam <Valor>{formatarReais(faltaHojeCentavos)}</Valor> pra bater sua meta de hoje. Pode ser com:
+            Faltam <Valor>{formatarReais(faltaHojeCentavos)}</Valor> de comissão pra bater sua meta de hoje. Pode ser com:
           </p>
           <ul className="space-y-1">
             {sugestoes.map((s, i) => (
               <li key={i} className="text-sm text-orange-700 dark:text-orange-200">
-                • {s.quantidade}x {s.nome} ({formatarReais(s.precoCentavos)} cada)
+                • {s.quantidade}x {s.nome} ({formatarReais(s.comissaoCentavos)} de comissão cada, vendido a {formatarReais(s.precoCentavos)})
               </li>
             ))}
           </ul>

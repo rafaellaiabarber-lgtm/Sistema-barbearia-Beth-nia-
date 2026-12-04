@@ -62,16 +62,19 @@ export function BarbeiroRow({ barbeiro }: { barbeiro: Barbeiro & { usuario: Usua
             />
           </div>
           <div>
-            <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">Meta mensal (R$)</label>
+            <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">Meta mensal de comissão (R$)</label>
             <input
               name="metaFaturamento"
               inputMode="decimal"
-              placeholder="ex: 5000,00"
+              placeholder="ex: 2500,00"
               defaultValue={
                 barbeiro.metaFaturamentoCentavos != null ? (barbeiro.metaFaturamentoCentavos / 100).toFixed(2).replace(".", ",") : ""
               }
               className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-28"
             />
+            <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1 w-40">
+              Quanto ele deve receber de comissão no mês — não o preço cheio cobrado do cliente.
+            </p>
           </div>
           {barbeiro.usuario && (
             <>
@@ -122,7 +125,7 @@ export function BarbeiroRow({ barbeiro }: { barbeiro: Barbeiro & { usuario: Usua
                 {barbeiro.telefone ?? "sem telefone"} · comissão {barbeiro.comissaoPercentual}% · login:{" "}
                 {barbeiro.usuario?.login}
                 {barbeiro.metaFaturamentoCentavos != null && (
-                  <> · meta mensal {formatarReais(barbeiro.metaFaturamentoCentavos)}</>
+                  <> · meta mensal de comissão {formatarReais(barbeiro.metaFaturamentoCentavos)}</>
                 )}
               </p>
             </div>

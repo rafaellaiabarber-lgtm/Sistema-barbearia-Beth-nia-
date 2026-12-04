@@ -66,7 +66,7 @@ export default async function MinhasMetasPage() {
       <div className="p-6">
         <h1 className="text-2xl font-bold mb-2">Minhas metas</h1>
         <p className="text-neutral-500 dark:text-neutral-400">
-          Você ainda não tem uma meta mensal de faturamento cadastrada. Peça pro seu gestor cadastrar em
+          Você ainda não tem uma meta mensal de comissão cadastrada. Peça pro seu gestor cadastrar em
           Barbeiros, no painel admin.
         </p>
       </div>
@@ -81,6 +81,9 @@ export default async function MinhasMetasPage() {
         <Target className="w-6 h-6 text-orange-600 dark:text-orange-400" />
         <h1 className="text-2xl font-bold">Minhas metas</h1>
       </header>
+      <p className="text-neutral-400 dark:text-neutral-500 text-xs -mt-4 mb-6">
+        Meta de comissão — o que você recebe, não o preço cheio cobrado do cliente.
+      </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <CardMeta titulo="Hoje" metaCentavos={proRata.metaDiariaCentavos} realizadoCentavos={faturamentoHojeCentavos} />
