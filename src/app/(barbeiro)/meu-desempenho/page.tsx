@@ -157,14 +157,7 @@ export default async function MeuDesempenhoPage() {
         <h1 className="text-2xl font-bold">Meu desempenho</h1>
       </header>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
-          <p className="text-neutral-400 dark:text-neutral-500 text-xs">Faturamento do mês</p>
-          <p className="text-xl font-bold text-neutral-900 dark:text-white">
-            <Valor>{formatarReais(linhaAtual.faturamentoCentavos)}</Valor>
-          </p>
-          <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">vs. mês anterior: {variacaoTexto(linhaAtual.faturamentoCentavos, linhaAnterior.faturamentoCentavos)}</p>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
           <p className="text-neutral-400 dark:text-neutral-500 text-xs">Comissão acumulada</p>
           <p className="text-xl font-bold text-orange-600 dark:text-orange-400">
