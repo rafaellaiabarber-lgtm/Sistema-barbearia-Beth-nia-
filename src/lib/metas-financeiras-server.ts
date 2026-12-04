@@ -1,7 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
-import { calcularIntervalo } from "@/lib/periodo";
-import { contarDiasTrabalho } from "@/lib/jornada";
+import { calcularIntervalo, contarDiasUteis } from "@/lib/periodo";
 import { calcularMetaProRata, type MetaFaturamentoProRata } from "@/lib/metas";
 import { calcularPrevisao, metaEstaEmRisco, type Previsao } from "@/lib/gerente-virtual";
 import { comissaoServicos, comissaoProdutos } from "@/lib/comissao";
@@ -24,13 +23,16 @@ export type ResumoMetaFaturamento = {
  * cliente — igual ao tipo FATURAMENTO já existente no sistema de Metas (que também é comissão,
  * não faturamento bruto). Atendimento coberto por assinatura não entra, pelo mesmo motivo de lá:
  * o rateio do clube já é contado em outro lugar.
+ *
+ * A divisão em diária/semanal supõe que o barbeiro vai trabalhar todos os dias úteis (segunda a
+ * sábado) — não lê a jornada cadastrada dele, pra não depender desse cadastro estar completo.
  */
 export async function buscarResumoMetaFaturamento(
   barbeariaId: string,
   barbeiroId: string,
   agora: Date = new Date()
 ): Promise<ResumoMetaFaturamento | null> {
-  const barbeiro = await prisma.barbeiro.findUnique({ where: { id: barbeiroId }, include: { jornadas: true } });
+  const barbeiro = await prisma.barbeiro.findUnique({ where: { id: barbeiroId } });
   if (!barbeiro) return null;
   const metaMensalCentavos = barbeiro.metaFaturamentoCentavos;
   if (!metaMensalCentavos) return null;
@@ -70,10 +72,9 @@ export async function buscarResumoMetaFaturamento(
   const faturamentoSemanaCentavos = comissaoAteData(intervaloSemana.inicio);
   const faturamentoMesCentavos = comissaoAteData(intervaloMes.inicio);
 
-  const jornadas = barbeiro.jornadas;
-  const diasTrabalhoNoMes = contarDiasTrabalho(jornadas, inicioMes, fimMes);
-  const diasTrabalhoPorSemana = jornadas.length > 0 ? jornadas.length : 7;
-  const proRata = calcularMetaProRata(metaMensalCentavos, diasTrabalhoNoMes, diasTrabalhoPorSemana);
+  const DIAS_UTEIS_POR_SEMANA = 6; // segunda a sábado
+  const diasUteisNoMes = contarDiasUteis(inicioMes, fimMes);
+  const proRata = calcularMetaProRata(metaMensalCentavos, diasUteisNoMes, DIAS_UTEIS_POR_SEMANA);
 
   const diaDoMes = agora.getDate();
   const previsao = calcularPrevisao(faturamentoMesCentavos, diaDoMes, diasNoMesCalendario, metaMensalCentavos);

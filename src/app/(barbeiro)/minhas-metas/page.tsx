@@ -109,8 +109,8 @@ export default async function MinhasMetasPage() {
       </div>
 
       <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-6">
-        As metas diária e semanal são calculadas a partir da sua meta mensal, dividida pelos seus dias de trabalho
-        cadastrados.{" "}
+        As metas diária e semanal são calculadas a partir da sua meta mensal, dividida pelos dias úteis do mês
+        (segunda a sábado).{" "}
         <Link href="/minhas-vendas" className="text-orange-600 dark:text-orange-400 hover:underline">
           Veja o que vender pra fechar a meta de hoje
         </Link>{" "}
