@@ -25,6 +25,9 @@ export async function lancarAtendimentoManual(
   const telefone = normalizarTelefone(String(formData.get("telefone") ?? ""));
   const barbeiroId = String(formData.get("barbeiroId") ?? "").trim();
   const servicoIds = formData.getAll("servicoIds").map(String);
+  // Paralelo a servicoIds: quantas unidades daquele serviço entram na comanda (ex.: 2x Corte
+  // Clube). Sem quantidade enviada (formulários antigos), assume 1 unidade por id.
+  const servicoQuantidadesTexto = formData.getAll("servicoQuantidades").map(String);
   const formaPagamento = String(formData.get("formaPagamento") ?? "");
 
   if (!nome) return { erro: "Informe o nome do cliente." };
@@ -35,12 +38,24 @@ export async function lancarAtendimentoManual(
     return { erro: "Escolha a forma de pagamento." };
   }
 
-  const [barbeiro, servicos] = await Promise.all([
+  const [barbeiro, servicosUnicos] = await Promise.all([
     prisma.barbeiro.findFirst({ where: { id: barbeiroId, ativo: true, barbeariaId: session.barbeariaId } }),
     prisma.servico.findMany({ where: { id: { in: servicoIds }, barbeariaId: session.barbeariaId } }),
   ]);
   if (!barbeiro) return { erro: "Barbeiro inválido." };
-  if (servicos.length === 0) return { erro: "Serviços inválidos." };
+  if (servicosUnicos.length === 0) return { erro: "Serviços inválidos." };
+
+  const servicoPorId = new Map(servicosUnicos.map((s) => [s.id, s]));
+  // Um AtendimentoServico por unidade — não existe campo de quantidade nesse modelo, então
+  // "2x Corte Clube" vira duas linhas iguais na mesma comanda, do jeito que todo relatório já
+  // soma/conta linha a linha.
+  const linhasServico = servicoIds.flatMap((id, i) => {
+    const servico = servicoPorId.get(id);
+    if (!servico) return [];
+    const quantidade = Math.max(1, Number.parseInt(servicoQuantidadesTexto[i] ?? "1", 10) || 1);
+    return Array.from({ length: quantidade }, () => servico);
+  });
+  if (linhasServico.length === 0) return { erro: "Serviços inválidos." };
 
   const cliente = await prisma.cliente.upsert({
     where: { barbeariaId_telefone: { barbeariaId: session.barbeariaId, telefone } },
@@ -48,7 +63,7 @@ export async function lancarAtendimentoManual(
     create: { barbeariaId: session.barbeariaId, nome, telefone },
   });
 
-  const precoTotalCentavos = servicos.reduce((soma, s) => soma + s.precoCentavos, 0);
+  const precoTotalCentavos = linhasServico.reduce((soma, s) => soma + s.precoCentavos, 0);
   const agora = new Date();
 
   await prisma.atendimento.create({
@@ -62,7 +77,7 @@ export async function lancarAtendimentoManual(
       precoTotalCentavos,
       formaPagamento,
       servicos: {
-        create: servicos.map((s) => ({
+        create: linhasServico.map((s) => ({
           barbeariaId: session.barbeariaId,
           servicoId: s.id,
           nomeSnapshot: s.nome,
