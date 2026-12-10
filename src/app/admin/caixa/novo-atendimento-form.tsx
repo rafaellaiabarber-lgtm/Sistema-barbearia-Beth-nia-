@@ -23,7 +23,7 @@ export function NovoAtendimentoForm({
   servicos: Servico[];
 }) {
   const [estado, formAction, pendente] = useActionState(lancarAtendimentoManual, estadoInicial);
-  const [selecionados, setSelecionados] = useState<string[]>([]);
+  const [quantidades, setQuantidades] = useState<Record<string, number>>({});
   const [nome, setNome] = useState("");
   const [telefone, setTelefone] = useState("");
   const [buscandoNome, setBuscandoNome] = useState(false);
@@ -36,7 +36,7 @@ export function NovoAtendimentoForm({
   useEffect(() => {
     if (estado.sucesso) {
       formRef.current?.reset();
-      setSelecionados([]);
+      setQuantidades({});
       setNome("");
       setTelefone("");
       setClienteEncontrado(false);
@@ -107,13 +107,15 @@ export function NovoAtendimentoForm({
     setSugestoesAbertas(false);
   }
 
-  function alternarServico(id: string) {
-    setSelecionados((atual) => (atual.includes(id) ? atual.filter((s) => s !== id) : [...atual, id]));
+  function ajustarQuantidade(id: string, delta: number) {
+    setQuantidades((atual) => ({ ...atual, [id]: Math.max(0, (atual[id] ?? 0) + delta) }));
   }
 
-  const totalCentavos = servicos
-    .filter((s) => selecionados.includes(s.id))
-    .reduce((soma, s) => soma + s.precoCentavos, 0);
+  const servicosSelecionados = servicos
+    .map((s) => ({ servico: s, quantidade: quantidades[s.id] ?? 0 }))
+    .filter((s) => s.quantidade > 0);
+
+  const totalCentavos = servicosSelecionados.reduce((soma, s) => soma + s.servico.precoCentavos * s.quantidade, 0);
 
   return (
     <details className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 mb-6 shadow-sm">
@@ -191,26 +193,49 @@ export function NovoAtendimentoForm({
         )}
 
         <p className="text-neutral-700 dark:text-neutral-200 text-sm font-semibold mb-2">Serviço(s) realizado(s):</p>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mb-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
           {servicos.map((s) => {
-            const ativo = selecionados.includes(s.id);
+            const quantidade = quantidades[s.id] ?? 0;
             return (
-              <button
-                type="button"
+              <div
                 key={s.id}
-                onClick={() => alternarServico(s.id)}
-                className={`rounded-lg border-2 px-3 py-2 text-left text-sm transition-colors ${
-                  ativo ? "border-orange-600 bg-orange-50 dark:bg-orange-950" : "border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-neutral-300"
+                className={`flex items-center justify-between gap-3 rounded-lg border-2 px-3 py-2 text-sm transition-colors ${
+                  quantidade > 0
+                    ? "border-orange-600 bg-orange-50 dark:bg-orange-950"
+                    : "border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900"
                 }`}
               >
-                <span className="block text-neutral-900 dark:text-white font-medium">{s.nome}</span>
-                <span className="block text-orange-600 dark:text-orange-400 text-xs"><Valor>{formatarReais(s.precoCentavos)}</Valor></span>
-              </button>
+                <div>
+                  <span className="block text-neutral-900 dark:text-white font-medium">{s.nome}</span>
+                  <span className="block text-orange-600 dark:text-orange-400 text-xs"><Valor>{formatarReais(s.precoCentavos)}</Valor></span>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => ajustarQuantidade(s.id, -1)}
+                    disabled={quantidade === 0}
+                    className="w-8 h-8 rounded-lg border border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-300 disabled:opacity-40 font-bold"
+                  >
+                    −
+                  </button>
+                  <span className="w-5 text-center font-semibold text-neutral-900 dark:text-white">{quantidade}</span>
+                  <button
+                    type="button"
+                    onClick={() => ajustarQuantidade(s.id, 1)}
+                    className="w-8 h-8 rounded-lg border border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-300 font-bold"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
             );
           })}
         </div>
-        {selecionados.map((id) => (
-          <input key={id} type="hidden" name="servicoIds" value={id} />
+        {servicosSelecionados.map((s) => (
+          <span key={s.servico.id}>
+            <input type="hidden" name="servicoIds" value={s.servico.id} />
+            <input type="hidden" name="servicoQuantidades" value={s.quantidade} />
+          </span>
         ))}
 
         {totalCentavos > 0 && (
