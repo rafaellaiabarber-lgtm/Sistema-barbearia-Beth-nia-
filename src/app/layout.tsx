@@ -28,6 +28,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               if (localStorage.getItem('valoresOcultos') === 'sim') {
                 document.documentElement.classList.add('ocultar-valores');
               }
+              var corTema = localStorage.getItem('corTema');
+              if (corTema === 'azul' || corTema === 'roxo') {
+                document.documentElement.setAttribute('data-cor-tema', corTema);
+              }
             } catch (e) {}`,
           }}
         />

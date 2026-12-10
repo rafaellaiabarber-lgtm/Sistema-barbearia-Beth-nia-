@@ -1,4 +1,4 @@
-import { Home, UserPlus, Trophy, GraduationCap, Wallet, QrCode, CalendarDays, Target, ShoppingBag, BarChart3, type LucideIcon } from "lucide-react";
+import { Home, UserPlus, Trophy, GraduationCap, Wallet, QrCode, CalendarDays, Target, ShoppingBag, BarChart3, Palette, type LucideIcon } from "lucide-react";
 
 export const ICONES_NAV_BARBEIRO: Record<string, LucideIcon> = {
   inicio: Home,
@@ -11,4 +11,5 @@ export const ICONES_NAV_BARBEIRO: Record<string, LucideIcon> = {
   despesas: Wallet,
   treinamento: GraduationCap,
   agenda: CalendarDays,
+  configuracoes: Palette,
 };
