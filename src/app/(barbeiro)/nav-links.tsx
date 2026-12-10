@@ -11,4 +11,5 @@ export const barbeiroNavLinks: BarbeiroNavLink[] = [
   { href: "/planos", label: "Planos", icone: "planos" },
   { href: "/despesas", label: "Minhas despesas", icone: "despesas" },
   { href: "/treinamento", label: "Treinamento", icone: "treinamento" },
+  { href: "/configuracoes", label: "Configurações", icone: "configuracoes" },
 ];
