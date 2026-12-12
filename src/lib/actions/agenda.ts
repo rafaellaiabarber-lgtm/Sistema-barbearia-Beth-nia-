@@ -87,7 +87,7 @@ export async function buscarSlotsDisponiveis(
   return { slots: slots.map((s) => s.toISOString()), duracaoMinutos: servico.duracaoMinutos };
 }
 
-export type AgendarState = { erro?: string; sucesso?: boolean };
+export type AgendarState = { erro?: string; sucesso?: boolean; atendimentoId?: string };
 
 export async function criarAgendamento(_prevState: AgendarState, formData: FormData): Promise<AgendarState> {
   const barbeariaSlug = String(formData.get("barbeariaSlug") ?? "").trim();
@@ -160,7 +160,7 @@ export async function criarAgendamento(_prevState: AgendarState, formData: FormD
     return { erro: "Esse horário acabou de ser ocupado — escolha outro, por favor." };
   }
 
-  await prisma.atendimento.create({
+  const atendimento = await prisma.atendimento.create({
     data: {
       barbeariaId: barbearia.id,
       clienteId: cliente.id,
@@ -172,7 +172,7 @@ export async function criarAgendamento(_prevState: AgendarState, formData: FormD
   });
 
   revalidatePath("/admin/agenda");
-  return { sucesso: true };
+  return { sucesso: true, atendimentoId: atendimento.id };
 }
 
 export async function iniciarAgendamento(atendimentoId: string) {

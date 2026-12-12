@@ -2,7 +2,17 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { buscarSlotsDisponiveis, criarAgendamento, type AgendarState } from "@/lib/actions/agenda";
+import { enviarConfirmacaoAgendamentoPush } from "@/lib/actions/push";
 import { formatarReais } from "@/lib/format";
+
+function urlBase64ToUint8Array(base64String: string) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = window.atob(base64);
+  return Uint8Array.from([...rawData].map((c) => c.charCodeAt(0)));
+}
+
+type StatusNotificacao = "idle" | "pedindo" | "ativada" | "negada" | "erro";
 
 type Barbeiro = { id: string; nome: string };
 type Servico = { id: string; nome: string; duracaoMinutos: number; precoCentavos: number };
@@ -32,11 +42,13 @@ export function AgendaWizard({
   barbeariaNome,
   barbeiros,
   servicos,
+  vapidPublicKey,
 }: {
   barbeariaSlug: string;
   barbeariaNome: string;
   barbeiros: Barbeiro[];
   servicos: Servico[];
+  vapidPublicKey: string | null;
 }) {
   const [etapa, setEtapa] = useState<"servico" | "barbeiro" | "horario" | "dados">("servico");
   const [servicoId, setServicoId] = useState<string | null>(null);
@@ -48,6 +60,37 @@ export function AgendaWizard({
 
   const acaoAgendar = criarAgendamento;
   const [estado, formAction, pendente] = useActionState(acaoAgendar, estadoInicial);
+  const [statusNotificacao, setStatusNotificacao] = useState<StatusNotificacao>("idle");
+
+  async function ativarNotificacao() {
+    if (!vapidPublicKey || !estado.atendimentoId || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+      setStatusNotificacao("erro");
+      return;
+    }
+    setStatusNotificacao("pedindo");
+    try {
+      const permissao = await Notification.requestPermission();
+      if (permissao !== "granted") {
+        setStatusNotificacao("negada");
+        return;
+      }
+      const registro = await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+      const subscription = await registro.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
+      });
+      const json = subscription.toJSON();
+      if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) throw new Error("Inscrição incompleta");
+      const resultado = await enviarConfirmacaoAgendamentoPush(estado.atendimentoId, {
+        endpoint: json.endpoint,
+        keys: { p256dh: json.keys.p256dh, auth: json.keys.auth },
+      });
+      setStatusNotificacao(resultado.sucesso ? "ativada" : "erro");
+    } catch {
+      setStatusNotificacao("erro");
+    }
+  }
 
   const servico = servicos.find((s) => s.id === servicoId) ?? null;
   const barbeiro = barbeiros.find((b) => b.id === barbeiroId) ?? null;
@@ -86,6 +129,30 @@ export function AgendaWizard({
           </p>
           <p className="text-black/70 text-xs mt-3">Chegue uns minutinhos antes do horário. Até lá!</p>
         </div>
+
+        {vapidPublicKey && estado.atendimentoId && (
+          <div className="mt-4">
+            {statusNotificacao === "idle" && (
+              <button
+                type="button"
+                onClick={ativarNotificacao}
+                className="w-full rounded-xl bg-neutral-900 border border-neutral-700 hover:border-lime-400 text-white font-semibold px-4 py-3"
+              >
+                🔔 Avisar desse agendamento no navegador
+              </button>
+            )}
+            {statusNotificacao === "pedindo" && <p className="text-neutral-400 text-sm">Pedindo permissão...</p>}
+            {statusNotificacao === "ativada" && <p className="text-lime-400 text-sm font-medium">Notificação enviada! 🔔</p>}
+            {statusNotificacao === "negada" && (
+              <p className="text-neutral-400 text-xs">
+                Notificação bloqueada pelo navegador — pode ativar depois nas configurações do site, se quiser.
+              </p>
+            )}
+            {statusNotificacao === "erro" && (
+              <p className="text-neutral-400 text-xs">Não deu pra ativar a notificação nesse navegador.</p>
+            )}
+          </div>
+        )}
       </div>
     );
   }
