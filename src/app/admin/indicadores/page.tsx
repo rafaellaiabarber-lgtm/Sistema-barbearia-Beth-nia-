@@ -4,6 +4,7 @@ import { formatarReais } from "@/lib/format";
 import { type Periodo, calcularIntervalo, validarPeriodo } from "@/lib/periodo";
 import { comissaoServicos, comissaoProdutos } from "@/lib/comissao";
 import { media, classeComparativo, LIMIAR_ABAIXO_MEDIA } from "@/lib/indicadores";
+import { calcularPrevisao } from "@/lib/gerente-virtual";
 import { FiltroRelatorio } from "../filtro-relatorio";
 import { Valor } from "../../valor";
 
@@ -20,7 +21,8 @@ export default async function IndicadoresPage({
   const session = await requireSession(["ADMIN"]);
   const { periodo: periodoParam, dataInicio, dataFim, barbeiroId } = await searchParams;
   const periodo: Periodo = validarPeriodo(periodoParam, "mes");
-  const { inicio, fim } = calcularIntervalo(periodo, new Date(), { dataInicio, dataFim });
+  const agora = new Date();
+  const { inicio, fim } = calcularIntervalo(periodo, agora, { dataInicio, dataFim });
 
   const [atendimentos, vendasProduto, barbeiros, servicos] = await Promise.all([
     prisma.atendimento.findMany({
@@ -142,6 +144,17 @@ export default async function IndicadoresPage({
     }
   }
 
+  // Projeção de fechamento do mês — só faz sentido na visão "mês até hoje" (mês corrente, sem
+  // range customizado). Usa faturamento bruto (serviço + produto), igual ao que Minhas Metas e
+  // Meu Desempenho já mostram pro barbeiro — pra não bater número diferente entre as telas.
+  const mostrarProjecao = periodo === "mes" && !dataInicio;
+  const faturamentoTotalCentavos =
+    atendimentos.reduce((soma, a) => soma + a.precoTotalCentavos, 0) + vendasProduto.reduce((soma, v) => soma + v.totalCentavos, 0);
+  const diaDoMes = agora.getDate();
+  const diasNoMes = new Date(agora.getFullYear(), agora.getMonth() + 1, 0).getDate();
+  const previsao = mostrarProjecao ? calcularPrevisao(faturamentoTotalCentavos, diaDoMes, diasNoMes, null) : null;
+  const barbeiroFiltrado = barbeiroId ? barbeiros.find((b) => b.id === barbeiroId) : null;
+
   return (
     <div>
       <h1 className="text-2xl font-bold mb-2">Indicadores</h1>
@@ -160,6 +173,22 @@ export default async function IndicadoresPage({
         barbeiros={barbeiros}
         mostrarServico={false}
       />
+
+      {previsao && (
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm mb-6">
+          <p className="text-neutral-500 dark:text-neutral-400 text-xs uppercase tracking-wide mb-1">
+            Projeção de fechamento do mês{barbeiroFiltrado ? ` — ${barbeiroFiltrado.nome}` : " — equipe toda"}
+          </p>
+          <p className="text-2xl font-bold text-neutral-900 dark:text-white">
+            <Valor>{formatarReais(previsao.previsaoFechamentoCentavos)}</Valor>
+          </p>
+          <p className="text-neutral-400 dark:text-neutral-500 text-sm mt-1">
+            Faturado até hoje: <Valor>{formatarReais(faturamentoTotalCentavos)}</Valor> · ritmo de{" "}
+            <Valor>{formatarReais(previsao.ritmoDiarioCentavos)}</Valor>/dia · {previsao.diasRestantes} dia(s)
+            restante(s) no mês
+          </p>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
