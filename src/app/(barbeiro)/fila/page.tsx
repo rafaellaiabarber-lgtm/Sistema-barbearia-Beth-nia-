@@ -421,7 +421,7 @@ export default async function FilaPage({
           comAvisoFixo={mostrarAvisoCampanha}
           planoInfo={planoInfoPorCliente.get(meuAtendimento.clienteId) ?? null}
           premiosPendentes={premiosPorCliente.get(meuAtendimento.clienteId) ?? []}
-          barbeiros={barbeirosAtivos}
+          barbeiros={session.role === "ADMIN" ? barbeirosAtivos : undefined}
           barbeiroIdAtual={meuAtendimento.barbeiroId}
         />
       ) : (

@@ -203,9 +203,11 @@ export async function concluirAtendimento(
     ? (formaPagamentoRaw as "DINHEIRO" | "PIX" | "CARTAO")
     : null;
 
-  // Quem fecha a comanda pode corrigir o barbeiro na hora — às vezes a fila atribui pra um e
-  // quem atende de verdade é outro. Vazio ou inválido mantém o barbeiro que já estava.
-  const barbeiroIdEscolhido = String(formData.get("barbeiroId") ?? "").trim() || null;
+  // Corrigir o barbeiro no fechamento é só pro admin — um barbeiro não pode reatribuir a
+  // própria comanda pra outro. Ignora o campo se quem está fechando não for admin, mesmo que
+  // ele venha preenchido na requisição (a tela já nem mostra esse campo pra quem não é admin).
+  const barbeiroIdEscolhido =
+    session.role === "ADMIN" ? String(formData.get("barbeiroId") ?? "").trim() || null : null;
 
   const [servicos, atendimento, produtos, barbeiroEscolhido] = await Promise.all([
     prisma.servico.findMany({ where: { id: { in: servicoIds }, barbeariaId: session.barbeariaId } }),
