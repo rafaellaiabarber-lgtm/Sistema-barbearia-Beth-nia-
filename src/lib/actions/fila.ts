@@ -203,7 +203,13 @@ export async function concluirAtendimento(
     ? (formaPagamentoRaw as "DINHEIRO" | "PIX" | "CARTAO")
     : null;
 
-  const [servicos, atendimento, produtos] = await Promise.all([
+  // Corrigir o barbeiro no fechamento é só pro admin — um barbeiro não pode reatribuir a
+  // própria comanda pra outro. Ignora o campo se quem está fechando não for admin, mesmo que
+  // ele venha preenchido na requisição (a tela já nem mostra esse campo pra quem não é admin).
+  const barbeiroIdEscolhido =
+    session.role === "ADMIN" ? String(formData.get("barbeiroId") ?? "").trim() || null : null;
+
+  const [servicos, atendimento, produtos, barbeiroEscolhido] = await Promise.all([
     prisma.servico.findMany({ where: { id: { in: servicoIds }, barbeariaId: session.barbeariaId } }),
     prisma.atendimento.findFirst({
       where: { id: atendimentoId, barbeariaId: session.barbeariaId },
@@ -214,13 +220,17 @@ export async function concluirAtendimento(
           where: { id: { in: itensProduto.map((i) => i.id) }, ativo: true, barbeariaId: session.barbeariaId },
         })
       : Promise.resolve([]),
+    barbeiroIdEscolhido
+      ? prisma.barbeiro.findFirst({ where: { id: barbeiroIdEscolhido, ativo: true, barbeariaId: session.barbeariaId } })
+      : Promise.resolve(null),
   ]);
   if (servicos.length === 0) return { erro: "Serviços inválidos." };
 
-  const comissaoPadrao = atendimento?.barbeiro?.comissaoPercentual ?? 0;
+  const barbeiroFinal = barbeiroEscolhido ?? atendimento?.barbeiro ?? null;
+  const comissaoPadrao = barbeiroFinal?.comissaoPercentual ?? 0;
   const precoTotalCentavos = cobertoPorAssinatura ? 0 : servicos.reduce((soma, s) => soma + s.precoCentavos, 0);
-  const barbeiroId = atendimento?.barbeiroId ?? null;
-  const barbeiroNome = atendimento?.barbeiro?.nome ?? "barbeiro";
+  const barbeiroId = barbeiroFinal?.id ?? null;
+  const barbeiroNome = barbeiroFinal?.nome ?? "barbeiro";
   const produtosPorId = new Map(produtos.map((p) => [p.id, p]));
 
   await prisma.$transaction(async (tx) => {
@@ -232,6 +242,7 @@ export async function concluirAtendimento(
         precoTotalCentavos,
         formaPagamento,
         cobertoPorAssinatura,
+        ...(barbeiroId ? { barbeiroId } : {}),
         servicos: {
           create: servicos.map((s) => ({
             barbeariaId: session.barbeariaId,

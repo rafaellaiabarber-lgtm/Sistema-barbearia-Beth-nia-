@@ -14,11 +14,15 @@ export function ConcluirForm({
   servicos,
   produtos,
   planoInfo,
+  barbeiros,
+  barbeiroIdAtual,
 }: {
   atendimentoId: string;
   servicos: Servico[];
   produtos: Produto[];
   planoInfo: { nome: string; cobertoHoje: boolean } | null;
+  barbeiros?: { id: string; nome: string }[];
+  barbeiroIdAtual?: string | null;
 }) {
   const acaoComId = concluirAtendimento.bind(null, atendimentoId);
   const [estado, formAction, pendente] = useActionState(acaoComId, estadoInicial);
@@ -54,6 +58,25 @@ export function ConcluirForm({
 
   return (
     <form action={formAction}>
+      {barbeiros && barbeiros.length > 0 && (
+        <div className="mb-3">
+          <label className="block text-neutral-700 dark:text-neutral-200 text-sm font-semibold mb-1">
+            Barbeiro que atendeu:
+          </label>
+          <select
+            name="barbeiroId"
+            defaultValue={barbeiroIdAtual ?? ""}
+            className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+          >
+            {barbeiros.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.nome}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
       {planoInfo?.cobertoHoje && (
         <label className="flex items-start gap-2 bg-amber-50 dark:bg-amber-950 border border-amber-300 dark:border-amber-800 rounded-xl p-3 mb-3 cursor-pointer">
           <input
