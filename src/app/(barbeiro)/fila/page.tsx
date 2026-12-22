@@ -20,6 +20,7 @@ import { identificarJanelaBaixaOcupacao, gerarDicasPessoais } from "@/lib/gerent
 import { limitesJornada } from "@/lib/jornada";
 import { AutoRefresh } from "./auto-refresh";
 import { AtendendoAgora } from "./atendendo-agora";
+import { ConcluirForm } from "./concluir-form";
 import { FilaStatusQr } from "./fila-status-qr";
 import { Valor } from "../../valor";
 
@@ -585,7 +586,20 @@ export default async function FilaPage({
                           </button>
                         </form>
                       </div>
-                      <p className="text-orange-600 dark:text-orange-400 text-sm"><Valor>{formatarReais(a.precoTotalCentavos)}</Valor></p>
+                      <p className="text-orange-600 dark:text-orange-400 text-sm mb-2"><Valor>{formatarReais(a.precoTotalCentavos)}</Valor></p>
+                      <details>
+                        <summary className="cursor-pointer text-sm text-orange-600 dark:text-orange-400 hover:underline select-none">
+                          Fechar comanda
+                        </summary>
+                        <div className="mt-3">
+                          <ConcluirForm
+                            atendimentoId={a.id}
+                            servicos={servicosAtivos}
+                            produtos={produtosAtivos}
+                            planoInfo={planoInfoPorCliente.get(a.clienteId) ?? null}
+                          />
+                        </div>
+                      </details>
                     </div>
                   ))}
                 </div>
