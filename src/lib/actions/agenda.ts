@@ -250,4 +250,5 @@ export async function excluirBloqueioAgenda(id: string) {
 
   revalidatePath("/meus-horarios-bloqueados");
   revalidatePath("/admin/agenda-configuracoes");
+  revalidatePath("/admin/agenda");
 }
