@@ -5,6 +5,7 @@ import { requireSession } from "@/lib/session";
 import { AgendaQr } from "./agenda-qr";
 import { DateNav } from "./date-nav";
 import { AgendaGrid, type Bloco, type ColunaBarbeiro } from "./agenda-grid";
+import { NovoAgendamentoForm } from "./novo-agendamento-form";
 
 export const dynamic = "force-dynamic";
 
@@ -59,7 +60,7 @@ export default async function AgendaPage({
   const fimDoDia = new Date(diaSelecionado);
   fimDoDia.setHours(23, 59, 59, 999);
 
-  const [barbeiros, atendimentos, bloqueios] = await Promise.all([
+  const [barbeiros, atendimentos, bloqueios, servicos] = await Promise.all([
     prisma.barbeiro.findMany({
       where: { barbeariaId: session.barbeariaId, ativo: true },
       include: { jornadas: true },
@@ -79,6 +80,10 @@ export default async function AgendaPage({
         inicio: { lte: fimDoDia },
         fim: { gte: inicioDoDia },
       },
+    }),
+    prisma.servico.findMany({
+      where: { barbeariaId: session.barbeariaId, ativo: true },
+      orderBy: { nome: "asc" },
     }),
   ]);
 
@@ -172,6 +177,13 @@ export default async function AgendaPage({
       </p>
 
       <DateNav dataISO={dataISO} hojeISO={hojeISO} />
+
+      <NovoAgendamentoForm
+        barbeariaSlug={session.barbeariaSlug}
+        barbeiros={barbeiros.map((b) => ({ id: b.id, nome: b.nome }))}
+        servicos={servicos.map((s) => ({ id: s.id, nome: s.nome, duracaoMinutos: s.duracaoMinutos, precoCentavos: s.precoCentavos }))}
+        dataInicial={dataISO}
+      />
 
       {colunas.length > 0 ? (
         <AgendaGrid

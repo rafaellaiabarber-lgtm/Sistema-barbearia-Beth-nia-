@@ -1,0 +1,237 @@
+"use client";
+
+import { useActionState, useEffect, useState } from "react";
+import { buscarSlotsDisponiveis, criarAgendamentoAdmin, type AgendarState } from "@/lib/actions/agenda";
+import { formatarReais } from "@/lib/format";
+
+type Barbeiro = { id: string; nome: string };
+type Servico = { id: string; nome: string; duracaoMinutos: number; precoCentavos: number };
+
+const estadoInicial: AgendarState = {};
+
+function NovoAgendamentoFormInner({
+  barbeariaSlug,
+  barbeiros,
+  servicos,
+  dataInicial,
+  aoFechar,
+  aoAgendarDeNovo,
+}: {
+  barbeariaSlug: string;
+  barbeiros: Barbeiro[];
+  servicos: Servico[];
+  dataInicial: string;
+  aoFechar: () => void;
+  aoAgendarDeNovo: () => void;
+}) {
+  const [barbeiroId, setBarbeiroId] = useState(barbeiros[0]?.id ?? "");
+  const [servicoId, setServicoId] = useState(servicos[0]?.id ?? "");
+  const [data, setData] = useState(dataInicial);
+  const [slots, setSlots] = useState<string[]>([]);
+  const [carregandoSlots, setCarregandoSlots] = useState(false);
+  const [slotSelecionado, setSlotSelecionado] = useState<string | null>(null);
+  const [estado, formAction, pendente] = useActionState(criarAgendamentoAdmin, estadoInicial);
+
+  useEffect(() => {
+    if (!barbeiroId || !servicoId || !data) return;
+    let cancelado = false;
+    setCarregandoSlots(true);
+    setSlotSelecionado(null);
+    buscarSlotsDisponiveis(barbeariaSlug, barbeiroId, servicoId, data).then((res) => {
+      if (cancelado) return;
+      setSlots(res.slots ?? []);
+      setCarregandoSlots(false);
+    });
+    return () => {
+      cancelado = true;
+    };
+  }, [barbeariaSlug, barbeiroId, servicoId, data]);
+
+  const barbeiro = barbeiros.find((b) => b.id === barbeiroId) ?? null;
+  const servico = servicos.find((s) => s.id === servicoId) ?? null;
+
+  if (estado.sucesso) {
+    return (
+      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm mb-4">
+        <p className="text-green-600 dark:text-green-400 font-semibold mb-1">Agendado! ✓</p>
+        <p className="text-neutral-600 dark:text-neutral-300 text-sm mb-3">
+          {servico?.nome} com {barbeiro?.nome} —{" "}
+          {slotSelecionado &&
+            new Date(slotSelecionado).toLocaleString("pt-BR", {
+              weekday: "short",
+              day: "2-digit",
+              month: "2-digit",
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
+        </p>
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={aoAgendarDeNovo}
+            className="rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-semibold text-sm px-3 py-1.5"
+          >
+            + Marcar outro
+          </button>
+          <button type="button" onClick={aoFechar} className="text-neutral-400 dark:text-neutral-500 text-sm hover:underline">
+            Fechar
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      action={formAction}
+      className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm mb-4"
+    >
+      <div className="flex items-center justify-between mb-3">
+        <p className="font-semibold text-neutral-800 dark:text-neutral-100">Novo agendamento</p>
+        <button type="button" onClick={aoFechar} className="text-neutral-400 dark:text-neutral-500 text-sm hover:underline">
+          Cancelar
+        </button>
+      </div>
+
+      <input type="hidden" name="barbeiroId" value={barbeiroId} />
+      <input type="hidden" name="servicoId" value={servicoId} />
+      <input type="hidden" name="horario" value={slotSelecionado ?? ""} />
+
+      <div className="flex flex-wrap gap-3 mb-3">
+        <div>
+          <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">Barbeiro</label>
+          <select
+            value={barbeiroId}
+            onChange={(e) => setBarbeiroId(e.target.value)}
+            className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+          >
+            {barbeiros.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.nome}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">Serviço</label>
+          <select
+            value={servicoId}
+            onChange={(e) => setServicoId(e.target.value)}
+            className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+          >
+            {servicos.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.nome} · {formatarReais(s.precoCentavos)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">Data</label>
+          <input
+            type="date"
+            value={data}
+            onChange={(e) => setData(e.target.value)}
+            className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+          />
+        </div>
+      </div>
+
+      <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">Horário</label>
+      {carregandoSlots ? (
+        <p className="text-neutral-400 dark:text-neutral-500 text-sm mb-3">Buscando horários...</p>
+      ) : slots.length === 0 ? (
+        <p className="text-neutral-400 dark:text-neutral-500 text-sm mb-3">Sem horários livres nesse dia pra esse barbeiro/serviço.</p>
+      ) : (
+        <div className="flex flex-wrap gap-1.5 mb-3">
+          {slots.map((s) => {
+            const hora = new Date(s).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+            return (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setSlotSelecionado(s)}
+                className={`rounded-lg px-3 py-1.5 text-sm font-medium border ${
+                  slotSelecionado === s
+                    ? "bg-orange-600 border-orange-600 text-white"
+                    : "bg-white dark:bg-neutral-900 border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:border-orange-400"
+                }`}
+              >
+                {hora}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="flex flex-wrap gap-3 mb-3">
+        <div>
+          <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">Nome do cliente</label>
+          <input
+            name="nome"
+            required
+            className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+          />
+        </div>
+        <div>
+          <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">Telefone</label>
+          <input
+            name="telefone"
+            required
+            className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+          />
+        </div>
+      </div>
+
+      {estado.erro && <p className="text-red-600 text-sm mb-3">{estado.erro}</p>}
+
+      <button
+        type="submit"
+        disabled={pendente || !slotSelecionado}
+        className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-4 py-2 text-sm"
+      >
+        {pendente ? "Agendando..." : "Confirmar agendamento"}
+      </button>
+    </form>
+  );
+}
+
+export function NovoAgendamentoForm({
+  barbeariaSlug,
+  barbeiros,
+  servicos,
+  dataInicial,
+}: {
+  barbeariaSlug: string;
+  barbeiros: Barbeiro[];
+  servicos: Servico[];
+  dataInicial: string;
+}) {
+  const [aberto, setAberto] = useState(false);
+  const [formKey, setFormKey] = useState(0);
+
+  if (!aberto) {
+    return (
+      <button
+        type="button"
+        onClick={() => setAberto(true)}
+        disabled={barbeiros.length === 0 || servicos.length === 0}
+        className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold text-sm px-3 py-1.5 mb-4"
+      >
+        + Novo agendamento
+      </button>
+    );
+  }
+
+  return (
+    <NovoAgendamentoFormInner
+      key={formKey}
+      barbeariaSlug={barbeariaSlug}
+      barbeiros={barbeiros}
+      servicos={servicos}
+      dataInicial={dataInicial}
+      aoFechar={() => setAberto(false)}
+      aoAgendarDeNovo={() => setFormKey((k) => k + 1)}
+    />
+  );
+}
