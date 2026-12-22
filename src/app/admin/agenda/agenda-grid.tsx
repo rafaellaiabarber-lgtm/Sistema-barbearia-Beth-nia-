@@ -1,0 +1,215 @@
+import { iniciarAgendamento, excluirBloqueioAgenda } from "@/lib/actions/agenda";
+import { cancelarAtendimento } from "@/lib/actions/fila";
+
+const PX_POR_MINUTO = 1.6;
+const PX_POR_HORA = PX_POR_MINUTO * 60;
+
+export type BlocoAgendamento = {
+  tipo: "agendamento";
+  id: string;
+  topMin: number;
+  durMin: number;
+  horarioLabel: string;
+  clienteNome: string;
+  clienteTelefone: string | null;
+  servicoNome: string;
+  status: "AGUARDANDO" | "EM_ATENDIMENTO" | "CONCLUIDO" | "CANCELADO";
+};
+
+export type BlocoBloqueio = {
+  tipo: "bloqueio";
+  id: string;
+  topMin: number;
+  durMin: number;
+  motivo: string | null;
+};
+
+export type Bloco = BlocoAgendamento | BlocoBloqueio;
+
+export type ColunaBarbeiro = {
+  barbeiroId: string;
+  nome: string;
+  trabalhaHoje: boolean;
+  faixaAntes?: { topMin: number; durMin: number };
+  faixaDepois?: { topMin: number; durMin: number };
+  almoco?: { topMin: number; durMin: number };
+  blocos: Bloco[];
+};
+
+function Faixa({ topMin, durMin, label }: { topMin: number; durMin: number; label?: string }) {
+  return (
+    <div
+      className="absolute left-0 right-0 bg-neutral-200/80 dark:bg-black/35 flex items-center justify-center"
+      style={{ top: topMin * PX_POR_MINUTO, height: durMin * PX_POR_MINUTO }}
+    >
+      {label && durMin * PX_POR_MINUTO > 20 && (
+        <span className="text-neutral-500 dark:text-neutral-400 text-[10px] uppercase tracking-wide">{label}</span>
+      )}
+    </div>
+  );
+}
+
+function BlocoAgendamentoView({ bloco }: { bloco: BlocoAgendamento }) {
+  const estilos: Record<BlocoAgendamento["status"], string> = {
+    AGUARDANDO: "border-orange-400 bg-orange-50 dark:bg-orange-950 dark:border-orange-700",
+    EM_ATENDIMENTO: "border-green-400 bg-green-50 dark:bg-green-950 dark:border-green-700",
+    CONCLUIDO: "border-neutral-300 bg-neutral-50 dark:bg-neutral-800 dark:border-neutral-600 opacity-80",
+    CANCELADO: "border-dashed border-neutral-300 bg-neutral-50 dark:bg-neutral-900 dark:border-neutral-700 opacity-50",
+  };
+  const titulo = `${bloco.horarioLabel} · ${bloco.clienteNome}${bloco.clienteTelefone ? " · " + bloco.clienteTelefone : ""} · ${bloco.servicoNome}`;
+
+  return (
+    <div
+      className={`absolute left-0.5 right-0.5 rounded-md border px-1.5 py-1 overflow-hidden ${estilos[bloco.status]}`}
+      style={{ top: bloco.topMin * PX_POR_MINUTO, height: Math.max(bloco.durMin * PX_POR_MINUTO, 20) }}
+      title={titulo}
+    >
+      <div className="flex items-center justify-between gap-1">
+        <span className="text-[11px] font-semibold text-neutral-900 dark:text-white truncate">{bloco.horarioLabel}</span>
+        {bloco.status === "AGUARDANDO" && (
+          <span className="flex items-center gap-1 shrink-0">
+            <form action={iniciarAgendamento.bind(null, bloco.id)}>
+              <button
+                type="submit"
+                title="Iniciar atendimento"
+                className="w-4 h-4 flex items-center justify-center rounded bg-orange-600 hover:bg-orange-700 text-white text-[9px] leading-none"
+              >
+                ▶
+              </button>
+            </form>
+            <form action={cancelarAtendimento.bind(null, bloco.id)}>
+              <button
+                type="submit"
+                title="Cancelar"
+                className="w-4 h-4 flex items-center justify-center rounded bg-neutral-300 hover:bg-red-500 hover:text-white text-neutral-600 dark:bg-neutral-700 text-[9px] leading-none"
+              >
+                ✕
+              </button>
+            </form>
+          </span>
+        )}
+        {bloco.status === "EM_ATENDIMENTO" && (
+          <span className="shrink-0 text-[9px] rounded-full bg-green-600 text-white px-1 leading-tight">●</span>
+        )}
+      </div>
+      <p className="text-[11px] text-neutral-700 dark:text-neutral-200 truncate leading-tight">{bloco.clienteNome}</p>
+      <p className="text-[10px] text-neutral-400 dark:text-neutral-500 truncate leading-tight">{bloco.servicoNome}</p>
+    </div>
+  );
+}
+
+function BlocoBloqueioView({ bloco }: { bloco: BlocoBloqueio }) {
+  return (
+    <div
+      className="absolute left-0.5 right-0.5 rounded-md border border-dashed border-neutral-400 dark:border-neutral-600 px-1.5 py-1 overflow-hidden"
+      style={{
+        top: bloco.topMin * PX_POR_MINUTO,
+        height: Math.max(bloco.durMin * PX_POR_MINUTO, 20),
+        backgroundImage:
+          "repeating-linear-gradient(45deg, rgba(120,120,120,0.12) 0, rgba(120,120,120,0.12) 6px, transparent 6px, transparent 12px)",
+      }}
+      title={`Bloqueado${bloco.motivo ? " — " + bloco.motivo : ""}`}
+    >
+      <div className="flex items-center justify-between gap-1">
+        <span className="text-[10px] font-semibold text-neutral-500 dark:text-neutral-400 truncate">
+          🚫 {bloco.motivo || "Bloqueado"}
+        </span>
+        <form action={excluirBloqueioAgenda.bind(null, bloco.id)}>
+          <button
+            type="submit"
+            title="Remover bloqueio"
+            className="w-4 h-4 flex items-center justify-center rounded bg-neutral-300 hover:bg-red-500 hover:text-white text-neutral-600 dark:bg-neutral-700 text-[9px] leading-none shrink-0"
+          >
+            ✕
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export function AgendaGrid({
+  globalStartMin,
+  globalEndMin,
+  colunas,
+  nowMin,
+}: {
+  globalStartMin: number;
+  globalEndMin: number;
+  colunas: ColunaBarbeiro[];
+  nowMin: number | null;
+}) {
+  const totalMin = globalEndMin - globalStartMin;
+  const alturaTotal = totalMin * PX_POR_MINUTO;
+  const horas: number[] = [];
+  for (let h = Math.floor(globalStartMin / 60); h <= Math.ceil(globalEndMin / 60); h++) horas.push(h);
+
+  return (
+    <div className="overflow-x-auto bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-sm">
+      <div className="min-w-fit">
+        <div className="grid" style={{ gridTemplateColumns: `56px repeat(${colunas.length}, minmax(140px, 1fr))` }}>
+          <div />
+          {colunas.map((c) => (
+            <div
+              key={c.barbeiroId}
+              className="px-2 py-2 text-center font-semibold text-sm text-neutral-900 dark:text-white border-l border-neutral-200 dark:border-neutral-800"
+            >
+              {c.nome}
+              {!c.trabalhaHoje && (
+                <span className="block text-[10px] font-normal text-neutral-400 dark:text-neutral-500">não atende hoje</span>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div className="relative" style={{ height: alturaTotal }}>
+          <div className="grid absolute inset-0" style={{ gridTemplateColumns: `56px repeat(${colunas.length}, minmax(140px, 1fr))` }}>
+            <div className="relative">
+              {horas.map((h) => (
+                <span
+                  key={h}
+                  className="absolute right-1.5 -translate-y-1/2 text-[10px] text-neutral-400 dark:text-neutral-500"
+                  style={{ top: (h * 60 - globalStartMin) * PX_POR_MINUTO }}
+                >
+                  {String(h).padStart(2, "0")}h
+                </span>
+              ))}
+            </div>
+            {colunas.map((c) => (
+              <div
+                key={c.barbeiroId}
+                className="relative border-l border-neutral-200 dark:border-neutral-800"
+                style={{
+                  backgroundImage: `repeating-linear-gradient(to bottom, rgba(140,140,140,0.25) 0, rgba(140,140,140,0.25) 1px, transparent 1px, transparent ${PX_POR_HORA}px)`,
+                }}
+              >
+                {!c.trabalhaHoje && (
+                  <div className="absolute inset-0 bg-neutral-50 dark:bg-neutral-800/40" />
+                )}
+                {c.faixaAntes && <Faixa {...c.faixaAntes} label="fora do expediente" />}
+                {c.faixaDepois && <Faixa {...c.faixaDepois} label="fora do expediente" />}
+                {c.almoco && <Faixa {...c.almoco} label="almoço" />}
+                {c.blocos.map((b) =>
+                  b.tipo === "agendamento" ? (
+                    <BlocoAgendamentoView key={b.id} bloco={b} />
+                  ) : (
+                    <BlocoBloqueioView key={b.id} bloco={b} />
+                  )
+                )}
+              </div>
+            ))}
+          </div>
+
+          {nowMin !== null && nowMin >= globalStartMin && nowMin <= globalEndMin && (
+            <div
+              className="absolute left-14 right-0 h-px bg-red-500 z-10 pointer-events-none"
+              style={{ top: (nowMin - globalStartMin) * PX_POR_MINUTO }}
+            >
+              <span className="absolute -left-1 -translate-x-full -translate-y-1/2 text-[9px] text-red-500 font-semibold">agora</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
