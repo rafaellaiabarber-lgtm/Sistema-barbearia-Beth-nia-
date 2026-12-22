@@ -203,7 +203,11 @@ export async function concluirAtendimento(
     ? (formaPagamentoRaw as "DINHEIRO" | "PIX" | "CARTAO")
     : null;
 
-  const [servicos, atendimento, produtos] = await Promise.all([
+  // Quem fecha a comanda pode corrigir o barbeiro na hora — às vezes a fila atribui pra um e
+  // quem atende de verdade é outro. Vazio ou inválido mantém o barbeiro que já estava.
+  const barbeiroIdEscolhido = String(formData.get("barbeiroId") ?? "").trim() || null;
+
+  const [servicos, atendimento, produtos, barbeiroEscolhido] = await Promise.all([
     prisma.servico.findMany({ where: { id: { in: servicoIds }, barbeariaId: session.barbeariaId } }),
     prisma.atendimento.findFirst({
       where: { id: atendimentoId, barbeariaId: session.barbeariaId },
@@ -214,13 +218,17 @@ export async function concluirAtendimento(
           where: { id: { in: itensProduto.map((i) => i.id) }, ativo: true, barbeariaId: session.barbeariaId },
         })
       : Promise.resolve([]),
+    barbeiroIdEscolhido
+      ? prisma.barbeiro.findFirst({ where: { id: barbeiroIdEscolhido, ativo: true, barbeariaId: session.barbeariaId } })
+      : Promise.resolve(null),
   ]);
   if (servicos.length === 0) return { erro: "Serviços inválidos." };
 
-  const comissaoPadrao = atendimento?.barbeiro?.comissaoPercentual ?? 0;
+  const barbeiroFinal = barbeiroEscolhido ?? atendimento?.barbeiro ?? null;
+  const comissaoPadrao = barbeiroFinal?.comissaoPercentual ?? 0;
   const precoTotalCentavos = cobertoPorAssinatura ? 0 : servicos.reduce((soma, s) => soma + s.precoCentavos, 0);
-  const barbeiroId = atendimento?.barbeiroId ?? null;
-  const barbeiroNome = atendimento?.barbeiro?.nome ?? "barbeiro";
+  const barbeiroId = barbeiroFinal?.id ?? null;
+  const barbeiroNome = barbeiroFinal?.nome ?? "barbeiro";
   const produtosPorId = new Map(produtos.map((p) => [p.id, p]));
 
   await prisma.$transaction(async (tx) => {
@@ -232,6 +240,7 @@ export async function concluirAtendimento(
         precoTotalCentavos,
         formaPagamento,
         cobertoPorAssinatura,
+        ...(barbeiroId ? { barbeiroId } : {}),
         servicos: {
           create: servicos.map((s) => ({
             barbeariaId: session.barbeariaId,

@@ -23,6 +23,8 @@ export function AtendendoAgora({
   comAvisoFixo,
   planoInfo,
   premiosPendentes,
+  barbeiros,
+  barbeiroIdAtual,
 }: {
   atendimentoId: string;
   clienteNome: string;
@@ -33,6 +35,8 @@ export function AtendendoAgora({
   comAvisoFixo?: boolean;
   planoInfo: { nome: string; cobertoHoje: boolean } | null;
   premiosPendentes: { id: string; ofertaNome: string }[];
+  barbeiros?: { id: string; nome: string }[];
+  barbeiroIdAtual?: string | null;
 }) {
   const [agora, setAgora] = useState(() => Date.now());
   const [finalizando, setFinalizando] = useState(false);
@@ -87,7 +91,14 @@ export function AtendendoAgora({
             </div>
           ))}
           <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-5 shadow-sm">
-            <ConcluirForm atendimentoId={atendimentoId} servicos={servicos} produtos={produtos} planoInfo={planoInfo} />
+            <ConcluirForm
+              atendimentoId={atendimentoId}
+              servicos={servicos}
+              produtos={produtos}
+              planoInfo={planoInfo}
+              barbeiros={barbeiros}
+              barbeiroIdAtual={barbeiroIdAtual}
+            />
           </div>
           <button
             type="button"

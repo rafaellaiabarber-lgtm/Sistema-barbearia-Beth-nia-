@@ -421,6 +421,8 @@ export default async function FilaPage({
           comAvisoFixo={mostrarAvisoCampanha}
           planoInfo={planoInfoPorCliente.get(meuAtendimento.clienteId) ?? null}
           premiosPendentes={premiosPorCliente.get(meuAtendimento.clienteId) ?? []}
+          barbeiros={barbeirosAtivos}
+          barbeiroIdAtual={meuAtendimento.barbeiroId}
         />
       ) : (
         <>
@@ -597,6 +599,8 @@ export default async function FilaPage({
                             servicos={servicosAtivos}
                             produtos={produtosAtivos}
                             planoInfo={planoInfoPorCliente.get(a.clienteId) ?? null}
+                            barbeiros={barbeirosAtivos}
+                            barbeiroIdAtual={a.barbeiroId}
                           />
                         </div>
                       </details>
