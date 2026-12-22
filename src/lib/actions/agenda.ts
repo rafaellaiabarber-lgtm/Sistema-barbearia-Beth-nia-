@@ -89,6 +89,88 @@ export async function buscarSlotsDisponiveis(
 
 export type AgendarState = { erro?: string; sucesso?: boolean; atendimentoId?: string };
 
+async function criarAgendamentoValidado({
+  barbeariaId,
+  barbeiroId,
+  servicoId,
+  horario,
+  nome,
+  telefone,
+}: {
+  barbeariaId: string;
+  barbeiroId: string;
+  servicoId: string;
+  horario: Date;
+  nome: string;
+  telefone: string;
+}): Promise<AgendarState> {
+  const [barbeiro, servico, cliente] = await Promise.all([
+    prisma.barbeiro.findFirst({ where: { id: barbeiroId, ativo: true, barbeariaId }, include: { jornadas: true } }),
+    prisma.servico.findFirst({ where: { id: servicoId, ativo: true, barbeariaId } }),
+    prisma.cliente.upsert({
+      where: { barbeariaId_telefone: { barbeariaId, telefone } },
+      update: { nome },
+      create: { barbeariaId, nome, telefone },
+    }),
+  ]);
+  if (!barbeiro) return { erro: "Barbeiro inválido." };
+  if (!servico) return { erro: "Serviço inválido." };
+
+  // Reconfirma a disponibilidade no momento de salvar — outra pessoa pode ter marcado
+  // esse mesmo horário entre a lista de horários ser vista e a confirmação.
+  const inicioDoDia = new Date(horario);
+  inicioDoDia.setHours(0, 0, 0, 0);
+  const fimDoDia = new Date(horario);
+  fimDoDia.setHours(23, 59, 59, 999);
+  const agendamentosNoDia = await prisma.atendimento.findMany({
+    where: {
+      barbeariaId,
+      barbeiroId: barbeiro.id,
+      horarioAgendado: { gte: inicioDoDia, lte: fimDoDia },
+      status: { in: ["AGUARDANDO", "EM_ATENDIMENTO"] },
+    },
+    include: { servicoAgendado: true },
+  });
+  const ocupados = agendamentosNoDia
+    .filter((a) => a.horarioAgendado)
+    .map((a) => {
+      const duracao = a.servicoAgendado?.duracaoMinutos ?? 30;
+      const inicio = a.horarioAgendado!;
+      return { inicio, fim: new Date(inicio.getTime() + duracao * 60000) };
+    });
+  const bloqueiosNoDia = await prisma.bloqueioAgenda.findMany({
+    where: { barbeariaId, barbeiroId: barbeiro.id, inicio: { lte: fimDoDia }, fim: { gte: inicioDoDia } },
+  });
+  for (const b of bloqueiosNoDia) ocupados.push({ inicio: b.inicio, fim: b.fim });
+
+  const jornadaDoDia: JornadaDia | undefined = barbeiro.jornadas.find((j) => j.diaSemana === horario.getDay());
+  const slotsValidos = slotsDisponiveisNoDia({
+    jornadaDoDia,
+    duracaoMinutos: servico.duracaoMinutos,
+    ocupados,
+    data: inicioDoDia,
+    agora: new Date(),
+  });
+  const continuaDisponivel = slotsValidos.some((s) => s.getTime() === horario.getTime());
+  if (!continuaDisponivel) {
+    return { erro: "Esse horário acabou de ser ocupado — escolha outro, por favor." };
+  }
+
+  const atendimento = await prisma.atendimento.create({
+    data: {
+      barbeariaId,
+      clienteId: cliente.id,
+      barbeiroId: barbeiro.id,
+      servicoAgendadoId: servico.id,
+      horarioAgendado: horario,
+      status: "AGUARDANDO",
+    },
+  });
+
+  revalidatePath("/admin/agenda");
+  return { sucesso: true, atendimentoId: atendimento.id };
+}
+
 export async function criarAgendamento(_prevState: AgendarState, formData: FormData): Promise<AgendarState> {
   const barbeariaSlug = String(formData.get("barbeariaSlug") ?? "").trim();
   const barbeiroId = String(formData.get("barbeiroId") ?? "").trim();
@@ -108,71 +190,28 @@ export async function criarAgendamento(_prevState: AgendarState, formData: FormD
   if (!barbearia || !(await barbeariaEstaAtiva(barbearia))) return { erro: "Barbearia não encontrada." };
   setCurrentBarbearia(barbearia.id);
 
-  const [barbeiro, servico, cliente] = await Promise.all([
-    prisma.barbeiro.findFirst({ where: { id: barbeiroId, ativo: true, barbeariaId: barbearia.id }, include: { jornadas: true } }),
-    prisma.servico.findFirst({ where: { id: servicoId, ativo: true, barbeariaId: barbearia.id } }),
-    prisma.cliente.upsert({
-      where: { barbeariaId_telefone: { barbeariaId: barbearia.id, telefone } },
-      update: { nome },
-      create: { barbeariaId: barbearia.id, nome, telefone },
-    }),
-  ]);
-  if (!barbeiro) return { erro: "Barbeiro inválido." };
-  if (!servico) return { erro: "Serviço inválido." };
+  return criarAgendamentoValidado({ barbeariaId: barbearia.id, barbeiroId, servicoId, horario, nome, telefone });
+}
 
-  // Reconfirma a disponibilidade no momento de salvar — outra pessoa pode ter marcado
-  // esse mesmo horário entre o cliente ver a lista e confirmar.
-  const inicioDoDia = new Date(horario);
-  inicioDoDia.setHours(0, 0, 0, 0);
-  const fimDoDia = new Date(horario);
-  fimDoDia.setHours(23, 59, 59, 999);
-  const agendamentosNoDia = await prisma.atendimento.findMany({
-    where: {
-      barbeariaId: barbearia.id,
-      barbeiroId: barbeiro.id,
-      horarioAgendado: { gte: inicioDoDia, lte: fimDoDia },
-      status: { in: ["AGUARDANDO", "EM_ATENDIMENTO"] },
-    },
-    include: { servicoAgendado: true },
-  });
-  const ocupados = agendamentosNoDia
-    .filter((a) => a.horarioAgendado)
-    .map((a) => {
-      const duracao = a.servicoAgendado?.duracaoMinutos ?? 30;
-      const inicio = a.horarioAgendado!;
-      return { inicio, fim: new Date(inicio.getTime() + duracao * 60000) };
-    });
-  const bloqueiosNoDia = await prisma.bloqueioAgenda.findMany({
-    where: { barbeariaId: barbearia.id, barbeiroId: barbeiro.id, inicio: { lte: fimDoDia }, fim: { gte: inicioDoDia } },
-  });
-  for (const b of bloqueiosNoDia) ocupados.push({ inicio: b.inicio, fim: b.fim });
+export async function criarAgendamentoAdmin(_prevState: AgendarState, formData: FormData): Promise<AgendarState> {
+  const session = await requireSession(["ADMIN"]);
 
-  const jornadaDoDia: JornadaDia | undefined = barbeiro.jornadas.find((j) => j.diaSemana === horario.getDay());
-  const slotsValidos = slotsDisponiveisNoDia({
-    jornadaDoDia,
-    duracaoMinutos: servico.duracaoMinutos,
-    ocupados,
-    data: inicioDoDia,
-    agora: new Date(),
-  });
-  const continuaDisponivel = slotsValidos.some((s) => s.getTime() === horario.getTime());
-  if (!continuaDisponivel) {
-    return { erro: "Esse horário acabou de ser ocupado — escolha outro, por favor." };
-  }
+  const barbeiroId = String(formData.get("barbeiroId") ?? "").trim();
+  const servicoId = String(formData.get("servicoId") ?? "").trim();
+  const horarioIso = String(formData.get("horario") ?? "").trim();
+  const nome = String(formData.get("nome") ?? "").trim();
+  const telefone = normalizarTelefone(String(formData.get("telefone") ?? ""));
 
-  const atendimento = await prisma.atendimento.create({
-    data: {
-      barbeariaId: barbearia.id,
-      clienteId: cliente.id,
-      barbeiroId: barbeiro.id,
-      servicoAgendadoId: servico.id,
-      horarioAgendado: horario,
-      status: "AGUARDANDO",
-    },
-  });
+  if (!barbeiroId) return { erro: "Escolha o barbeiro." };
+  if (!servicoId) return { erro: "Escolha o serviço." };
+  if (!nome) return { erro: "Informe o nome do cliente." };
+  if (!telefone) return { erro: "Informe o telefone do cliente." };
+  if (!horarioIso) return { erro: "Escolha um horário." };
+  const horario = new Date(horarioIso);
+  if (Number.isNaN(horario.getTime())) return { erro: "Horário inválido." };
+  if (horario.getTime() < Date.now() - 60000) return { erro: "Esse horário já passou — escolha outro." };
 
-  revalidatePath("/admin/agenda");
-  return { sucesso: true, atendimentoId: atendimento.id };
+  return criarAgendamentoValidado({ barbeariaId: session.barbeariaId, barbeiroId, servicoId, horario, nome, telefone });
 }
 
 export async function iniciarAgendamento(atendimentoId: string) {
