@@ -32,11 +32,6 @@ export function formatarCompetencia(competencia: string): string {
   return `${nomes[idx] ?? mes}/${ano}`;
 }
 
-export function estaInadimplente(diaVencimento: number, pagouCompetenciaAtual: boolean, agora: Date = new Date()): boolean {
-  if (pagouCompetenciaAtual) return false;
-  return agora.getDate() > diaVencimento;
-}
-
 export function prestesAVencer(diaVencimento: number, pagouCompetenciaAtual: boolean, agora: Date = new Date()): boolean {
   if (pagouCompetenciaAtual) return false;
   const diasRestantes = diaVencimento - agora.getDate();

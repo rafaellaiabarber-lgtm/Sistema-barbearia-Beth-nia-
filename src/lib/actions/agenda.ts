@@ -8,11 +8,11 @@ import { barbeariaEstaAtiva } from "@/lib/barbearia-status";
 import { normalizarTelefone } from "@/lib/format";
 import { slotsDisponiveisNoDia } from "@/lib/agenda";
 import type { JornadaDia } from "@/lib/jornada";
-import { competenciaAtual, estaInadimplente } from "@/lib/assinaturas";
 
-// Cliente com assinatura cancelada ou atrasada não consegue marcar horário sozinho pelo link
-// público — precisa resolver a assinatura com a barbearia antes. Só vale pro autoagendamento:
-// o admin ainda pode lançar manualmente pra esse cliente se quiser.
+// Cliente com assinatura cancelada, ou negativada manualmente pelo admin (cobrança automática
+// que falhou de verdade), não consegue marcar horário sozinho pelo link público — precisa
+// resolver a assinatura com a barbearia antes. Só vale pro autoagendamento: o admin ainda pode
+// lançar manualmente pra esse cliente se quiser.
 async function assinaturaBloqueiaAutoagendamento(barbeariaId: string, clienteId: string): Promise<string | null> {
   const assinatura = await prisma.assinatura.findFirst({
     where: { barbeariaId, clienteId },
@@ -24,11 +24,7 @@ async function assinaturaBloqueiaAutoagendamento(barbeariaId: string, clienteId:
     return "Sua assinatura está cancelada — fale com a barbearia antes de marcar um novo horário.";
   }
 
-  const competencia = competenciaAtual();
-  const pagamentoAtual = await prisma.pagamentoAssinatura.findFirst({
-    where: { assinaturaId: assinatura.id, competencia },
-  });
-  if (estaInadimplente(assinatura.diaVencimento, !!pagamentoAtual)) {
+  if (assinatura.negativada) {
     return "Sua assinatura está com o pagamento atrasado — fale com a barbearia antes de marcar um novo horário.";
   }
 

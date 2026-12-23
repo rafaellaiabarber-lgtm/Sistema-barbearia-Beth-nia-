@@ -92,7 +92,29 @@ export async function reativarAssinatura(id: string) {
   const session = await requireSession(["ADMIN"]);
   await prisma.assinatura.updateMany({
     where: { id, barbeariaId: session.barbeariaId },
-    data: { status: "ATIVA", canceladaEm: null },
+    data: { status: "ATIVA", canceladaEm: null, negativada: false },
+  });
+  revalidarPaginas();
+}
+
+// Pra quando a cobrança automática (no cartão, fora do sistema) falha de verdade — o admin
+// marca manualmente, e só isso bloqueia o cliente de se autoagendar (ver assinaturaBloqueiaAutoagendamento
+// em lib/actions/agenda.ts). "Marcar como pago" não mexe nisso: cobrança automática não depende
+// de o admin confirmar mês a mês.
+export async function marcarNegativado(id: string) {
+  const session = await requireSession(["ADMIN"]);
+  await prisma.assinatura.updateMany({
+    where: { id, barbeariaId: session.barbeariaId },
+    data: { negativada: true },
+  });
+  revalidarPaginas();
+}
+
+export async function desmarcarNegativado(id: string) {
+  const session = await requireSession(["ADMIN"]);
+  await prisma.assinatura.updateMany({
+    where: { id, barbeariaId: session.barbeariaId },
+    data: { negativada: false },
   });
   revalidarPaginas();
 }

@@ -470,6 +470,10 @@ model Assinatura {
   barbeiroId    String?
   status        StatusAssinatura      @default(ATIVA)
   diaVencimento Int
+  // Marcado manualmente pelo admin quando a cobrança automática (fora do sistema, no cartão)
+  // falha de verdade — não é calculado a partir de "pago" + diaVencimento, porque a cobrança já
+  // é automática e o admin não confirma pagamento mês a mês. Só isso bloqueia o autoagendamento.
+  negativada    Boolean               @default(false)
   criadoEm      DateTime              @default(now())
   canceladaEm   DateTime?
   pagamentos    PagamentoAssinatura[]

@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { formatarReais } from "@/lib/format";
 import { calcularIntervalo } from "@/lib/periodo";
-import { competenciaAtual, estaInadimplente } from "@/lib/assinaturas";
+import { competenciaAtual } from "@/lib/assinaturas";
 import { NovoPlanoForm } from "./novo-plano-form";
 import { PlanoRow } from "./plano-row";
 import { PlanoLink } from "./plano-link";
@@ -75,8 +75,7 @@ export default async function PlanosPage() {
     const churn = ativosInicioMes > 0 ? (canceladasNoMes / ativosInicioMes) * 100 : null;
 
     const mrrCentavos = ativas.length * p.precoCentavos;
-    const inadimplentesQtd = ativas.filter((a) => estaInadimplente(a.diaVencimento, a.pagamentos.length > 0, agora))
-      .length;
+    const inadimplentesQtd = ativas.filter((a) => a.negativada).length;
 
     let custoTotalCentavos = 0;
     let comissaoTotalCentavos = 0;
