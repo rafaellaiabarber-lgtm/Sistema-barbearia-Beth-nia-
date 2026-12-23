@@ -1,7 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { buscarSlotsDisponiveis, criarAgendamentoAdmin, type AgendarState } from "@/lib/actions/agenda";
+import { buscarClientesPorNome, type SugestaoCliente } from "@/lib/actions/atendimentos";
+import { buscarNomePorTelefone } from "@/lib/actions/fila";
 import { formatarReais } from "@/lib/format";
 
 type Barbeiro = { id: string; nome: string };
@@ -31,6 +33,76 @@ function NovoAgendamentoFormInner({
   const [carregandoSlots, setCarregandoSlots] = useState(false);
   const [slotSelecionado, setSlotSelecionado] = useState<string | null>(null);
   const [estado, formAction, pendente] = useActionState(criarAgendamentoAdmin, estadoInicial);
+
+  const [nome, setNome] = useState("");
+  const [telefone, setTelefone] = useState("");
+  const [buscandoNome, setBuscandoNome] = useState(false);
+  const [clienteEncontrado, setClienteEncontrado] = useState(false);
+  const [sugestoes, setSugestoes] = useState<SugestaoCliente[]>([]);
+  const [sugestoesAbertas, setSugestoesAbertas] = useState(false);
+  const ignorarBuscaTelefoneRef = useRef(false);
+
+  useEffect(() => {
+    if (ignorarBuscaTelefoneRef.current) {
+      ignorarBuscaTelefoneRef.current = false;
+      return;
+    }
+
+    const digitos = telefone.replace(/\D/g, "");
+    if (digitos.length < 10) {
+      setClienteEncontrado(false);
+      return;
+    }
+
+    let cancelado = false;
+    setBuscandoNome(true);
+    const timer = setTimeout(async () => {
+      const nomeExistente = await buscarNomePorTelefone(digitos);
+      if (cancelado) return;
+      setBuscandoNome(false);
+      if (nomeExistente) {
+        setClienteEncontrado(true);
+        setNome(nomeExistente);
+      } else {
+        setClienteEncontrado(false);
+      }
+    }, 400);
+
+    return () => {
+      cancelado = true;
+      clearTimeout(timer);
+      setBuscandoNome(false);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [telefone]);
+
+  useEffect(() => {
+    const termo = nome.trim();
+    if (!sugestoesAbertas || termo.length < 2) {
+      setSugestoes([]);
+      return;
+    }
+
+    let cancelado = false;
+    const timer = setTimeout(async () => {
+      const resultado = await buscarClientesPorNome(termo);
+      if (!cancelado) setSugestoes(resultado);
+    }, 300);
+
+    return () => {
+      cancelado = true;
+      clearTimeout(timer);
+    };
+  }, [nome, sugestoesAbertas]);
+
+  function selecionarSugestao(cliente: SugestaoCliente) {
+    ignorarBuscaTelefoneRef.current = true;
+    setNome(cliente.nome);
+    setTelefone(cliente.telefone);
+    setClienteEncontrado(true);
+    setSugestoes([]);
+    setSugestoesAbertas(false);
+  }
 
   useEffect(() => {
     if (!barbeiroId || !servicoId || !data) return;
@@ -164,24 +236,56 @@ function NovoAgendamentoFormInner({
         </div>
       )}
 
-      <div className="flex flex-wrap gap-3 mb-3">
-        <div>
-          <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">Nome do cliente</label>
-          <input
-            name="nome"
-            required
-            className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
-          />
-        </div>
+      <div className="flex flex-wrap gap-3 mb-1">
         <div>
           <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">Telefone</label>
           <input
             name="telefone"
             required
+            placeholder="11999999999"
+            value={telefone}
+            onChange={(e) => setTelefone(e.target.value)}
             className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
           />
         </div>
+        <div className="relative">
+          <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">Nome do cliente</label>
+          <input
+            name="nome"
+            required
+            placeholder={buscandoNome ? "Verificando..." : "Nome"}
+            value={nome}
+            autoComplete="off"
+            onChange={(e) => {
+              setNome(e.target.value);
+              setSugestoesAbertas(true);
+            }}
+            onFocus={() => setSugestoesAbertas(true)}
+            onBlur={() => setTimeout(() => setSugestoesAbertas(false), 150)}
+            className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+          />
+          {sugestoesAbertas && sugestoes.length > 0 && (
+            <div className="absolute z-10 mt-1 w-56 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-lg overflow-hidden">
+              {sugestoes.map((s) => (
+                <button
+                  type="button"
+                  key={s.telefone}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => selecionarSugestao(s)}
+                  className="block w-full text-left px-3 py-2 text-sm hover:bg-orange-50 dark:hover:bg-orange-950"
+                >
+                  <span className="block text-neutral-900 dark:text-white font-medium">{s.nome}</span>
+                  <span className="block text-neutral-400 dark:text-neutral-500 text-xs">{s.telefone}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
+
+      {clienteEncontrado && (
+        <p className="text-orange-600 dark:text-orange-400 text-xs mb-3">Cliente já cadastrado — nome preenchido automaticamente.</p>
+      )}
 
       {estado.erro && <p className="text-red-600 text-sm mb-3">{estado.erro}</p>}
 
