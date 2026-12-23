@@ -108,7 +108,7 @@ export default async function AgendaPage({
 
       for (const a of atendimentosDoBarbeiro) {
         const inicioMin = minutosDaData(a.horarioAgendado!) - globalStartMin;
-        const duracao = a.servicoAgendado?.duracaoMinutos ?? 30;
+        const duracao = a.duracaoMinutos ?? a.servicoAgendado?.duracaoMinutos ?? 30;
         blocos.push({
           tipo: "agendamento",
           id: a.id,

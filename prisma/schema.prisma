@@ -392,6 +392,9 @@ model Atendimento {
   horarioAgendado      DateTime?
   servicoAgendado      Servico?             @relation("ServicoAgendado", fields: [servicoAgendadoId], references: [id])
   servicoAgendadoId    String?
+  // Sobrescreve, só pra esse agendamento, a duração padrão do serviço (servicoAgendado.duracaoMinutos)
+  // na grade da Agenda — pra quando um atendimento específico vai demorar mais ou menos que o normal.
+  duracaoMinutos       Int?
 
   @@index([barbeariaId, barbeiroId, horarioAgendado])
 }
