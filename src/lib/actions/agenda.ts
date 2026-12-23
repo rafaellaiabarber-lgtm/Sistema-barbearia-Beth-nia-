@@ -8,6 +8,32 @@ import { barbeariaEstaAtiva } from "@/lib/barbearia-status";
 import { normalizarTelefone } from "@/lib/format";
 import { slotsDisponiveisNoDia } from "@/lib/agenda";
 import type { JornadaDia } from "@/lib/jornada";
+import { competenciaAtual, estaInadimplente } from "@/lib/assinaturas";
+
+// Cliente com assinatura cancelada ou atrasada não consegue marcar horário sozinho pelo link
+// público — precisa resolver a assinatura com a barbearia antes. Só vale pro autoagendamento:
+// o admin ainda pode lançar manualmente pra esse cliente se quiser.
+async function assinaturaBloqueiaAutoagendamento(barbeariaId: string, clienteId: string): Promise<string | null> {
+  const assinatura = await prisma.assinatura.findFirst({
+    where: { barbeariaId, clienteId },
+    orderBy: { criadoEm: "desc" },
+  });
+  if (!assinatura) return null;
+
+  if (assinatura.status === "CANCELADA") {
+    return "Sua assinatura está cancelada — fale com a barbearia antes de marcar um novo horário.";
+  }
+
+  const competencia = competenciaAtual();
+  const pagamentoAtual = await prisma.pagamentoAssinatura.findFirst({
+    where: { assinaturaId: assinatura.id, competencia },
+  });
+  if (estaInadimplente(assinatura.diaVencimento, !!pagamentoAtual)) {
+    return "Sua assinatura está com o pagamento atrasado — fale com a barbearia antes de marcar um novo horário.";
+  }
+
+  return null;
+}
 
 function parseDataLocal(dataISO: string): Date | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dataISO)) return null;
@@ -189,6 +215,14 @@ export async function criarAgendamento(_prevState: AgendarState, formData: FormD
   const barbearia = await prisma.barbearia.findUnique({ where: { slug: barbeariaSlug } });
   if (!barbearia || !(await barbeariaEstaAtiva(barbearia))) return { erro: "Barbearia não encontrada." };
   setCurrentBarbearia(barbearia.id);
+
+  const clienteExistente = await prisma.cliente.findUnique({
+    where: { barbeariaId_telefone: { barbeariaId: barbearia.id, telefone } },
+  });
+  if (clienteExistente) {
+    const motivoBloqueio = await assinaturaBloqueiaAutoagendamento(barbearia.id, clienteExistente.id);
+    if (motivoBloqueio) return { erro: motivoBloqueio };
+  }
 
   return criarAgendamentoValidado({ barbeariaId: barbearia.id, barbeiroId, servicoId, horario, nome, telefone });
 }
