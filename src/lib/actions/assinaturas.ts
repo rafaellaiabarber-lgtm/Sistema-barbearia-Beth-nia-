@@ -92,29 +92,99 @@ export async function reativarAssinatura(id: string) {
   const session = await requireSession(["ADMIN"]);
   await prisma.assinatura.updateMany({
     where: { id, barbeariaId: session.barbeariaId },
-    data: { status: "ATIVA", canceladaEm: null, negativada: false },
+    data: { status: "ATIVA", canceladaEm: null, situacaoAcesso: "LIBERADO", acessoControladoManualmente: false },
   });
   revalidarPaginas();
 }
 
-// Pra quando a cobrança automática (no cartão, fora do sistema) falha de verdade — o admin
-// marca manualmente, e só isso bloqueia o cliente de se autoagendar (ver assinaturaBloqueiaAutoagendamento
-// em lib/actions/agenda.ts). "Marcar como pago" não mexe nisso: cobrança automática não depende
-// de o admin confirmar mês a mês.
-export async function marcarNegativado(id: string) {
+async function registrarHistoricoAcesso(params: {
+  barbeariaId: string;
+  assinaturaId: string;
+  situacaoAnterior: "LIBERADO" | "SUSPENSO" | "BLOQUEADO";
+  situacaoNova: "LIBERADO" | "SUSPENSO" | "BLOQUEADO";
+  origem: "AUTOMATICO" | "MANUAL";
+  administradorNome?: string | null;
+  motivo?: string | null;
+}) {
+  if (params.situacaoAnterior === params.situacaoNova) return;
+  await prisma.historicoAcessoAssinatura.create({
+    data: {
+      barbeariaId: params.barbeariaId,
+      assinaturaId: params.assinaturaId,
+      situacaoAnterior: params.situacaoAnterior,
+      situacaoNova: params.situacaoNova,
+      origem: params.origem,
+      administradorNome: params.administradorNome ?? null,
+      motivo: params.motivo ?? null,
+    },
+  });
+}
+
+// O admin decide bloquear o autoagendamento dessa assinatura, independente da situação
+// financeira (pode ser por outro motivo qualquer). Isso "trava" o controle na mão — o webhook do
+// Asaas para de mexer na situação de acesso até o admin usar "voltar ao automático".
+export async function bloquearAcessoAssinatura(id: string) {
   const session = await requireSession(["ADMIN"]);
-  await prisma.assinatura.updateMany({
-    where: { id, barbeariaId: session.barbeariaId },
-    data: { negativada: true },
+  const assinatura = await prisma.assinatura.findFirst({ where: { id, barbeariaId: session.barbeariaId } });
+  if (!assinatura) return;
+
+  await prisma.assinatura.update({
+    where: { id },
+    data: { situacaoAcesso: "BLOQUEADO", acessoControladoManualmente: true },
+  });
+  await registrarHistoricoAcesso({
+    barbeariaId: session.barbeariaId,
+    assinaturaId: id,
+    situacaoAnterior: assinatura.situacaoAcesso,
+    situacaoNova: "BLOQUEADO",
+    origem: "MANUAL",
+    administradorNome: session.nome,
   });
   revalidarPaginas();
 }
 
-export async function desmarcarNegativado(id: string) {
+// O admin libera o agendamento manualmente — por exemplo, abrindo uma exceção pra um cliente
+// atrasado. Também trava o controle na mão, pelo mesmo motivo do bloqueio manual.
+export async function liberarAcessoAssinatura(id: string) {
   const session = await requireSession(["ADMIN"]);
-  await prisma.assinatura.updateMany({
-    where: { id, barbeariaId: session.barbeariaId },
-    data: { negativada: false },
+  const assinatura = await prisma.assinatura.findFirst({ where: { id, barbeariaId: session.barbeariaId } });
+  if (!assinatura) return;
+
+  await prisma.assinatura.update({
+    where: { id },
+    data: { situacaoAcesso: "LIBERADO", acessoControladoManualmente: true },
+  });
+  await registrarHistoricoAcesso({
+    barbeariaId: session.barbeariaId,
+    assinaturaId: id,
+    situacaoAnterior: assinatura.situacaoAcesso,
+    situacaoNova: "LIBERADO",
+    origem: "MANUAL",
+    administradorNome: session.nome,
+  });
+  revalidarPaginas();
+}
+
+// Devolve o controle da situação de acesso pro automático (webhook do Asaas), recalculando a
+// partir da situação financeira atual.
+export async function resetarAcessoAutomatico(id: string) {
+  const session = await requireSession(["ADMIN"]);
+  const assinatura = await prisma.assinatura.findFirst({ where: { id, barbeariaId: session.barbeariaId } });
+  if (!assinatura) return;
+
+  const novaSituacao = assinatura.situacaoFinanceira === "ATRASADO" ? "SUSPENSO" : "LIBERADO";
+  await prisma.assinatura.update({
+    where: { id },
+    data: { situacaoAcesso: novaSituacao, acessoControladoManualmente: false },
+  });
+  await registrarHistoricoAcesso({
+    barbeariaId: session.barbeariaId,
+    assinaturaId: id,
+    situacaoAnterior: assinatura.situacaoAcesso,
+    situacaoNova: novaSituacao,
+    origem: "AUTOMATICO",
+    administradorNome: session.nome,
+    motivo: "Voltou a ser controlado automaticamente pelo admin",
   });
   revalidarPaginas();
 }

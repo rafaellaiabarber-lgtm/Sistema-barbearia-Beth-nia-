@@ -10,8 +10,8 @@ import {
   marcarPagamentoAssinatura,
   desmarcarPagamentoAssinatura,
   marcarPagamentoComData,
-  marcarNegativado,
-  desmarcarNegativado,
+  bloquearAcessoAssinatura,
+  liberarAcessoAssinatura,
 } from "@/lib/actions/assinaturas";
 import { EditarPagamento } from "../editar-pagamento";
 import { TrocarPlano } from "./trocar-plano";
@@ -24,7 +24,7 @@ type Assinatura = {
   id: string;
   status: string;
   diaVencimento: number;
-  negativada: boolean;
+  situacaoAcesso: string;
   cliente: { nome: string; telefone: string | null };
   plano: { id: string; nome: string; precoCentavos: number };
   barbeiro: { nome: string } | null;
@@ -201,15 +201,15 @@ export function ListaAssinaturas({
                     )}
                     <TrocarPlano assinaturaId={a.id} planoAtualId={a.plano.id} planos={planos} />
                     <EditarVencimento assinaturaId={a.id} diaAtual={a.diaVencimento} />
-                    {a.negativada ? (
-                      <form action={desmarcarNegativado.bind(null, a.id)}>
+                    {a.situacaoAcesso !== "LIBERADO" ? (
+                      <form action={liberarAcessoAssinatura.bind(null, a.id)}>
                         <button className="rounded-lg bg-red-50 dark:bg-red-950 text-red-700 border border-red-200 px-3 py-1.5 text-sm font-medium">
-                          ⚠ Negativado — desmarcar
+                          ⚠ {a.situacaoAcesso === "BLOQUEADO" ? "Bloqueado" : "Suspenso"} — liberar
                         </button>
                       </form>
                     ) : (
-                      <form action={marcarNegativado.bind(null, a.id)}>
-                        <button className="text-sm text-neutral-400 dark:text-neutral-500 hover:text-red-600">Negativar</button>
+                      <form action={bloquearAcessoAssinatura.bind(null, a.id)}>
+                        <button className="text-sm text-neutral-400 dark:text-neutral-500 hover:text-red-600">Bloquear agendamento</button>
                       </form>
                     )}
                     <form action={cancelarAssinatura.bind(null, a.id)}>

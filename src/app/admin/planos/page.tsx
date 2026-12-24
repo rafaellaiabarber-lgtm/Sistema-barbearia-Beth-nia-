@@ -75,7 +75,7 @@ export default async function PlanosPage() {
     const churn = ativosInicioMes > 0 ? (canceladasNoMes / ativosInicioMes) * 100 : null;
 
     const mrrCentavos = ativas.length * p.precoCentavos;
-    const inadimplentesQtd = ativas.filter((a) => a.negativada).length;
+    const inadimplentesQtd = ativas.filter((a) => a.situacaoAcesso !== "LIBERADO").length;
 
     let custoTotalCentavos = 0;
     let comissaoTotalCentavos = 0;

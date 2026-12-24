@@ -75,7 +75,7 @@ export default async function AdminHomePage() {
     prisma.assinatura.count({ where: { barbeariaId: session.barbeariaId, status: "ATIVA" } }),
     prisma.assinatura.findMany({
       where: { barbeariaId: session.barbeariaId, status: "ATIVA" },
-      select: { negativada: true },
+      select: { situacaoAcesso: true },
     }),
     prisma.atendimento.findMany({
       where: { barbeariaId: session.barbeariaId, status: "CONCLUIDO", concluidoEm: { gte: inicioGrafico, lte: agora } },
@@ -173,7 +173,7 @@ export default async function AdminHomePage() {
   const ticketMedioPorClienteMesAnterior =
     clientesUnicosMesAnterior.size > 0 ? Math.round(faturamentoMesAnterior / clientesUnicosMesAnterior.size) : 0;
 
-  const inadimplentes = assinaturasParaInadimplencia.filter((a) => a.negativada);
+  const inadimplentes = assinaturasParaInadimplencia.filter((a) => a.situacaoAcesso !== "LIBERADO");
 
   const porDiaGrafico = new Map<string, number>();
   for (let i = 0; i < DIAS_GRAFICO; i++) {

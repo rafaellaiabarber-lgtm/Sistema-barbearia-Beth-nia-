@@ -39,8 +39,8 @@ export default async function AssinaturasPage({
     const pagamentoAtual = a.pagamentos.find((p) => p.competencia === competencia);
     const pago = !!pagamentoAtual;
     const outrosPagamentos = a.pagamentos.filter((p) => p.competencia !== competencia);
-    const inadimplente = a.status === "ATIVA" && a.negativada;
-    const vencendo = a.status === "ATIVA" && !a.negativada && prestesAVencer(a.diaVencimento, pago);
+    const inadimplente = a.status === "ATIVA" && a.situacaoAcesso !== "LIBERADO";
+    const vencendo = a.status === "ATIVA" && a.situacaoAcesso === "LIBERADO" && prestesAVencer(a.diaVencimento, pago);
     return { assinatura: a, pagamentoAtual, pago, outrosPagamentos, inadimplente, vencendo };
   });
 
