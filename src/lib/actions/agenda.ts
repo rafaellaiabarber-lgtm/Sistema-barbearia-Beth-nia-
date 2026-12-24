@@ -24,7 +24,10 @@ async function assinaturaBloqueiaAutoagendamento(barbeariaId: string, clienteId:
     return "Sua assinatura está cancelada — fale com a barbearia antes de marcar um novo horário.";
   }
 
-  if (assinatura.negativada) {
+  if (assinatura.situacaoAcesso === "BLOQUEADO") {
+    return "Seu agendamento está bloqueado pela barbearia — fale com a barbearia antes de marcar um novo horário.";
+  }
+  if (assinatura.situacaoAcesso === "SUSPENSO") {
     return "Sua assinatura está com o pagamento atrasado — fale com a barbearia antes de marcar um novo horário.";
   }
 

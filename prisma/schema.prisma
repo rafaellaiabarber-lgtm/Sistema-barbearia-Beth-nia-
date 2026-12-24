@@ -35,6 +35,27 @@ enum StatusAssinatura {
   CANCELADA
 }
 
+// Vem do Asaas (cobrança real) — não é mexido manualmente.
+enum SituacaoFinanceiraAssinatura {
+  EM_DIA
+  ATRASADO
+}
+
+// Controla só se o cliente pode se autoagendar usando a assinatura. LIBERADO e SUSPENSO são o
+// automático (segue a situação financeira, só muda via webhook do Asaas); BLOQUEADO é o admin
+// decidindo na mão, por qualquer motivo — e aí o automático para de mexer até o admin liberar de
+// novo (ver campo acessoControladoManualmente).
+enum SituacaoAcessoAssinatura {
+  LIBERADO
+  SUSPENSO
+  BLOQUEADO
+}
+
+enum OrigemHistoricoAcesso {
+  AUTOMATICO
+  MANUAL
+}
+
 enum FormaPagamento {
   DINHEIRO
   PIX
@@ -101,35 +122,37 @@ model Barbearia {
   termosAceitosEm DateTime?
   criadoEm        DateTime  @default(now())
 
-  usuarios              Usuario[]
-  barbeiros             Barbeiro[]
-  jornadas              JornadaTrabalho[]
-  indicacoes            Indicacao[]
-  despesasBarbeiro      DespesaBarbeiro[]
-  metas                 Meta[]
-  niveisMeta            NivelMeta[]
-  clientes              Cliente[]
-  servicos              Servico[]
-  produtos              Produto[]
-  campanhasVenda        CampanhaVenda[]
-  itensCampanhaVenda    ItemCampanhaVenda[]
-  vendasProduto         VendaProduto[]
-  atendimentos          Atendimento[]
-  movimentosCaixa       MovimentoCaixa[]
-  pagamentosComissao    PagamentoComissao[]
-  atendimentoServicos   AtendimentoServico[]
-  planos                Plano[]
-  assinaturas           Assinatura[]
-  pagamentosAssinatura  PagamentoAssinatura[]
-  distribuicoesPote     DistribuicaoPote[]
-  itensDistribuicaoPote ItemDistribuicaoPote[]
-  contasFinanceiras     ContaFinanceira[]
-  materiaisTreinamento  MaterialTreinamento[]
-  temasFeedback         TemaFeedback[]
-  feedbacks             Feedback[]
-  ofertasRoleta         OfertaRoleta[]
-  girosRoleta           GiroRoleta[]
-  bloqueiosAgenda       BloqueioAgenda[]
+  usuarios                  Usuario[]
+  barbeiros                 Barbeiro[]
+  jornadas                  JornadaTrabalho[]
+  indicacoes                Indicacao[]
+  despesasBarbeiro          DespesaBarbeiro[]
+  metas                     Meta[]
+  niveisMeta                NivelMeta[]
+  clientes                  Cliente[]
+  servicos                  Servico[]
+  produtos                  Produto[]
+  campanhasVenda            CampanhaVenda[]
+  itensCampanhaVenda        ItemCampanhaVenda[]
+  vendasProduto             VendaProduto[]
+  atendimentos              Atendimento[]
+  movimentosCaixa           MovimentoCaixa[]
+  pagamentosComissao        PagamentoComissao[]
+  atendimentoServicos       AtendimentoServico[]
+  planos                    Plano[]
+  assinaturas               Assinatura[]
+  pagamentosAssinatura      PagamentoAssinatura[]
+  distribuicoesPote         DistribuicaoPote[]
+  itensDistribuicaoPote     ItemDistribuicaoPote[]
+  contasFinanceiras         ContaFinanceira[]
+  materiaisTreinamento      MaterialTreinamento[]
+  temasFeedback             TemaFeedback[]
+  feedbacks                 Feedback[]
+  ofertasRoleta             OfertaRoleta[]
+  girosRoleta               GiroRoleta[]
+  bloqueiosAgenda           BloqueioAgenda[]
+  asaasWebhookEventos       AsaasWebhookEvento[]
+  historicoAcessoAssinatura HistoricoAcessoAssinatura[]
 
   configuracaoTotem      ConfiguracaoTotem?
   configuracaoAvaliacao  ConfiguracaoAvaliacao?
@@ -279,37 +302,38 @@ model NivelMeta {
 }
 
 model Cliente {
-  id           String        @id @default(cuid())
-  barbeariaId  String
-  barbearia    Barbearia     @relation(fields: [barbeariaId], references: [id])
-  nome         String
-  telefone     String?
-  criadoEm     DateTime      @default(now())
-  atendimentos Atendimento[]
-  assinaturas  Assinatura[]
-  girosRoleta  GiroRoleta[]
+  id              String        @id @default(cuid())
+  barbeariaId     String
+  barbearia       Barbearia     @relation(fields: [barbeariaId], references: [id])
+  nome            String
+  telefone        String?
+  asaasCustomerId String?       @unique
+  criadoEm        DateTime      @default(now())
+  atendimentos    Atendimento[]
+  assinaturas     Assinatura[]
+  girosRoleta     GiroRoleta[]
 
   @@unique([barbeariaId, telefone])
 }
 
 model Servico {
-  id                  String               @id @default(cuid())
-  barbeariaId         String
-  barbearia           Barbearia            @relation(fields: [barbeariaId], references: [id])
-  nome                String
-  precoCentavos       Int
-  custoCentavos       Int                  @default(0)
-  duracaoMinutos      Int                  @default(30)
-  comissaoPercentual  Int?
-  fichas              Int                  @default(0)
-  ativo               Boolean              @default(true)
-  pontuaRanking       Boolean              @default(true)
-  categoria           CategoriaServico     @default(PRINCIPAL)
-  criadoEm            DateTime             @default(now())
-  atendimentoServicos AtendimentoServico[]
-  metas               Meta[]
-  itensCampanha       ItemCampanhaVenda[]
-  atendimentosAgendados Atendimento[]      @relation("ServicoAgendado")
+  id                    String               @id @default(cuid())
+  barbeariaId           String
+  barbearia             Barbearia            @relation(fields: [barbeariaId], references: [id])
+  nome                  String
+  precoCentavos         Int
+  custoCentavos         Int                  @default(0)
+  duracaoMinutos        Int                  @default(30)
+  comissaoPercentual    Int?
+  fichas                Int                  @default(0)
+  ativo                 Boolean              @default(true)
+  pontuaRanking         Boolean              @default(true)
+  categoria             CategoriaServico     @default(PRINCIPAL)
+  criadoEm              DateTime             @default(now())
+  atendimentoServicos   AtendimentoServico[]
+  metas                 Meta[]
+  itensCampanha         ItemCampanhaVenda[]
+  atendimentosAgendados Atendimento[]        @relation("ServicoAgendado")
 }
 
 model Produto {
@@ -462,37 +486,74 @@ model Plano {
 }
 
 model Assinatura {
-  id            String                @id @default(cuid())
-  barbeariaId   String
-  barbearia     Barbearia             @relation(fields: [barbeariaId], references: [id])
-  cliente       Cliente               @relation(fields: [clienteId], references: [id])
-  clienteId     String
-  plano         Plano                 @relation(fields: [planoId], references: [id])
-  planoId       String
-  barbeiro      Barbeiro?             @relation(fields: [barbeiroId], references: [id])
-  barbeiroId    String?
-  status        StatusAssinatura      @default(ATIVA)
-  diaVencimento Int
-  // Marcado manualmente pelo admin quando a cobrança automática (fora do sistema, no cartão)
-  // falha de verdade — não é calculado a partir de "pago" + diaVencimento, porque a cobrança já
-  // é automática e o admin não confirma pagamento mês a mês. Só isso bloqueia o autoagendamento.
-  negativada    Boolean               @default(false)
-  criadoEm      DateTime              @default(now())
-  canceladaEm   DateTime?
-  pagamentos    PagamentoAssinatura[]
+  id                          String                       @id @default(cuid())
+  barbeariaId                 String
+  barbearia                   Barbearia                    @relation(fields: [barbeariaId], references: [id])
+  cliente                     Cliente                      @relation(fields: [clienteId], references: [id])
+  clienteId                   String
+  plano                       Plano                        @relation(fields: [planoId], references: [id])
+  planoId                     String
+  barbeiro                    Barbeiro?                    @relation(fields: [barbeiroId], references: [id])
+  barbeiroId                  String?
+  status                      StatusAssinatura             @default(ATIVA)
+  diaVencimento               Int
+  asaasSubscriptionId         String?                      @unique
+  // Vem do Asaas via webhook — nunca mexido na mão.
+  situacaoFinanceira          SituacaoFinanceiraAssinatura @default(EM_DIA)
+  // O que de fato libera/bloqueia o autoagendamento. Segue situacaoFinanceira automaticamente
+  // (LIBERADO/SUSPENSO) enquanto acessoControladoManualmente for falso; quando o admin bloqueia ou
+  // libera na mão, vira true e o automático (webhook) para de mexer até o admin resetar.
+  situacaoAcesso              SituacaoAcessoAssinatura     @default(LIBERADO)
+  acessoControladoManualmente Boolean                      @default(false)
+  criadoEm                    DateTime                     @default(now())
+  canceladaEm                 DateTime?
+  pagamentos                  PagamentoAssinatura[]
+  historicoAcesso             HistoricoAcessoAssinatura[]
 }
 
 model PagamentoAssinatura {
-  id            String     @id @default(cuid())
-  barbeariaId   String
-  barbearia     Barbearia  @relation(fields: [barbeariaId], references: [id])
-  assinatura    Assinatura @relation(fields: [assinaturaId], references: [id])
-  assinaturaId  String
-  competencia   String
-  valorCentavos Int
-  pagoEm        DateTime   @default(now())
+  id             String     @id @default(cuid())
+  barbeariaId    String
+  barbearia      Barbearia  @relation(fields: [barbeariaId], references: [id])
+  assinatura     Assinatura @relation(fields: [assinaturaId], references: [id])
+  assinaturaId   String
+  competencia    String
+  valorCentavos  Int
+  pagoEm         DateTime   @default(now())
+  asaasPaymentId String?    @unique
 
   @@unique([assinaturaId, competencia])
+}
+
+// Log de cada notificação do Asaas, pra nunca processar o mesmo evento duas vezes (o Asaas pode
+// reenviar) e pra auditoria de tudo que já chegou.
+model AsaasWebhookEvento {
+  id                String    @id @default(cuid())
+  barbeariaId       String
+  barbearia         Barbearia @relation(fields: [barbeariaId], references: [id])
+  asaasEventId      String    @unique
+  evento            String
+  payload           Json
+  processadoComErro String?
+  recebidoEm        DateTime  @default(now())
+}
+
+// Histórico de toda mudança de situação de acesso de uma assinatura — automática (webhook) ou
+// manual (admin clicou em bloquear/liberar).
+model HistoricoAcessoAssinatura {
+  id                String                   @id @default(cuid())
+  barbeariaId       String
+  barbearia         Barbearia                @relation(fields: [barbeariaId], references: [id])
+  assinatura        Assinatura               @relation(fields: [assinaturaId], references: [id], onDelete: Cascade)
+  assinaturaId      String
+  situacaoAnterior  SituacaoAcessoAssinatura
+  situacaoNova      SituacaoAcessoAssinatura
+  origem            OrigemHistoricoAcesso
+  administradorNome String?
+  motivo            String?
+  criadoEm          DateTime                 @default(now())
+
+  @@index([assinaturaId, criadoEm])
 }
 
 model DistribuicaoPote {
