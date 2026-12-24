@@ -13,22 +13,27 @@ export async function calcularPote(
   barbeariaId: string,
   competencia: string
 ): Promise<{
+  totalArrecadadoCentavos: number;
+  percentualPote: number;
   totalPoteCentavos: number;
   totalFichas: number;
   itens: ItemPote[];
 }> {
   const { inicio, fim } = limitesCompetencia(competencia);
 
-  const [pagamentos, atendimentos, barbeiros] = await Promise.all([
+  const [pagamentos, atendimentos, barbeiros, configuracao] = await Promise.all([
     prisma.pagamentoAssinatura.findMany({ where: { competencia, barbeariaId } }),
     prisma.atendimento.findMany({
       where: { status: "CONCLUIDO", concluidoEm: { gte: inicio, lte: fim }, barbeariaId },
       include: { servicos: { include: { servico: true } } },
     }),
     prisma.barbeiro.findMany({ where: { barbeariaId } }),
+    prisma.configuracaoFinanceira.findUnique({ where: { barbeariaId }, select: { percentualPoteAssinatura: true } }),
   ]);
 
-  const totalPoteCentavos = pagamentos.reduce((s, p) => s + p.valorCentavos, 0);
+  const totalArrecadadoCentavos = pagamentos.reduce((s, p) => s + p.valorCentavos, 0);
+  const percentualPote = configuracao?.percentualPoteAssinatura ?? 100;
+  const totalPoteCentavos = Math.round((totalArrecadadoCentavos * percentualPote) / 100);
 
   // Usa as fichas configuradas hoje em cada serviço (não o valor gravado no momento do atendimento), pra
   // atendimentos já lançados antes de configurar as fichas passarem a contar assim que forem configuradas.
@@ -57,5 +62,5 @@ export async function calcularPote(
     return { barbeiroId, nome: barbeirosPorId.get(barbeiroId)?.nome ?? "—", fichas, valorCentavos };
   });
 
-  return { totalPoteCentavos, totalFichas, itens };
+  return { totalArrecadadoCentavos, percentualPote, totalPoteCentavos, totalFichas, itens };
 }

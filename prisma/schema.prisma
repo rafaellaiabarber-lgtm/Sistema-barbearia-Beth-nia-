@@ -557,14 +557,16 @@ model HistoricoAcessoAssinatura {
 }
 
 model DistribuicaoPote {
-  id                String                 @id @default(cuid())
-  barbeariaId       String
-  barbearia         Barbearia              @relation(fields: [barbeariaId], references: [id])
-  competencia       String
-  totalPoteCentavos Int
-  totalFichas       Int
-  criadoEm          DateTime               @default(now())
-  itens             ItemDistribuicaoPote[]
+  id                      String                 @id @default(cuid())
+  barbeariaId             String
+  barbearia               Barbearia              @relation(fields: [barbeariaId], references: [id])
+  competencia             String
+  totalArrecadadoCentavos Int                    @default(0)
+  percentualPote          Int                    @default(100)
+  totalPoteCentavos       Int
+  totalFichas             Int
+  criadoEm                DateTime               @default(now())
+  itens                   ItemDistribuicaoPote[]
 
   @@unique([barbeariaId, competencia])
 }
@@ -633,6 +635,9 @@ model ConfiguracaoFinanceira {
   taxaCartaoPercentualX100      Int?
   impostoPercentualX100         Int?
   metaFaturamentoMensalCentavos Int?
+  // Quanto % do valor arrecadado com assinaturas vira o fundo repartido entre os barbeiros (por fichas).
+  // O restante fica de lucro da barbearia. Nulo = 100% (todo o valor vira fundo), comportamento de antes.
+  percentualPoteAssinatura      Int?
   atualizadoEm                  DateTime  @updatedAt
 }
 
