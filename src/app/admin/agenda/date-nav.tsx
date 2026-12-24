@@ -11,20 +11,28 @@ function somarDias(dataISO: string, dias: number): string {
   return `${anoR}-${mesR}-${diaR}`;
 }
 
-export function DateNav({ dataISO, hojeISO }: { dataISO: string; hojeISO: string }) {
+export function DateNav({
+  dataISO,
+  hojeISO,
+  basePath = "/admin/agenda",
+}: {
+  dataISO: string;
+  hojeISO: string;
+  basePath?: string;
+}) {
   const anterior = somarDias(dataISO, -1);
   const proximo = somarDias(dataISO, 1);
 
   return (
     <div className="flex flex-wrap items-center gap-2 mb-4">
       <Link
-        href={`/admin/agenda?data=${anterior}`}
+        href={`${basePath}?data=${anterior}`}
         className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-1.5 text-sm hover:bg-neutral-50 dark:hover:bg-neutral-800"
       >
         ← Anterior
       </Link>
       <Link
-        href={`/admin/agenda?data=${hojeISO}`}
+        href={`${basePath}?data=${hojeISO}`}
         className={`rounded-lg border px-3 py-1.5 text-sm ${
           dataISO === hojeISO
             ? "border-orange-600 bg-orange-50 dark:bg-orange-950 text-orange-600 dark:text-orange-400 font-semibold"
@@ -34,12 +42,12 @@ export function DateNav({ dataISO, hojeISO }: { dataISO: string; hojeISO: string
         Hoje
       </Link>
       <Link
-        href={`/admin/agenda?data=${proximo}`}
+        href={`${basePath}?data=${proximo}`}
         className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-1.5 text-sm hover:bg-neutral-50 dark:hover:bg-neutral-800"
       >
         Próximo →
       </Link>
-      <form method="get" action="/admin/agenda" className="flex items-center gap-2">
+      <form method="get" action={basePath} className="flex items-center gap-2">
         <input
           type="date"
           name="data"
