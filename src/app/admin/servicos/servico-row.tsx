@@ -140,7 +140,7 @@ export function ServicoRow({ servico, comissoesPadrao }: { servico: Servico; com
               <ComissaoServicoForm servicoId={servico.id} comissaoPercentual={servico.comissaoPercentual} />
             </div>
             <div className="flex flex-col items-start gap-1">
-              <span className="text-xs text-neutral-400 dark:text-neutral-500" title="Usado na Distribuição de Assinatura pra dividir o pote proporcionalmente">
+              <span className="text-xs text-neutral-400 dark:text-neutral-500" title="Usado na Distribuição das assinaturas pra dividir o fundo proporcionalmente">
                 Fichas
               </span>
               <FichasServicoForm servicoId={servico.id} fichas={servico.fichas} />

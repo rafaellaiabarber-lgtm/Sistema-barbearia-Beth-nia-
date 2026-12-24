@@ -7,6 +7,7 @@ import { formatarReais } from "@/lib/format";
 import { excluirDistribuicaoPote } from "@/lib/actions/pote";
 import { DistribuirButton } from "./distribuir-button";
 import { SimuladorDistribuicao } from "./simulador-distribuicao";
+import { PercentualPoteForm } from "./percentual-pote-form";
 import { EditarPagamento } from "../editar-pagamento";
 import { Valor } from "../../valor";
 
@@ -28,7 +29,7 @@ export default async function RateioAssinaturaPage({
   const competencia =
     competenciaParam && /^\d{4}-\d{2}$/.test(competenciaParam) ? competenciaParam : competenciaAtual();
 
-  const [distribuicaoExistente, historico, servicos, barbeiros] = await Promise.all([
+  const [distribuicaoExistente, historico, servicos, barbeiros, configuracao] = await Promise.all([
     prisma.distribuicaoPote.findUnique({
       where: { barbeariaId_competencia: { barbeariaId: session.barbeariaId, competencia } },
       include: { itens: { include: { barbeiro: true }, orderBy: { valorCentavos: "desc" } } },
@@ -49,6 +50,10 @@ export default async function RateioAssinaturaPage({
       orderBy: { nome: "asc" },
       select: { id: true, nome: true },
     }),
+    prisma.configuracaoFinanceira.findUnique({
+      where: { barbeariaId: session.barbeariaId },
+      select: { percentualPoteAssinatura: true },
+    }),
   ]);
 
   const preview = distribuicaoExistente ? null : await calcularPote(session.barbeariaId, competencia);
@@ -60,14 +65,24 @@ export default async function RateioAssinaturaPage({
         orderBy: { pagoEm: "asc" },
       });
 
+  const percentualAtual = configuracao?.percentualPoteAssinatura ?? 100;
+
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-2">Distribuição de Assinatura</h1>
-      <p className="text-neutral-400 dark:text-neutral-500 text-sm mb-6">
-        Todo mês, o valor recebido das assinaturas entra num pote único e é dividido entre os barbeiros conforme
-        as fichas dos serviços que cada um realizou no mês. Configure quantas fichas vale cada serviço em
-        Serviços — todo atendimento lançado com esse serviço já conta automaticamente, sem precisar marcar nada.
+      <h1 className="text-2xl font-bold mb-2">Distribuição das assinaturas</h1>
+      <p className="text-neutral-400 dark:text-neutral-500 text-sm mb-4">
+        Todo mês, {percentualAtual}% do valor recebido das assinaturas vira um fundo único, repartido entre os
+        barbeiros conforme as fichas dos serviços que cada um realizou no mês (o restante fica de lucro da
+        barbearia). Configure quantas fichas vale cada serviço em Serviços — todo atendimento lançado com esse
+        serviço já conta automaticamente, sem precisar marcar nada.
       </p>
+
+      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm mb-6">
+        <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-2">
+          Quanto % do valor da assinatura vira fundo dos barbeiros
+        </p>
+        <PercentualPoteForm percentualAtual={percentualAtual} />
+      </div>
 
       <div className="flex items-center justify-between mb-6">
         <Link
@@ -89,11 +104,13 @@ export default async function RateioAssinaturaPage({
         <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm mb-8">
           <div className="flex items-start justify-between mb-4">
             <div>
-              <p className="text-neutral-500 dark:text-neutral-400 text-sm">Pote distribuído</p>
+              <p className="text-neutral-500 dark:text-neutral-400 text-sm">Fundo distribuído</p>
               <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">
                 <Valor>{formatarReais(distribuicaoExistente.totalPoteCentavos)}</Valor>
               </p>
               <p className="text-neutral-400 dark:text-neutral-500 text-xs">
+                {distribuicaoExistente.percentualPote}% de{" "}
+                <Valor>{formatarReais(distribuicaoExistente.totalArrecadadoCentavos)}</Valor> arrecadados ·{" "}
                 {distribuicaoExistente.totalFichas} ficha(s) no total · distribuído em{" "}
                 {distribuicaoExistente.criadoEm.toLocaleDateString("pt-BR")}
               </p>
@@ -121,12 +138,13 @@ export default async function RateioAssinaturaPage({
         </div>
       ) : (
         <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm mb-8">
-          <p className="text-neutral-500 dark:text-neutral-400 text-sm">Pote do mês (prévia)</p>
+          <p className="text-neutral-500 dark:text-neutral-400 text-sm">Fundo do mês (prévia)</p>
           <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">
             <Valor>{formatarReais(preview!.totalPoteCentavos)}</Valor>
           </p>
           <p className="text-neutral-400 dark:text-neutral-500 text-xs mb-4">
-            {preview!.totalFichas} ficha(s) até agora nessa competência
+            {preview!.percentualPote}% de <Valor>{formatarReais(preview!.totalArrecadadoCentavos)}</Valor> arrecadados
+            até agora · {preview!.totalFichas} ficha(s) nessa competência
           </p>
 
           {preview!.itens.length > 0 ? (
@@ -156,7 +174,7 @@ export default async function RateioAssinaturaPage({
 
       {!distribuicaoExistente && pagamentos.length > 0 && (
         <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm mb-8">
-          <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-1">Pagamentos que entram nesse pote</p>
+          <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-1">Pagamentos que entram nesse fundo</p>
           <p className="text-neutral-400 dark:text-neutral-500 text-xs mb-4">
             Se algum pagamento foi registrado com a data errada e caiu no mês errado, corrija a data aqui.
           </p>
