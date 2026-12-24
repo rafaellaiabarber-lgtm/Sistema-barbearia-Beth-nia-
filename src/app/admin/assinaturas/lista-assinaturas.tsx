@@ -10,6 +10,8 @@ import {
   marcarPagamentoAssinatura,
   desmarcarPagamentoAssinatura,
   marcarPagamentoComData,
+  marcarNegativado,
+  desmarcarNegativado,
 } from "@/lib/actions/assinaturas";
 import { EditarPagamento } from "../editar-pagamento";
 import { TrocarPlano } from "./trocar-plano";
@@ -22,6 +24,7 @@ type Assinatura = {
   id: string;
   status: string;
   diaVencimento: number;
+  negativada: boolean;
   cliente: { nome: string; telefone: string | null };
   plano: { id: string; nome: string; precoCentavos: number };
   barbeiro: { nome: string } | null;
@@ -150,12 +153,12 @@ export function ListaAssinaturas({
                   {a.barbeiro ? ` · vendido por ${a.barbeiro.nome}` : ""} ·{" "}
                   {a.status === "CANCELADA" ? (
                     <span className="text-neutral-400 dark:text-neutral-500">cancelada</span>
+                  ) : inadimplente ? (
+                    <span className="text-red-600 font-medium">negativado — autoagendamento bloqueado</span>
                   ) : pago ? (
                     <span className="text-green-600 font-medium">
                       pago em {pagamentoAtual!.pagoEm.toLocaleDateString("pt-BR")} ({formatarCompetencia(competencia)})
                     </span>
-                  ) : inadimplente ? (
-                    <span className="text-red-600 font-medium">inadimplente ({formatarCompetencia(competencia)})</span>
                   ) : linhaVencendo ? (
                     <span className="text-amber-600 font-medium">vence em até 3 dias</span>
                   ) : (
@@ -198,6 +201,17 @@ export function ListaAssinaturas({
                     )}
                     <TrocarPlano assinaturaId={a.id} planoAtualId={a.plano.id} planos={planos} />
                     <EditarVencimento assinaturaId={a.id} diaAtual={a.diaVencimento} />
+                    {a.negativada ? (
+                      <form action={desmarcarNegativado.bind(null, a.id)}>
+                        <button className="rounded-lg bg-red-50 dark:bg-red-950 text-red-700 border border-red-200 px-3 py-1.5 text-sm font-medium">
+                          ⚠ Negativado — desmarcar
+                        </button>
+                      </form>
+                    ) : (
+                      <form action={marcarNegativado.bind(null, a.id)}>
+                        <button className="text-sm text-neutral-400 dark:text-neutral-500 hover:text-red-600">Negativar</button>
+                      </form>
+                    )}
                     <form action={cancelarAssinatura.bind(null, a.id)}>
                       <button className="text-sm text-neutral-400 dark:text-neutral-500 hover:text-red-600">Cancelar</button>
                     </form>

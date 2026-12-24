@@ -8,11 +8,11 @@ import { barbeariaEstaAtiva } from "@/lib/barbearia-status";
 import { normalizarTelefone } from "@/lib/format";
 import { slotsDisponiveisNoDia } from "@/lib/agenda";
 import type { JornadaDia } from "@/lib/jornada";
-import { competenciaAtual, estaInadimplente } from "@/lib/assinaturas";
 
-// Cliente com assinatura cancelada ou atrasada não consegue marcar horário sozinho pelo link
-// público — precisa resolver a assinatura com a barbearia antes. Só vale pro autoagendamento:
-// o admin ainda pode lançar manualmente pra esse cliente se quiser.
+// Cliente com assinatura cancelada, ou negativada manualmente pelo admin (cobrança automática
+// que falhou de verdade), não consegue marcar horário sozinho pelo link público — precisa
+// resolver a assinatura com a barbearia antes. Só vale pro autoagendamento: o admin ainda pode
+// lançar manualmente pra esse cliente se quiser.
 async function assinaturaBloqueiaAutoagendamento(barbeariaId: string, clienteId: string): Promise<string | null> {
   const assinatura = await prisma.assinatura.findFirst({
     where: { barbeariaId, clienteId },
@@ -24,11 +24,7 @@ async function assinaturaBloqueiaAutoagendamento(barbeariaId: string, clienteId:
     return "Sua assinatura está cancelada — fale com a barbearia antes de marcar um novo horário.";
   }
 
-  const competencia = competenciaAtual();
-  const pagamentoAtual = await prisma.pagamentoAssinatura.findFirst({
-    where: { assinaturaId: assinatura.id, competencia },
-  });
-  if (estaInadimplente(assinatura.diaVencimento, !!pagamentoAtual)) {
+  if (assinatura.negativada) {
     return "Sua assinatura está com o pagamento atrasado — fale com a barbearia antes de marcar um novo horário.";
   }
 
@@ -89,7 +85,7 @@ export async function buscarSlotsDisponiveis(
   const ocupados = agendamentosNoDia
     .filter((a) => a.horarioAgendado)
     .map((a) => {
-      const duracao = a.servicoAgendado?.duracaoMinutos ?? 30;
+      const duracao = a.duracaoMinutos ?? a.servicoAgendado?.duracaoMinutos ?? 30;
       const inicio = a.horarioAgendado!;
       const fim = new Date(inicio.getTime() + duracao * 60000);
       return { inicio, fim };
@@ -160,7 +156,7 @@ async function criarAgendamentoValidado({
   const ocupados = agendamentosNoDia
     .filter((a) => a.horarioAgendado)
     .map((a) => {
-      const duracao = a.servicoAgendado?.duracaoMinutos ?? 30;
+      const duracao = a.duracaoMinutos ?? a.servicoAgendado?.duracaoMinutos ?? 30;
       const inicio = a.horarioAgendado!;
       return { inicio, fim: new Date(inicio.getTime() + duracao * 60000) };
     });
@@ -268,6 +264,48 @@ export async function iniciarAgendamento(atendimentoId: string) {
 
   revalidatePath("/admin/agenda");
   revalidatePath("/fila");
+}
+
+// Só apaga agendamentos que ainda não viraram atendimento de verdade (aguardando ou já
+// cancelado) — em atendimento ou concluído tem histórico/comissão/faturamento ligados, então
+// isso continua passando por "cancelar", nunca por apagar.
+export async function apagarAgendamento(atendimentoId: string) {
+  const session = await requireSession(["ADMIN"]);
+
+  await prisma.atendimento.deleteMany({
+    where: {
+      id: atendimentoId,
+      barbeariaId: session.barbeariaId,
+      status: { in: ["AGUARDANDO", "CANCELADO"] },
+      horarioAgendado: { not: null },
+    },
+  });
+
+  revalidatePath("/admin/agenda");
+}
+
+const DURACAO_MIN_MINUTOS = 15;
+const DURACAO_MAX_MINUTOS = 480;
+
+// Corrige a duração de UM agendamento específico na grade, sem mexer na duração padrão do
+// serviço (que vale pra todo mundo). Não bloqueia por sobreposição — é uma correção manual do
+// admin, que já vê o resultado na própria grade.
+export async function alterarDuracaoAgendamento(atendimentoId: string, novaDuracaoMinutos: number) {
+  const session = await requireSession(["ADMIN"]);
+  if (!Number.isFinite(novaDuracaoMinutos)) return;
+  const duracao = Math.min(DURACAO_MAX_MINUTOS, Math.max(DURACAO_MIN_MINUTOS, Math.round(novaDuracaoMinutos)));
+
+  await prisma.atendimento.updateMany({
+    where: {
+      id: atendimentoId,
+      barbeariaId: session.barbeariaId,
+      status: { in: ["AGUARDANDO", "EM_ATENDIMENTO"] },
+      horarioAgendado: { not: null },
+    },
+    data: { duracaoMinutos: duracao },
+  });
+
+  revalidatePath("/admin/agenda");
 }
 
 export type BloqueioState = { erro?: string; sucesso?: boolean };
