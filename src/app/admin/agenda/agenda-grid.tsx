@@ -1,7 +1,7 @@
 import { iniciarAgendamento, excluirBloqueioAgenda, apagarAgendamento, alterarDuracaoAgendamento } from "@/lib/actions/agenda";
 import { cancelarAtendimento } from "@/lib/actions/fila";
 
-const PASSO_DURACAO_MINUTOS = 15;
+const PASSO_DURACAO_MINUTOS = 5;
 
 const PX_POR_MINUTO = 1.6;
 const PX_POR_HORA = PX_POR_MINUTO * 60;
@@ -51,7 +51,7 @@ function Faixa({ topMin, durMin, label }: { topMin: number; durMin: number; labe
   );
 }
 
-function BlocoAgendamentoView({ bloco }: { bloco: BlocoAgendamento }) {
+function BlocoAgendamentoView({ bloco, readOnly }: { bloco: BlocoAgendamento; readOnly?: boolean }) {
   const estilos: Record<BlocoAgendamento["status"], string> = {
     AGUARDANDO: "border-orange-400 bg-orange-50 dark:bg-orange-950 dark:border-orange-700",
     EM_ATENDIMENTO: "border-green-400 bg-green-50 dark:bg-green-950 dark:border-green-700",
@@ -59,7 +59,7 @@ function BlocoAgendamentoView({ bloco }: { bloco: BlocoAgendamento }) {
     CANCELADO: "border-dashed border-neutral-300 bg-neutral-50 dark:bg-neutral-900 dark:border-neutral-700 opacity-50",
   };
   const titulo = `${bloco.horarioLabel} · ${bloco.clienteNome}${bloco.clienteTelefone ? " · " + bloco.clienteTelefone : ""} · ${bloco.servicoNome}`;
-  const podeEditar = bloco.status === "AGUARDANDO" || bloco.status === "EM_ATENDIMENTO";
+  const podeEditar = !readOnly && (bloco.status === "AGUARDANDO" || bloco.status === "EM_ATENDIMENTO");
   const duracaoMenor = Math.max(PASSO_DURACAO_MINUTOS, bloco.durMin - PASSO_DURACAO_MINUTOS);
   const duracaoMaior = bloco.durMin + PASSO_DURACAO_MINUTOS;
 
@@ -71,7 +71,7 @@ function BlocoAgendamentoView({ bloco }: { bloco: BlocoAgendamento }) {
     >
       <div className="flex items-center justify-between gap-1">
         <span className="text-[11px] font-semibold text-neutral-900 dark:text-white truncate">{bloco.horarioLabel}</span>
-        {bloco.status === "AGUARDANDO" && (
+        {!readOnly && bloco.status === "AGUARDANDO" && (
           <span className="flex items-center gap-1 shrink-0">
             <form action={iniciarAgendamento.bind(null, bloco.id)}>
               <button
@@ -145,7 +145,7 @@ function BlocoAgendamentoView({ bloco }: { bloco: BlocoAgendamento }) {
   );
 }
 
-function BlocoBloqueioView({ bloco }: { bloco: BlocoBloqueio }) {
+function BlocoBloqueioView({ bloco, readOnly }: { bloco: BlocoBloqueio; readOnly?: boolean }) {
   return (
     <div
       className="absolute left-0.5 right-0.5 rounded-md border border-dashed border-neutral-400 dark:border-neutral-600 px-1.5 py-1 overflow-hidden"
@@ -161,15 +161,17 @@ function BlocoBloqueioView({ bloco }: { bloco: BlocoBloqueio }) {
         <span className="text-[10px] font-semibold text-neutral-500 dark:text-neutral-400 truncate">
           🚫 {bloco.motivo || "Bloqueado"}
         </span>
-        <form action={excluirBloqueioAgenda.bind(null, bloco.id)}>
-          <button
-            type="submit"
-            title="Remover bloqueio"
-            className="w-4 h-4 flex items-center justify-center rounded bg-neutral-300 hover:bg-red-500 hover:text-white text-neutral-600 dark:bg-neutral-700 text-[9px] leading-none shrink-0"
-          >
-            ✕
-          </button>
-        </form>
+        {!readOnly && (
+          <form action={excluirBloqueioAgenda.bind(null, bloco.id)}>
+            <button
+              type="submit"
+              title="Remover bloqueio"
+              className="w-4 h-4 flex items-center justify-center rounded bg-neutral-300 hover:bg-red-500 hover:text-white text-neutral-600 dark:bg-neutral-700 text-[9px] leading-none shrink-0"
+            >
+              ✕
+            </button>
+          </form>
+        )}
       </div>
     </div>
   );
@@ -180,11 +182,13 @@ export function AgendaGrid({
   globalEndMin,
   colunas,
   nowMin,
+  readOnly,
 }: {
   globalStartMin: number;
   globalEndMin: number;
   colunas: ColunaBarbeiro[];
   nowMin: number | null;
+  readOnly?: boolean;
 }) {
   const totalMin = globalEndMin - globalStartMin;
   const alturaTotal = totalMin * PX_POR_MINUTO;
@@ -238,9 +242,9 @@ export function AgendaGrid({
                 {c.almoco && <Faixa {...c.almoco} label="almoço" />}
                 {c.blocos.map((b) =>
                   b.tipo === "agendamento" ? (
-                    <BlocoAgendamentoView key={b.id} bloco={b} />
+                    <BlocoAgendamentoView key={b.id} bloco={b} readOnly={readOnly} />
                   ) : (
-                    <BlocoBloqueioView key={b.id} bloco={b} />
+                    <BlocoBloqueioView key={b.id} bloco={b} readOnly={readOnly} />
                   )
                 )}
               </div>

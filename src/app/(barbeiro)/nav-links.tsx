@@ -2,6 +2,7 @@ export type BarbeiroNavLink = { href: string; label: string; icone: string };
 
 export const barbeiroNavLinks: BarbeiroNavLink[] = [
   { href: "/fila", label: "Início", icone: "inicio" },
+  { href: "/minha-agenda", label: "Minha Agenda", icone: "agenda" },
   { href: "/minhas-metas", label: "Minhas Metas", icone: "metas" },
   { href: "/minhas-vendas", label: "Minhas Vendas", icone: "vendas" },
   { href: "/meu-desempenho", label: "Meu Desempenho", icone: "desempenho" },

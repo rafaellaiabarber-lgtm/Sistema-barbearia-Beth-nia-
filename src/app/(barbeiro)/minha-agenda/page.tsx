@@ -1,0 +1,172 @@
+import { prisma } from "@/lib/prisma";
+import { requireSession } from "@/lib/session";
+import { DateNav } from "../../admin/agenda/date-nav";
+import { AgendaGrid, type Bloco, type ColunaBarbeiro } from "../../admin/agenda/agenda-grid";
+
+export const dynamic = "force-dynamic";
+
+function parseDataISO(valor: string | undefined): Date {
+  if (valor && /^\d{4}-\d{2}-\d{2}$/.test(valor)) {
+    const [ano, mes, dia] = valor.split("-").map(Number);
+    const data = new Date();
+    data.setFullYear(ano, mes - 1, dia);
+    data.setHours(0, 0, 0, 0);
+    return data;
+  }
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  return hoje;
+}
+
+function formatarDataISO(data: Date): string {
+  const ano = data.getFullYear();
+  const mes = String(data.getMonth() + 1).padStart(2, "0");
+  const dia = String(data.getDate()).padStart(2, "0");
+  return `${ano}-${mes}-${dia}`;
+}
+
+function minutosDoHorario(hora: string): number {
+  const [h, m] = hora.split(":").map(Number);
+  return h * 60 + (m || 0);
+}
+
+function minutosDaData(data: Date): number {
+  return data.getHours() * 60 + data.getMinutes();
+}
+
+export default async function MinhaAgendaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ data?: string }>;
+}) {
+  const session = await requireSession(["ADMIN", "BARBEIRO"]);
+  const { data: dataParam } = await searchParams;
+
+  if (!session.barbeiroId) {
+    return (
+      <div className="p-6">
+        <h1 className="text-2xl font-bold mb-2">Minha Agenda</h1>
+        <p className="text-neutral-500 dark:text-neutral-400">Essa área é só para o perfil de barbeiro.</p>
+      </div>
+    );
+  }
+
+  const agora = new Date();
+  const hoje = new Date(agora);
+  hoje.setHours(0, 0, 0, 0);
+  const hojeISO = formatarDataISO(hoje);
+
+  const diaSelecionado = parseDataISO(dataParam);
+  const dataISO = formatarDataISO(diaSelecionado);
+  const diaSemana = diaSelecionado.getDay();
+  const ehHoje = dataISO === hojeISO;
+
+  const inicioDoDia = new Date(diaSelecionado);
+  const fimDoDia = new Date(diaSelecionado);
+  fimDoDia.setHours(23, 59, 59, 999);
+
+  const [barbeiro, atendimentos, bloqueios] = await Promise.all([
+    prisma.barbeiro.findUnique({
+      where: { id: session.barbeiroId },
+      include: { jornadas: true },
+    }),
+    prisma.atendimento.findMany({
+      where: {
+        barbeariaId: session.barbeariaId,
+        barbeiroId: session.barbeiroId,
+        horarioAgendado: { gte: inicioDoDia, lte: fimDoDia },
+      },
+      include: { cliente: true, servicoAgendado: true },
+      orderBy: { horarioAgendado: "asc" },
+    }),
+    prisma.bloqueioAgenda.findMany({
+      where: {
+        barbeariaId: session.barbeariaId,
+        barbeiroId: session.barbeiroId,
+        inicio: { lte: fimDoDia },
+        fim: { gte: inicioDoDia },
+      },
+    }),
+  ]);
+
+  const jornadaHoje = barbeiro?.jornadas.find((j) => j.diaSemana === diaSemana);
+
+  let colunas: ColunaBarbeiro[] = [];
+  let globalStartMin = 0;
+  let globalEndMin = 0;
+
+  if (barbeiro && jornadaHoje) {
+    const workStartMin = minutosDoHorario(jornadaHoje.horaInicio);
+    const workEndMin = minutosDoHorario(jornadaHoje.horaFim);
+    globalStartMin = Math.floor(workStartMin / 60) * 60;
+    globalEndMin = Math.ceil(workEndMin / 60) * 60;
+
+    const almocoInicio = jornadaHoje.almocoInicio ? minutosDoHorario(jornadaHoje.almocoInicio) : null;
+    const almocoFim = jornadaHoje.almocoFim ? minutosDoHorario(jornadaHoje.almocoFim) : null;
+
+    const blocos: Bloco[] = [];
+
+    for (const a of atendimentos) {
+      if (!a.horarioAgendado) continue;
+      const inicioMin = minutosDaData(a.horarioAgendado) - globalStartMin;
+      const duracao = a.duracaoMinutos ?? a.servicoAgendado?.duracaoMinutos ?? 30;
+      blocos.push({
+        tipo: "agendamento",
+        id: a.id,
+        topMin: inicioMin,
+        durMin: duracao,
+        horarioLabel: a.horarioAgendado.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+        clienteNome: a.cliente.nome,
+        clienteTelefone: a.cliente.telefone,
+        servicoNome: a.servicoAgendado?.nome ?? "Serviço",
+        status: a.status,
+      });
+    }
+
+    for (const bl of bloqueios) {
+      const inicioClip = bl.inicio < inicioDoDia ? inicioDoDia : bl.inicio;
+      const fimClip = bl.fim > fimDoDia ? fimDoDia : bl.fim;
+      const topMin = minutosDaData(inicioClip) - globalStartMin;
+      const durMin = (fimClip.getTime() - inicioClip.getTime()) / 60000;
+      if (durMin <= 0) continue;
+      blocos.push({ tipo: "bloqueio", id: bl.id, topMin, durMin, motivo: bl.motivo });
+    }
+
+    colunas = [
+      {
+        barbeiroId: barbeiro.id,
+        nome: barbeiro.nome,
+        trabalhaHoje: true,
+        almoco:
+          almocoInicio != null && almocoFim != null
+            ? { topMin: almocoInicio - globalStartMin, durMin: almocoFim - almocoInicio }
+            : undefined,
+        blocos,
+      },
+    ];
+  }
+
+  return (
+    <div className="p-6">
+      <h1 className="text-2xl font-bold mb-2">Minha Agenda</h1>
+      <p className="text-neutral-400 dark:text-neutral-500 text-sm mb-4">
+        Só pra consulta — os horários marcados com você nesse dia. Pra editar, cancelar ou remarcar, fale com o
+        admin.
+      </p>
+
+      <DateNav dataISO={dataISO} hojeISO={hojeISO} basePath="/minha-agenda" />
+
+      {colunas.length > 0 ? (
+        <AgendaGrid
+          globalStartMin={globalStartMin}
+          globalEndMin={globalEndMin}
+          colunas={colunas}
+          nowMin={ehHoje ? minutosDaData(agora) : null}
+          readOnly
+        />
+      ) : (
+        <p className="text-neutral-400 dark:text-neutral-500 mb-6">Você não tem horário cadastrado pra esse dia.</p>
+      )}
+    </div>
+  );
+}
