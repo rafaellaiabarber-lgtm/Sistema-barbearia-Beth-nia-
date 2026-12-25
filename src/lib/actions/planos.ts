@@ -36,11 +36,22 @@ export async function criarPlano(_prevState: PlanoState, formData: FormData): Pr
   const antecedenciaMinimaDias = numeroOpcional(formData.get("antecedenciaMinimaDias"));
   const maxServicosSimultaneos = numeroOpcional(formData.get("maxServicosSimultaneos"));
   const termosUrl = String(formData.get("termosUrl") ?? "").trim() || null;
+  const servicosInclusosIdsBrutos = formData.getAll("servicosInclusos").map(String);
 
   if (!nome) return { erro: "Informe o nome do plano." };
   const precoCentavos = reaisParaCentavos(preco);
   if (precoCentavos <= 0) return { erro: "Informe um preço válido." };
   if (!Number.isFinite(cota) || cota <= 0) return { erro: "Informe uma cota de serviços válida." };
+
+  const servicosInclusosIds =
+    servicosInclusosIdsBrutos.length > 0
+      ? (
+          await prisma.servico.findMany({
+            where: { id: { in: servicosInclusosIdsBrutos }, barbeariaId: session.barbeariaId },
+            select: { id: true },
+          })
+        ).map((s) => s.id)
+      : [];
 
   await prisma.plano.create({
     data: {
@@ -57,6 +68,10 @@ export async function criarPlano(_prevState: PlanoState, formData: FormData): Pr
       antecedenciaMinimaDias,
       maxServicosSimultaneos,
       termosUrl,
+      servicosInclusos:
+        servicosInclusosIds.length > 0
+          ? { connect: servicosInclusosIds.map((id) => ({ id })) }
+          : undefined,
     },
   });
 
@@ -82,14 +97,28 @@ export async function atualizarPlano(
   const antecedenciaMinimaDias = numeroOpcional(formData.get("antecedenciaMinimaDias"));
   const maxServicosSimultaneos = numeroOpcional(formData.get("maxServicosSimultaneos"));
   const termosUrl = String(formData.get("termosUrl") ?? "").trim() || null;
+  const servicosInclusosIdsBrutos = formData.getAll("servicosInclusos").map(String);
 
   if (!nome) return { erro: "Informe o nome do plano." };
   const precoCentavos = reaisParaCentavos(preco);
   if (precoCentavos <= 0) return { erro: "Informe um preço válido." };
   if (!Number.isFinite(cota) || cota <= 0) return { erro: "Informe uma cota de serviços válida." };
 
-  await prisma.plano.updateMany({
-    where: { id, barbeariaId: session.barbeariaId },
+  const planoExistente = await prisma.plano.findFirst({ where: { id, barbeariaId: session.barbeariaId } });
+  if (!planoExistente) return { erro: "Plano não encontrado." };
+
+  const servicosInclusosIds =
+    servicosInclusosIdsBrutos.length > 0
+      ? (
+          await prisma.servico.findMany({
+            where: { id: { in: servicosInclusosIdsBrutos }, barbeariaId: session.barbeariaId },
+            select: { id: true },
+          })
+        ).map((s) => s.id)
+      : [];
+
+  await prisma.plano.update({
+    where: { id },
     data: {
       nome,
       precoCentavos,
@@ -102,6 +131,7 @@ export async function atualizarPlano(
       antecedenciaMinimaDias,
       maxServicosSimultaneos,
       termosUrl,
+      servicosInclusos: { set: servicosInclusosIds.map((sid) => ({ id: sid })) },
     },
   });
 

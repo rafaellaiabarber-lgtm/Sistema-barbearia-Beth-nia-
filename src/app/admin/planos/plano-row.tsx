@@ -15,7 +15,15 @@ import { Valor } from "../../valor";
 
 const estadoInicial: PlanoState = {};
 
-export function PlanoRow({ plano }: { plano: Plano }) {
+export function PlanoRow({
+  plano,
+  servicos,
+  servicosInclusosIds,
+}: {
+  plano: Plano;
+  servicos: { id: string; nome: string }[];
+  servicosInclusosIds: string[];
+}) {
   const [editando, setEditando] = useState(false);
   const acaoComId = atualizarPlano.bind(null, plano.id);
   const [estado, formAction, pendente] = useActionState(acaoComId, estadoInicial);
@@ -88,6 +96,31 @@ export function PlanoRow({ plano }: { plano: Plano }) {
                   {nome}
                 </label>
               ))}
+            </div>
+          </div>
+          <div className="w-full">
+            <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">
+              Serviços inclusos nesse plano (aparecem como &quot;serviços para assinantes&quot; no agendamento público)
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {servicos.map((s) => (
+                <label
+                  key={s.id}
+                  className="flex items-center gap-1.5 rounded-lg border border-neutral-300 dark:border-neutral-600 px-2.5 py-1.5 text-sm cursor-pointer has-[:checked]:bg-orange-50 has-[:checked]:border-orange-400 dark:has-[:checked]:bg-orange-950"
+                >
+                  <input
+                    type="checkbox"
+                    name="servicosInclusos"
+                    value={s.id}
+                    defaultChecked={servicosInclusosIds.includes(s.id)}
+                    className="accent-orange-600"
+                  />
+                  {s.nome}
+                </label>
+              ))}
+              {servicos.length === 0 && (
+                <p className="text-neutral-400 dark:text-neutral-500 text-sm">Nenhum serviço ativo cadastrado ainda.</p>
+              )}
             </div>
           </div>
           <details className="w-full">
@@ -205,6 +238,16 @@ export function PlanoRow({ plano }: { plano: Plano }) {
               <Valor>{formatarReais(plano.precoCentavos)}</Valor>/mês · {plano.servicosIncluidosPorMes} serviço(s)
               incluído(s) por mês · cobre {formatarDiasSemana(plano.diasSemana)}
               {plano.vagasLimite !== null && <> · limite de {plano.vagasLimite} vaga(s)</>}
+              {servicosInclusosIds.length > 0 && (
+                <>
+                  {" · "}
+                  serviços do plano:{" "}
+                  {servicos
+                    .filter((s) => servicosInclusosIds.includes(s.id))
+                    .map((s) => s.nome)
+                    .join(", ")}
+                </>
+              )}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4">

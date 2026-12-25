@@ -19,18 +19,26 @@ export default async function PlanosPage() {
   const mes = calcularIntervalo("mes", agora);
   const competencia = competenciaAtual(agora);
 
-  const planos = await prisma.plano.findMany({
-    where: { barbeariaId: session.barbeariaId },
-    orderBy: [{ ativo: "desc" }, { nome: "asc" }],
-    include: {
-      assinaturas: {
-        include: {
-          cliente: true,
-          pagamentos: { where: { competencia } },
+  const [planos, servicosAtivos] = await Promise.all([
+    prisma.plano.findMany({
+      where: { barbeariaId: session.barbeariaId },
+      orderBy: [{ ativo: "desc" }, { nome: "asc" }],
+      include: {
+        assinaturas: {
+          include: {
+            cliente: true,
+            pagamentos: { where: { competencia } },
+          },
         },
+        servicosInclusos: { select: { id: true } },
       },
-    },
-  });
+    }),
+    prisma.servico.findMany({
+      where: { ativo: true, barbeariaId: session.barbeariaId },
+      orderBy: { nome: "asc" },
+      select: { id: true, nome: true },
+    }),
+  ]);
 
   const clienteIdsAtivos = planos.flatMap((p) =>
     p.assinaturas.filter((a) => a.status === "ATIVA").map((a) => a.clienteId)
@@ -155,12 +163,16 @@ export default async function PlanosPage() {
         </div>
       </div>
 
-      <NovoPlanoForm />
+      <NovoPlanoForm servicos={servicosAtivos} />
 
       <div className="space-y-4">
         {planosComMetricas.map((m) => (
           <div key={m.plano.id} className="space-y-2">
-            <PlanoRow plano={m.plano} />
+            <PlanoRow
+              plano={m.plano}
+              servicos={servicosAtivos}
+              servicosInclusosIds={m.plano.servicosInclusos.map((s) => s.id)}
+            />
 
             <div
               className={`bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm ${

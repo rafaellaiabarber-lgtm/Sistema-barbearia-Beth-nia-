@@ -340,6 +340,7 @@ model Servico {
   metas                 Meta[]
   itensCampanha         ItemCampanhaVenda[]
   atendimentosAgendados Atendimento[]        @relation("ServicoAgendado")
+  planosQueCobrem       Plano[]              @relation("PlanoServicosInclusos")
 }
 
 model Produto {
@@ -503,6 +504,9 @@ model Plano {
   termosUrl                     String? // link dos termos de uso desse plano (PDF ou página)
   assinaturas             Assinatura[]
   solicitacoes            SolicitacaoAssinatura[]
+  // Quais serviços esse plano cobre — usado pra separar "Serviços para assinantes" na tela
+  // pública de agendamento e, mais pra frente, pra identificar o que o assinante já tem grátis.
+  servicosInclusos        Servico[]               @relation("PlanoServicosInclusos")
 }
 
 model Assinatura {
