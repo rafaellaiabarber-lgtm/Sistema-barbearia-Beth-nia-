@@ -67,6 +67,86 @@ export function NovoPlanoForm() {
           ))}
         </div>
       </div>
+      <details className="w-full">
+        <summary className="cursor-pointer text-sm text-orange-600 dark:text-orange-400 hover:underline select-none">
+          Mais opções (vagas, destaque, descontos...)
+        </summary>
+        <div className="mt-3 grid sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">Limite de vagas</label>
+            <input
+              name="vagasLimite"
+              type="number"
+              min={1}
+              placeholder="deixe vazio pra sem limite"
+              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+            />
+          </div>
+          <label className="flex items-center gap-2 self-end pb-2">
+            <input type="checkbox" name="maisVendido" className="w-4 h-4" />
+            <span className="text-sm">Mostrar selo &quot;Mais vendido&quot;</span>
+          </label>
+          <div>
+            <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">
+              Desconto em serviços extras (%)
+            </label>
+            <input
+              name="descontoServicosExtraPercent"
+              type="number"
+              min={0}
+              max={100}
+              placeholder="ex: 10"
+              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">Desconto em produtos (%)</label>
+            <input
+              name="descontoProdutosPercent"
+              type="number"
+              min={0}
+              max={100}
+              placeholder="ex: 10"
+              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">
+              Antecedência mínima pra agendar (dias)
+            </label>
+            <input
+              name="antecedenciaMinimaDias"
+              type="number"
+              min={0}
+              placeholder="ex: 7"
+              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">
+              Serviços simultâneos permitidos
+            </label>
+            <input
+              name="maxServicosSimultaneos"
+              type="number"
+              min={1}
+              placeholder="ex: 2"
+              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">
+              Link dos termos de uso (PDF ou página)
+            </label>
+            <input
+              name="termosUrl"
+              placeholder="https://..."
+              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+            />
+          </div>
+        </div>
+      </details>
+
       <button
         type="submit"
         disabled={pendente}
