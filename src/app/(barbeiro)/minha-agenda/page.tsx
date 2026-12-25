@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { DateNav } from "../../admin/agenda/date-nav";
 import { AgendaGrid, type Bloco, type ColunaBarbeiro } from "../../admin/agenda/agenda-grid";
+import { nomeServicosAgendados } from "@/lib/agenda";
 
 export const dynamic = "force-dynamic";
 
@@ -89,6 +90,13 @@ export default async function MinhaAgendaPage({
     }),
   ]);
 
+  const idsServicosDoDia = [...new Set(atendimentos.flatMap((a) => a.servicosAgendadosIds))];
+  const servicosDoDia =
+    idsServicosDoDia.length > 0
+      ? await prisma.servico.findMany({ where: { id: { in: idsServicosDoDia } }, select: { id: true, nome: true } })
+      : [];
+  const nomesPorServicoId = new Map(servicosDoDia.map((s) => [s.id, s.nome]));
+
   const jornadaHoje = barbeiro?.jornadas.find((j) => j.diaSemana === diaSemana);
 
   let colunas: ColunaBarbeiro[] = [];
@@ -118,7 +126,7 @@ export default async function MinhaAgendaPage({
         horarioLabel: a.horarioAgendado.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
         clienteNome: a.cliente.nome,
         clienteTelefone: a.cliente.telefone,
-        servicoNome: a.servicoAgendado?.nome ?? "Serviço",
+        servicoNome: nomeServicosAgendados(a.servicosAgendadosIds, nomesPorServicoId, a.servicoAgendado?.nome),
         status: a.status,
       });
     }

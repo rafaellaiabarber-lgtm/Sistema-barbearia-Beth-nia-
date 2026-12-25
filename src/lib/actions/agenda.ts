@@ -52,7 +52,7 @@ export type SlotsState = {
 export async function buscarSlotsDisponiveis(
   barbeariaSlug: string,
   barbeiroId: string,
-  servicoId: string,
+  servicoIds: string[],
   dataISO: string
 ): Promise<SlotsState> {
   const barbearia = await prisma.barbearia.findUnique({ where: { slug: barbeariaSlug } });
@@ -62,15 +62,16 @@ export async function buscarSlotsDisponiveis(
   const data = parseDataLocal(dataISO);
   if (!data) return { erro: "Data inválida." };
 
-  const [barbeiro, servico] = await Promise.all([
+  const [barbeiro, servicosEscolhidos] = await Promise.all([
     prisma.barbeiro.findFirst({
       where: { id: barbeiroId, ativo: true, barbeariaId: barbearia.id },
       include: { jornadas: true },
     }),
-    prisma.servico.findFirst({ where: { id: servicoId, ativo: true, barbeariaId: barbearia.id } }),
+    prisma.servico.findMany({ where: { id: { in: servicoIds }, ativo: true, barbeariaId: barbearia.id }, orderBy: { nome: "asc" } }),
   ]);
   if (!barbeiro) return { erro: "Barbeiro inválido." };
-  if (!servico) return { erro: "Serviço inválido." };
+  if (servicosEscolhidos.length === 0) return { erro: "Serviço inválido." };
+  const duracaoTotalMinutos = servicosEscolhidos.reduce((s, servico) => s + servico.duracaoMinutos, 0);
 
   const fimDoDia = new Date(data);
   fimDoDia.setHours(23, 59, 59, 999);
@@ -103,13 +104,13 @@ export async function buscarSlotsDisponiveis(
 
   const slots = slotsDisponiveisNoDia({
     jornadaDoDia,
-    duracaoMinutos: servico.duracaoMinutos,
+    duracaoMinutos: duracaoTotalMinutos,
     ocupados,
     data,
     agora: new Date(),
   });
 
-  return { slots: slots.map((s) => s.toISOString()), duracaoMinutos: servico.duracaoMinutos };
+  return { slots: slots.map((s) => s.toISOString()), duracaoMinutos: duracaoTotalMinutos };
 }
 
 export type AgendarState = { erro?: string; sucesso?: boolean; atendimentoId?: string };
@@ -117,21 +118,21 @@ export type AgendarState = { erro?: string; sucesso?: boolean; atendimentoId?: s
 async function criarAgendamentoValidado({
   barbeariaId,
   barbeiroId,
-  servicoId,
+  servicoIds,
   horario,
   nome,
   telefone,
 }: {
   barbeariaId: string;
   barbeiroId: string;
-  servicoId: string;
+  servicoIds: string[];
   horario: Date;
   nome: string;
   telefone: string;
 }): Promise<AgendarState> {
-  const [barbeiro, servico, cliente] = await Promise.all([
+  const [barbeiro, servicosEscolhidos, cliente] = await Promise.all([
     prisma.barbeiro.findFirst({ where: { id: barbeiroId, ativo: true, barbeariaId }, include: { jornadas: true } }),
-    prisma.servico.findFirst({ where: { id: servicoId, ativo: true, barbeariaId } }),
+    prisma.servico.findMany({ where: { id: { in: servicoIds }, ativo: true, barbeariaId }, orderBy: { nome: "asc" } }),
     prisma.cliente.upsert({
       where: { barbeariaId_telefone: { barbeariaId, telefone } },
       update: { nome },
@@ -139,7 +140,8 @@ async function criarAgendamentoValidado({
     }),
   ]);
   if (!barbeiro) return { erro: "Barbeiro inválido." };
-  if (!servico) return { erro: "Serviço inválido." };
+  if (servicosEscolhidos.length === 0) return { erro: "Serviço inválido." };
+  const duracaoTotalMinutos = servicosEscolhidos.reduce((s, servico) => s + servico.duracaoMinutos, 0);
 
   // Reconfirma a disponibilidade no momento de salvar — outra pessoa pode ter marcado
   // esse mesmo horário entre a lista de horários ser vista e a confirmação.
@@ -171,7 +173,7 @@ async function criarAgendamentoValidado({
   const jornadaDoDia: JornadaDia | undefined = barbeiro.jornadas.find((j) => j.diaSemana === horario.getDay());
   const slotsValidos = slotsDisponiveisNoDia({
     jornadaDoDia,
-    duracaoMinutos: servico.duracaoMinutos,
+    duracaoMinutos: duracaoTotalMinutos,
     ocupados,
     data: inicioDoDia,
     agora: new Date(),
@@ -181,12 +183,16 @@ async function criarAgendamentoValidado({
     return { erro: "Esse horário acabou de ser ocupado — escolha outro, por favor." };
   }
 
+  // servicoAgendadoId aponta só pro primeiro serviço escolhido (compatibilidade com telas que
+  // ainda leem esse campo); servicosAgendadosIds guarda todos, pra mostrar certo na grade.
   const atendimento = await prisma.atendimento.create({
     data: {
       barbeariaId,
       clienteId: cliente.id,
       barbeiroId: barbeiro.id,
-      servicoAgendadoId: servico.id,
+      servicoAgendadoId: servicosEscolhidos[0].id,
+      servicosAgendadosIds: servicosEscolhidos.map((s) => s.id),
+      duracaoMinutos: duracaoTotalMinutos,
       horarioAgendado: horario,
       status: "AGUARDANDO",
     },
@@ -199,13 +205,14 @@ async function criarAgendamentoValidado({
 export async function criarAgendamento(_prevState: AgendarState, formData: FormData): Promise<AgendarState> {
   const barbeariaSlug = String(formData.get("barbeariaSlug") ?? "").trim();
   const barbeiroId = String(formData.get("barbeiroId") ?? "").trim();
-  const servicoId = String(formData.get("servicoId") ?? "").trim();
+  const servicoIds = formData.getAll("servicoIds").map(String).filter(Boolean);
   const horarioIso = String(formData.get("horario") ?? "").trim();
   const nome = String(formData.get("nome") ?? "").trim();
   const telefone = normalizarTelefone(String(formData.get("telefone") ?? ""));
 
   if (!nome) return { erro: "Informe seu nome." };
   if (!telefone) return { erro: "Informe seu telefone." };
+  if (servicoIds.length === 0) return { erro: "Escolha ao menos um serviço." };
   if (!horarioIso) return { erro: "Escolha um horário." };
   const horario = new Date(horarioIso);
   if (Number.isNaN(horario.getTime())) return { erro: "Horário inválido." };
@@ -223,7 +230,7 @@ export async function criarAgendamento(_prevState: AgendarState, formData: FormD
     if (motivoBloqueio) return { erro: motivoBloqueio };
   }
 
-  return criarAgendamentoValidado({ barbeariaId: barbearia.id, barbeiroId, servicoId, horario, nome, telefone });
+  return criarAgendamentoValidado({ barbeariaId: barbearia.id, barbeiroId, servicoIds, horario, nome, telefone });
 }
 
 export async function criarAgendamentoAdmin(_prevState: AgendarState, formData: FormData): Promise<AgendarState> {
@@ -244,7 +251,7 @@ export async function criarAgendamentoAdmin(_prevState: AgendarState, formData: 
   if (Number.isNaN(horario.getTime())) return { erro: "Horário inválido." };
   if (horario.getTime() < Date.now() - 60000) return { erro: "Esse horário já passou — escolha outro." };
 
-  return criarAgendamentoValidado({ barbeariaId: session.barbeariaId, barbeiroId, servicoId, horario, nome, telefone });
+  return criarAgendamentoValidado({ barbeariaId: session.barbeariaId, barbeiroId, servicoIds: [servicoId], horario, nome, telefone });
 }
 
 export async function iniciarAgendamento(atendimentoId: string) {

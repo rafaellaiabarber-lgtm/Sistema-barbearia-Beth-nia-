@@ -54,3 +54,18 @@ export function slotsDisponiveisNoDia({
 
   return slots;
 }
+
+/**
+ * Nome a mostrar pra um agendamento que pode ter vários serviços escolhidos (servicosAgendadosIds).
+ * Cai pro nome do serviço único antigo (servicoAgendadoNome) quando a lista está vazia — atendimentos
+ * criados antes desse campo existir.
+ */
+export function nomeServicosAgendados(
+  servicosAgendadosIds: string[],
+  nomesPorServicoId: Map<string, string>,
+  servicoAgendadoNome: string | undefined
+): string {
+  if (servicosAgendadosIds.length === 0) return servicoAgendadoNome ?? "Serviço";
+  const nomes = servicosAgendadosIds.map((id) => nomesPorServicoId.get(id)).filter((n): n is string => !!n);
+  return nomes.length > 0 ? nomes.join(" + ") : (servicoAgendadoNome ?? "Serviço");
+}
