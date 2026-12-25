@@ -103,21 +103,22 @@ export async function solicitarAssinatura(
 }
 
 // Confere se um telefone já pertence a um cliente com assinatura ativa — usado pra não mostrar
-// de novo o convite do clube pra quem já é assinante.
-export async function consultarClubeCliente(barbeariaSlug: string, telefone: string): Promise<{ jaEhClube: boolean }> {
+// de novo o convite do clube pra quem já é assinante. Também devolve o nome já cadastrado, pra
+// não precisar perguntar o telefone de novo mais pra frente no agendamento.
+export async function consultarClubeCliente(
+  barbeariaSlug: string,
+  telefone: string
+): Promise<{ jaEhClube: boolean; nome: string | null }> {
   const barbearia = await requireBarbeariaBySlug(barbeariaSlug);
   const telefoneNormalizado = normalizarTelefone(telefone);
-  if (!telefoneNormalizado) return { jaEhClube: false };
+  if (!telefoneNormalizado) return { jaEhClube: false, nome: null };
 
-  const assinatura = await prisma.assinatura.findFirst({
-    where: {
-      barbeariaId: barbearia.id,
-      status: "ATIVA",
-      cliente: { telefone: telefoneNormalizado },
-    },
+  const cliente = await prisma.cliente.findFirst({
+    where: { barbeariaId: barbearia.id, telefone: telefoneNormalizado },
+    include: { assinaturas: { where: { status: "ATIVA" }, take: 1 } },
   });
 
-  return { jaEhClube: !!assinatura };
+  return { jaEhClube: (cliente?.assinaturas.length ?? 0) > 0, nome: cliente?.nome ?? null };
 }
 
 export type SolicitacaoAssinaturaState = { erro?: string; sucesso?: boolean };
