@@ -5,13 +5,14 @@ import { JornadaForm } from "../barbeiros/jornada-form";
 import { DuracaoServicoForm } from "./duracao-servico-form";
 import { BloqueioAdminForm } from "./bloqueio-admin-form";
 import { BloqueioRow } from "../../(barbeiro)/meus-horarios-bloqueados/bloqueio-row";
+import { EnderecoBarbeariaForm } from "./endereco-barbearia-form";
 
 export const dynamic = "force-dynamic";
 
 export default async function AgendaConfiguracoesPage() {
   const session = await requireSession(["ADMIN"]);
 
-  const [servicos, barbeiros, bloqueios] = await Promise.all([
+  const [servicos, barbeiros, bloqueios, barbearia] = await Promise.all([
     prisma.servico.findMany({
       where: { ativo: true, barbeariaId: session.barbeariaId },
       orderBy: { nome: "asc" },
@@ -26,6 +27,7 @@ export default async function AgendaConfiguracoesPage() {
       include: { barbeiro: true },
       orderBy: { inicio: "asc" },
     }),
+    prisma.barbearia.findUnique({ where: { id: session.barbeariaId }, select: { endereco: true } }),
   ]);
 
   return (
@@ -40,6 +42,8 @@ export default async function AgendaConfiguracoesPage() {
         Tudo que a Agenda usa pra calcular os horários disponíveis, num lugar só: quanto tempo cada serviço demora e
         em quais dias/horas cada barbeiro atende.
       </p>
+
+      <EnderecoBarbeariaForm enderecoAtual={barbearia?.endereco ?? null} />
 
       <h2 className="text-lg font-semibold mb-1">Duração de cada serviço</h2>
       <p className="text-neutral-400 dark:text-neutral-500 text-xs mb-3">

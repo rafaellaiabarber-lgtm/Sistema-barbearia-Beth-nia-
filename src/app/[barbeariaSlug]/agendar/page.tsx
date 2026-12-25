@@ -29,6 +29,7 @@ export default async function AgendarPage({ params }: { params: Promise<{ barbea
   const wizardProps = {
     barbeariaSlug: barbearia.slug,
     barbeariaNome: barbearia.nome,
+    barbeariaEndereco: barbearia.endereco,
     barbeiros: barbeiros.map((b) => ({ id: b.id, nome: b.nome, fotoUrl: b.fotoUrl })),
     servicos: servicos.map((s) => ({
       id: s.id,
