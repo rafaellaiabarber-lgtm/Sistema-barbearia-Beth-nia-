@@ -33,6 +33,11 @@ export const gruposNav: NavGrupo[] = [
     ],
   },
   {
+    titulo: "Marketing",
+    icone: "marketing",
+    links: [{ href: "/admin/marketing", label: "Página do Clube", icone: "marketing" }],
+  },
+  {
     titulo: "Equipe",
     icone: "barbeiros",
     links: [
