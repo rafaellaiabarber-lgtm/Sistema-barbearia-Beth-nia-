@@ -4,7 +4,6 @@ import { cancelarAtendimento } from "@/lib/actions/fila";
 const PASSO_DURACAO_MINUTOS = 5;
 
 const PX_POR_MINUTO = 1.6;
-const PX_POR_HORA = PX_POR_MINUTO * 60;
 
 export type BlocoAgendamento = {
   tipo: "agendamento";
@@ -227,13 +226,14 @@ export function AgendaGrid({
               ))}
             </div>
             {colunas.map((c) => (
-              <div
-                key={c.barbeiroId}
-                className="relative border-l border-neutral-200 dark:border-neutral-800"
-                style={{
-                  backgroundImage: `repeating-linear-gradient(to bottom, rgba(140,140,140,0.25) 0, rgba(140,140,140,0.25) 1px, transparent 1px, transparent ${PX_POR_HORA}px)`,
-                }}
-              >
+              <div key={c.barbeiroId} className="relative border-l border-neutral-200 dark:border-neutral-800">
+                {horas.map((h) => (
+                  <div
+                    key={h}
+                    className="absolute left-0 right-0 border-t border-neutral-200/70 dark:border-neutral-800/70"
+                    style={{ top: (h * 60 - globalStartMin) * PX_POR_MINUTO }}
+                  />
+                ))}
                 {!c.trabalhaHoje && (
                   <div className="absolute inset-0 bg-neutral-50 dark:bg-neutral-800/40" />
                 )}
