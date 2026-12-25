@@ -14,7 +14,7 @@ function urlBase64ToUint8Array(base64String: string) {
 
 type StatusNotificacao = "idle" | "pedindo" | "ativada" | "negada" | "erro";
 
-type Barbeiro = { id: string; nome: string };
+type Barbeiro = { id: string; nome: string; fotoUrl: string | null };
 type Servico = { id: string; nome: string; duracaoMinutos: number; precoCentavos: number };
 
 const estadoInicial: AgendarState = {};
@@ -239,8 +239,16 @@ export function AgendaWizard({
                 setBarbeiroId(b.id);
                 setEtapa("horario");
               }}
-              className="w-full rounded-xl bg-neutral-900 border border-neutral-700 hover:border-lime-400 text-white px-4 py-3 text-left"
+              className="w-full flex items-center gap-3 rounded-xl bg-neutral-900 border border-neutral-700 hover:border-lime-400 text-white px-4 py-3 text-left"
             >
+              {b.fotoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={b.fotoUrl} alt={b.nome} className="w-10 h-10 rounded-full object-cover shrink-0" />
+              ) : (
+                <span className="w-10 h-10 rounded-full bg-neutral-800 flex items-center justify-center text-lg shrink-0">
+                  💈
+                </span>
+              )}
               {b.nome}
             </button>
           ))}

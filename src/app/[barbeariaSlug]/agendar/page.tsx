@@ -30,7 +30,7 @@ export default async function AgendarPage({ params }: { params: Promise<{ barbea
     <AgendaWizard
       barbeariaSlug={barbearia.slug}
       barbeariaNome={barbearia.nome}
-      barbeiros={barbeiros.map((b) => ({ id: b.id, nome: b.nome }))}
+      barbeiros={barbeiros.map((b) => ({ id: b.id, nome: b.nome, fotoUrl: b.fotoUrl }))}
       servicos={servicos.map((s) => ({ id: s.id, nome: s.nome, duracaoMinutos: s.duracaoMinutos, precoCentavos: s.precoCentavos }))}
       vapidPublicKey={process.env.VAPID_PUBLIC_KEY ?? null}
     />
