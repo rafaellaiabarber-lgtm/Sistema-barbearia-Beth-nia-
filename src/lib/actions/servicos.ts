@@ -16,6 +16,7 @@ export async function criarServico(_prevState: ServicoState, formData: FormData)
   const custo = String(formData.get("custo") ?? "").trim();
   const duracao = Number(formData.get("duracao") ?? 30);
   const comissaoRaw = String(formData.get("comissao") ?? "").trim();
+  const ocultarValorCliente = formData.get("ocultarValorCliente") === "on";
 
   if (!nome) return { erro: "Informe o nome do serviço." };
   const precoCentavos = reaisParaCentavos(preco);
@@ -41,6 +42,7 @@ export async function criarServico(_prevState: ServicoState, formData: FormData)
       duracaoMinutos: duracao || 30,
       comissaoPercentual,
       categoria: categoriaPorNome(nome),
+      ocultarValorCliente,
     },
   });
 
@@ -167,6 +169,12 @@ export async function alternarCategoriaServico(id: string, categoria: "PRINCIPAL
   await prisma.servico.updateMany({ where: { id, barbeariaId: session.barbeariaId }, data: { categoria } });
   revalidatePath("/admin/servicos");
   revalidatePath("/admin");
+}
+
+export async function alternarOcultarValorCliente(id: string, ocultarValorCliente: boolean) {
+  const session = await requireSession(["ADMIN"]);
+  await prisma.servico.updateMany({ where: { id, barbeariaId: session.barbeariaId }, data: { ocultarValorCliente } });
+  revalidatePath("/admin/servicos");
 }
 
 export async function classificarServicosPorNome() {

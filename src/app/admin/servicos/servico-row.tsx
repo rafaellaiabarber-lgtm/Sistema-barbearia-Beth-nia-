@@ -7,6 +7,7 @@ import {
   alternarAtivoServico,
   alternarPontuaRanking,
   alternarCategoriaServico,
+  alternarOcultarValorCliente,
   excluirServico,
   type ServicoState,
 } from "@/lib/actions/servicos";
@@ -129,6 +130,12 @@ export function ServicoRow({ servico, comissoesPadrao }: { servico: Servico; com
               <span className={servico.categoria === "EXTRA" ? "text-amber-600 dark:text-amber-400" : "text-neutral-500 dark:text-neutral-400"}>
                 {servico.categoria === "EXTRA" ? "serviço extra" : "corte/barba (principal)"}
               </span>
+              {servico.ocultarValorCliente && (
+                <>
+                  {" · "}
+                  <span className="text-blue-600 dark:text-blue-400">valor oculto pro cliente</span>
+                </>
+              )}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -174,6 +181,14 @@ export function ServicoRow({ servico, comissoesPadrao }: { servico: Servico; com
                   title="Se conta pontos no Ranking dos barbeiros quando esse serviço é feito"
                 >
                   {servico.pontuaRanking ? "🏆 Conta no ranking" : "Não conta no ranking"}
+                </button>
+              </form>
+              <form action={alternarOcultarValorCliente.bind(null, servico.id, !servico.ocultarValorCliente)}>
+                <button
+                  className={`text-sm ${servico.ocultarValorCliente ? "text-blue-600 dark:text-blue-400 hover:text-blue-800" : "text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-orange-400"}`}
+                  title="No agendamento público o cliente vê R$ 0,00 pra esse serviço — pra equipe (admin, comissão, relatórios) o valor continua normal"
+                >
+                  {servico.ocultarValorCliente ? "🔒 Valor oculto pro cliente" : "Ocultar valor pro cliente"}
                 </button>
               </form>
               <form action={alternarAtivoServico.bind(null, servico.id, !servico.ativo)}>

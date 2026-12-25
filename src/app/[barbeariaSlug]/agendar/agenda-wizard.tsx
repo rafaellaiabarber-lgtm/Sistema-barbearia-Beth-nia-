@@ -15,7 +15,7 @@ function urlBase64ToUint8Array(base64String: string) {
 type StatusNotificacao = "idle" | "pedindo" | "ativada" | "negada" | "erro";
 
 type Barbeiro = { id: string; nome: string; fotoUrl: string | null };
-type Servico = { id: string; nome: string; duracaoMinutos: number; precoCentavos: number };
+type Servico = { id: string; nome: string; duracaoMinutos: number; precoCentavos: number; ocultarValorCliente: boolean };
 
 const estadoInicial: AgendarState = {};
 
@@ -99,7 +99,9 @@ export function AgendaWizard({
   }
 
   const servicosSelecionados = servicos.filter((s) => servicoIds.includes(s.id));
-  const precoTotalCentavos = servicosSelecionados.reduce((s, srv) => s + srv.precoCentavos, 0);
+  // Serviço com "ocultar valor pro cliente" entra como R$ 0,00 na conta mostrada aqui — pra
+  // equipe o preço real continua intacto no cadastro do serviço e na conclusão do atendimento.
+  const precoTotalCentavos = servicosSelecionados.reduce((s, srv) => s + (srv.ocultarValorCliente ? 0 : srv.precoCentavos), 0);
   const nomesServicosSelecionados = servicosSelecionados.map((s) => s.nome).join(" + ");
   const barbeiro = barbeiros.find((b) => b.id === barbeiroId) ?? null;
   const dias = proximosDias(14);
@@ -215,7 +217,9 @@ export function AgendaWizard({
                   </span>
                   {s.nome}
                 </span>
-                <span className="text-neutral-400 text-sm">{formatarReais(s.precoCentavos)}</span>
+                <span className="text-neutral-400 text-sm">
+                  {formatarReais(s.ocultarValorCliente ? 0 : s.precoCentavos)}
+                </span>
               </button>
             );
           })}

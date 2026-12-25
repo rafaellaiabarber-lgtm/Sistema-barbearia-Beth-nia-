@@ -66,6 +66,10 @@ export function NovoServicoForm() {
           className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-32"
         />
       </div>
+      <label className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300 pb-2">
+        <input type="checkbox" name="ocultarValorCliente" className="rounded" />
+        Ocultar valor pro cliente (mostra R$ 0,00 no agendamento público)
+      </label>
       <button
         type="submit"
         disabled={pendente}
