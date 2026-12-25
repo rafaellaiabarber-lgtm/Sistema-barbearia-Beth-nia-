@@ -64,13 +64,13 @@ export default async function CaixaPage() {
     })),
   ].sort((a, b) => a.horario.getTime() - b.horario.getTime());
 
-  let saldo = 0;
-  const linhas = lancamentos.map((l) => {
-    saldo += l.valorCentavos;
-    return { ...l, saldo };
-  });
+  const linhas = lancamentos.reduce<((typeof lancamentos)[number] & { saldo: number })[]>((acc, l) => {
+    const saldoAnterior = acc.length > 0 ? acc[acc.length - 1].saldo : 0;
+    acc.push({ ...l, saldo: saldoAnterior + l.valorCentavos });
+    return acc;
+  }, []);
 
-  const totalDoDia = saldo;
+  const totalDoDia = linhas.length > 0 ? linhas[linhas.length - 1].saldo : 0;
 
   const porFormaPagamento = new Map<string, number>();
   for (const l of linhas) {

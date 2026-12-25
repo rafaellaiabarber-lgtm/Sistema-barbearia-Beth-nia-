@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import type { Barbeiro, Produto } from "@prisma/client";
 import { registrarVendaProduto, type VendaProdutoState } from "@/lib/actions/vendas-produto";
 import { formatarReais } from "@/lib/format";
+import { useAoMudar } from "@/lib/use-ao-mudar";
 import { SeletorFormaPagamento } from "../../forma-pagamento-selector";
 import { Valor } from "../../valor";
 
@@ -15,9 +16,11 @@ export function NovaVendaProdutoForm({ barbeiros, produtos }: { barbeiros: Barbe
   const formRef = useRef<HTMLFormElement>(null);
   const produtoSelectRef = useRef<HTMLSelectElement>(null);
   const produtoIdRef = useRef(produtoId);
-  produtoIdRef.current = produtoId;
-
   useEffect(() => {
+    produtoIdRef.current = produtoId;
+  });
+
+  useAoMudar(estado, (estado) => {
     if (estado.sucesso) {
       formRef.current?.reset();
       setProdutoId("");
@@ -28,7 +31,7 @@ export function NovaVendaProdutoForm({ barbeiros, produtos }: { barbeiros: Barbe
       // Reaplica o valor controlado pra não perder a escolha do produto.
       if (produtoSelectRef.current) produtoSelectRef.current.value = produtoIdRef.current;
     }
-  }, [estado]);
+  });
 
   const produtoSelecionado = produtos.find((p) => p.id === produtoId);
 

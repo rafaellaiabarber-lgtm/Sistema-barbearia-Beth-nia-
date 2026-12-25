@@ -7,6 +7,8 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   const [escuro, setEscuro] = useState(false);
 
   useEffect(() => {
+    // Lê o tema real do DOM só depois de montar — no SSR não tem como saber esse valor.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setEscuro(document.documentElement.classList.contains("dark"));
   }, []);
 

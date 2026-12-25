@@ -15,8 +15,12 @@ export function CorTemaPicker() {
   const [corAtual, setCorAtual] = useState<CorTema>("laranja");
 
   useEffect(() => {
+    // Lê a cor salva no localStorage só depois de montar — no SSR não tem como saber esse valor.
     const salvo = localStorage.getItem("corTema");
-    if (salvo === "azul" || salvo === "roxo") setCorAtual(salvo);
+    if (salvo === "azul" || salvo === "roxo") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setCorAtual(salvo);
+    }
   }, []);
 
   function escolher(valor: CorTema) {

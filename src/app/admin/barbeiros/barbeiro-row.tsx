@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import type { Barbeiro, Usuario } from "@prisma/client";
 import { atualizarBarbeiro, alternarAtivoBarbeiro, excluirBarbeiro, type BarbeiroState } from "@/lib/actions/barbeiros";
 import { formatarReais } from "@/lib/format";
+import { useAoMudar } from "@/lib/use-ao-mudar";
 import { FotoBarbeiroForm } from "./foto-barbeiro-form";
 
 const estadoInicial: BarbeiroState = {};
@@ -15,9 +16,9 @@ export function BarbeiroRow({ barbeiro }: { barbeiro: Barbeiro & { usuario: Usua
   const formRef = useRef<HTMLFormElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useAoMudar(estado, (estado) => {
     if (estado.sucesso) setEditando(false);
-  }, [estado]);
+  });
 
   useEffect(() => {
     if (editando) rowRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });

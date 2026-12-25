@@ -99,6 +99,8 @@ export function AgendaWizard({
   useEffect(() => {
     if (etapa !== "horario" || !servicoId || !barbeiroId) return;
     let cancelado = false;
+    // Busca assíncrona de horários — o indicador de carregamento precisa ligar antes do fetch.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCarregandoSlots(true);
     setSlotSelecionado(null);
     buscarSlotsDisponiveis(barbeariaSlug, barbeiroId, servicoId, diaSelecionado).then((res) => {

@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import type { Produto } from "@prisma/client";
 import { atualizarProduto, alternarAtivoProduto, excluirProduto, type ProdutoState } from "@/lib/actions/produtos";
 import { formatarReais } from "@/lib/format";
+import { useAoMudar } from "@/lib/use-ao-mudar";
 import { ComissaoProdutoForm } from "./comissao-produto-form";
 import { Valor } from "../../valor";
 
@@ -15,9 +16,9 @@ export function ProdutoRow({ produto }: { produto: Produto }) {
   const [estado, formAction, pendente] = useActionState(acaoComId, estadoInicial);
   const rowRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useAoMudar(estado, (estado) => {
     if (estado.sucesso) setEditando(false);
-  }, [estado]);
+  });
 
   useEffect(() => {
     if (editando) rowRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });

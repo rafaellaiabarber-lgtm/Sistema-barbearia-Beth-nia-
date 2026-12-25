@@ -10,6 +10,7 @@ import {
 } from "@/lib/actions/atendimentos";
 import { buscarNomePorTelefone } from "@/lib/actions/fila";
 import { formatarReais } from "@/lib/format";
+import { useAoMudar } from "@/lib/use-ao-mudar";
 import { SeletorFormaPagamento } from "../../forma-pagamento-selector";
 import { Valor } from "../../valor";
 
@@ -33,7 +34,7 @@ export function NovoAtendimentoForm({
   const formRef = useRef<HTMLFormElement>(null);
   const ignorarBuscaTelefoneRef = useRef(false);
 
-  useEffect(() => {
+  useAoMudar(estado, (estado) => {
     if (estado.sucesso) {
       formRef.current?.reset();
       setQuantidades({});
@@ -43,7 +44,9 @@ export function NovoAtendimentoForm({
       setSugestoes([]);
       setSugestoesAbertas(false);
     }
-  }, [estado]);
+  });
+
+  const telefoneValido = telefone.replace(/\D/g, "").length >= 10;
 
   useEffect(() => {
     if (ignorarBuscaTelefoneRef.current) {
@@ -52,12 +55,11 @@ export function NovoAtendimentoForm({
     }
 
     const digitos = telefone.replace(/\D/g, "");
-    if (digitos.length < 10) {
-      setClienteEncontrado(false);
-      return;
-    }
+    if (digitos.length < 10) return;
 
     let cancelado = false;
+    // Busca assíncrona por telefone — o indicador de carregamento precisa ligar antes do fetch.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setBuscandoNome(true);
     const timer = setTimeout(async () => {
       const nomeExistente = await buscarNomePorTelefone(digitos);
@@ -76,19 +78,17 @@ export function NovoAtendimentoForm({
       clearTimeout(timer);
       setBuscandoNome(false);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [telefone]);
 
+  const termoNome = nome.trim();
+  const buscaSugestoesAtiva = sugestoesAbertas && termoNome.length >= 2;
+
   useEffect(() => {
-    const termo = nome.trim();
-    if (!sugestoesAbertas || termo.length < 2) {
-      setSugestoes([]);
-      return;
-    }
+    if (!buscaSugestoesAtiva) return;
 
     let cancelado = false;
     const timer = setTimeout(async () => {
-      const resultado = await buscarClientesPorNome(termo);
+      const resultado = await buscarClientesPorNome(termoNome);
       if (!cancelado) setSugestoes(resultado);
     }, 300);
 
@@ -96,7 +96,7 @@ export function NovoAtendimentoForm({
       cancelado = true;
       clearTimeout(timer);
     };
-  }, [nome, sugestoesAbertas]);
+  }, [termoNome, buscaSugestoesAtiva]);
 
   function selecionarSugestao(cliente: SugestaoCliente) {
     ignorarBuscaTelefoneRef.current = true;
@@ -151,7 +151,7 @@ export function NovoAtendimentoForm({
               onBlur={() => setTimeout(() => setSugestoesAbertas(false), 150)}
               className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-48"
             />
-            {sugestoesAbertas && sugestoes.length > 0 && (
+            {buscaSugestoesAtiva && sugestoes.length > 0 && (
               <div className="absolute z-10 mt-1 w-56 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-lg overflow-hidden">
                 {sugestoes.map((s) => (
                   <button
@@ -188,7 +188,7 @@ export function NovoAtendimentoForm({
           </div>
         </div>
 
-        {clienteEncontrado && (
+        {clienteEncontrado && telefoneValido && (
           <p className="text-orange-600 dark:text-orange-400 text-xs mb-3">Cliente já cadastrado — nome preenchido automaticamente.</p>
         )}
 

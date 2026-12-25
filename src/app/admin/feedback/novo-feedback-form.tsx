@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, useRef, useState, useEffect } from "react";
+import { useActionState, useRef, useState } from "react";
 import type { Barbeiro, TemaFeedback } from "@prisma/client";
 import { criarFeedback, type FeedbackState } from "@/lib/actions/feedback";
+import { useAoMudar } from "@/lib/use-ao-mudar";
 
 const estadoInicial: FeedbackState = {};
 
@@ -19,12 +20,12 @@ export function NovoFeedbackForm({ barbeiros, temas }: { barbeiros: Barbeiro[]; 
   const formRef = useRef<HTMLFormElement>(null);
   const [nota, setNota] = useState<number | null>(null);
 
-  useEffect(() => {
+  useAoMudar(estado, (estado) => {
     if (estado.sucesso) {
       formRef.current?.reset();
       setNota(null);
     }
-  }, [estado]);
+  });
 
   if (temas.length === 0) {
     return (

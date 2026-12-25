@@ -7,6 +7,8 @@ export function ValoresToggle({ className = "" }: { className?: string }) {
   const [ocultos, setOcultos] = useState(false);
 
   useEffect(() => {
+    // Lê o estado real do DOM só depois de montar — no SSR não tem como saber esse valor.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setOcultos(document.documentElement.classList.contains("ocultar-valores"));
   }, []);
 

@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useRef, useEffect, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { criarMovimentoCaixa, type MovimentoCaixaState } from "@/lib/actions/caixa";
 import { SeletorFormaPagamento } from "../../forma-pagamento-selector";
 import { LABEL_CATEGORIA_DESPESA } from "@/lib/format";
+import { useAoMudar } from "@/lib/use-ao-mudar";
 
 const estadoInicial: MovimentoCaixaState = {};
 
@@ -12,12 +13,12 @@ export function NovoMovimentoForm() {
   const [tipo, setTipo] = useState<"ENTRADA" | "SAIDA">("SAIDA");
   const formRef = useRef<HTMLFormElement>(null);
 
-  useEffect(() => {
+  useAoMudar(estado, (estado) => {
     if (!estado.erro && !pendente) {
       formRef.current?.reset();
       setTipo("SAIDA");
     }
-  }, [estado, pendente]);
+  });
 
   return (
     <form

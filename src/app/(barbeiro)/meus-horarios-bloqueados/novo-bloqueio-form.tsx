@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { criarBloqueioAgenda, type BloqueioState } from "@/lib/actions/agenda";
+import { useAoMudar } from "@/lib/use-ao-mudar";
 
 const estadoInicial: BloqueioState = {};
 
@@ -15,13 +16,13 @@ export function NovoBloqueioForm() {
   const formRef = useRef<HTMLFormElement>(null);
   const dataRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
+  useAoMudar(estado, (estado) => {
     if (estado.sucesso && !pendente) {
       formRef.current?.reset();
       if (dataRef.current) dataRef.current.value = hoje();
       setDiaTodo(true);
     }
-  }, [estado, pendente]);
+  });
 
   return (
     <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 mb-6 shadow-sm">

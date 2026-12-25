@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useEffect } from "react";
+import { useActionState, useRef } from "react";
 import { atualizarComissaoServico, type ServicoState } from "@/lib/actions/servicos";
 
 const estadoInicial: ServicoState = {};

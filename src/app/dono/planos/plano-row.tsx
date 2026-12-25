@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import type { PlanoPlataforma } from "@prisma/client";
 import {
   atualizarPlanoPlataforma,
@@ -9,6 +9,7 @@ import {
   type PlanoPlataformaState,
 } from "@/lib/actions/planos-plataforma";
 import { formatarReais } from "@/lib/format";
+import { useAoMudar } from "@/lib/use-ao-mudar";
 
 const estadoInicial: PlanoPlataformaState = {};
 
@@ -18,11 +19,11 @@ export function PlanoRow({ plano }: { plano: PlanoPlataforma }) {
   const [estado, formAction, pendente] = useActionState(acaoComId, estadoInicial);
   const formRef = useRef<HTMLFormElement>(null);
 
-  useEffect(() => {
+  useAoMudar(estado, (estado) => {
     if (!estado.erro && !pendente && editando) {
       setEditando(false);
     }
-  }, [estado, pendente, editando]);
+  });
 
   return (
     <div

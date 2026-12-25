@@ -51,8 +51,8 @@ export function LinkGoogleForm({ linkAtual }: { linkAtual: string | null }) {
           </button>
           {estado.erro && <p className="text-red-600 text-sm w-full">{estado.erro}</p>}
           <p className="text-neutral-400 dark:text-neutral-500 text-xs w-full">
-            Pra achar esse link: procure "Barbearia Bethânia" no Google, abra o perfil do negócio e clique em
-            "Pedir avaliações" (ou, no Google Maps, no botão de compartilhar do local) — copie o link que aparece e
+            Pra achar esse link: procure &quot;Barbearia Bethânia&quot; no Google, abra o perfil do negócio e clique em
+            &quot;Pedir avaliações&quot; (ou, no Google Maps, no botão de compartilhar do local) — copie o link que aparece e
             cole aqui.
           </p>
         </form>

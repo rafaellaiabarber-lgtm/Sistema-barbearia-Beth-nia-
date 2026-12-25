@@ -31,10 +31,7 @@ export async function atualizarPercentualPoteAssinatura(
   return { sucesso: true };
 }
 
-export async function distribuirPote(
-  competencia: string,
-  _prevState: DistribuirPoteState
-): Promise<DistribuirPoteState> {
+export async function distribuirPote(competencia: string): Promise<DistribuirPoteState> {
   const session = await requireSession(["ADMIN"]);
 
   const existente = await prisma.distribuicaoPote.findUnique({

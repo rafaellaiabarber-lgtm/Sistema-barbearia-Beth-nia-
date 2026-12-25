@@ -64,11 +64,14 @@ export default async function FluxoCaixaPage({
 
   const dias = [...porDia.entries()].sort(([a], [b]) => (a < b ? -1 : 1));
 
-  let saldoAcumulado = 0;
-  const linhas = dias.map(([chave, { entradas, saidas }]) => {
-    saldoAcumulado += entradas - saidas;
-    return { chave, entradas, saidas, saldoDia: entradas - saidas, saldoAcumulado };
-  });
+  const linhas = dias.reduce<{ chave: string; entradas: number; saidas: number; saldoDia: number; saldoAcumulado: number }[]>(
+    (acc, [chave, { entradas, saidas }]) => {
+      const saldoAnterior = acc.length > 0 ? acc[acc.length - 1].saldoAcumulado : 0;
+      acc.push({ chave, entradas, saidas, saldoDia: entradas - saidas, saldoAcumulado: saldoAnterior + (entradas - saidas) });
+      return acc;
+    },
+    []
+  );
 
   const totalEntradasCentavos = linhas.reduce((s, l) => s + l.entradas, 0);
   const totalSaidasCentavos = linhas.reduce((s, l) => s + l.saidas, 0);

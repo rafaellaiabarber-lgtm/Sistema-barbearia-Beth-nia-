@@ -4,6 +4,7 @@ import { useActionState, useRef, useState, useEffect } from "react";
 import type { Barbeiro, Servico, Produto } from "@prisma/client";
 import { salvarMeta, type MetaState } from "@/lib/actions/metas";
 import { LABEL_TIPO_META } from "@/lib/metas";
+import { useAoMudar } from "@/lib/use-ao-mudar";
 import { NivelInputs } from "./nivel-inputs";
 
 const estadoInicial: MetaState = {};
@@ -28,9 +29,11 @@ export function NovaMetaForm({
   const servicoSelectRef = useRef<HTMLSelectElement>(null);
   const produtoSelectRef = useRef<HTMLSelectElement>(null);
   const valoresRef = useRef({ barbeiroId, tipo, servicoId, produtoId });
-  valoresRef.current = { barbeiroId, tipo, servicoId, produtoId };
-
   useEffect(() => {
+    valoresRef.current = { barbeiroId, tipo, servicoId, produtoId };
+  });
+
+  useAoMudar(estado, (estado) => {
     if (estado.erro) {
       // React reseta os campos do <form> após a action rodar, mesmo quando ela retorna
       // um erro de validação. Reaplica o valor controlado nos <select> pra não perder a
@@ -48,7 +51,7 @@ export function NovaMetaForm({
       setServicoId("");
       setProdutoId("");
     }
-  }, [estado, pendente]);
+  });
 
   const ehVendaProduto = tipo === "VENDAS_PRODUTO";
 
