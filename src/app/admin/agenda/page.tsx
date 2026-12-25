@@ -5,6 +5,7 @@ import { requireSession } from "@/lib/session";
 import { AgendaQr } from "./agenda-qr";
 import { DateNav } from "./date-nav";
 import { AgendaGrid, type Bloco, type ColunaBarbeiro } from "./agenda-grid";
+import { nomeServicosAgendados } from "@/lib/agenda";
 import { NovoAgendamentoForm } from "./novo-agendamento-form";
 
 export const dynamic = "force-dynamic";
@@ -87,6 +88,8 @@ export default async function AgendaPage({
     }),
   ]);
 
+  const nomesPorServicoId = new Map(servicos.map((s) => [s.id, s.nome]));
+
   const jornadasDoDia = barbeiros
     .map((b) => b.jornadas.find((j) => j.diaSemana === diaSemana))
     .filter((j): j is NonNullable<typeof j> => !!j);
@@ -117,7 +120,7 @@ export default async function AgendaPage({
           horarioLabel: a.horarioAgendado!.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
           clienteNome: a.cliente.nome,
           clienteTelefone: a.cliente.telefone,
-          servicoNome: a.servicoAgendado?.nome ?? "Serviço",
+          servicoNome: nomeServicosAgendados(a.servicosAgendadosIds, nomesPorServicoId, a.servicoAgendado?.nome),
           status: a.status,
         });
       }

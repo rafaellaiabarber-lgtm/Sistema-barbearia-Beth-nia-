@@ -110,7 +110,7 @@ function NovoAgendamentoFormInner({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCarregandoSlots(true);
     setSlotSelecionado(null);
-    buscarSlotsDisponiveis(barbeariaSlug, barbeiroId, servicoId, data).then((res) => {
+    buscarSlotsDisponiveis(barbeariaSlug, barbeiroId, [servicoId], data).then((res) => {
       if (cancelado) return;
       setSlots(res.slots ?? []);
       setCarregandoSlots(false);

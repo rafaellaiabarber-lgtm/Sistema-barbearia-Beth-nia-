@@ -421,6 +421,10 @@ model Atendimento {
   // Sobrescreve, só pra esse agendamento, a duração padrão do serviço (servicoAgendado.duracaoMinutos)
   // na grade da Agenda — pra quando um atendimento específico vai demorar mais ou menos que o normal.
   duracaoMinutos       Int?
+  // Todos os serviços escolhidos no momento de marcar o horário (servicoAgendadoId aponta só pro
+  // primeiro, por compatibilidade). Usado só pra mostrar na grade o que o cliente pediu — o que
+  // de fato é cobrado/comissionado continua vindo de AtendimentoServico, criado só na conclusão.
+  servicosAgendadosIds String[]             @default([])
 
   @@index([barbeariaId, barbeiroId, horarioAgendado])
 }

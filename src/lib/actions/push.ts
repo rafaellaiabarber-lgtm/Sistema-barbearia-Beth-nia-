@@ -2,6 +2,7 @@
 
 import { setVapidDetails, sendNotification } from "web-push";
 import { prisma } from "@/lib/prisma";
+import { nomeServicosAgendados } from "@/lib/agenda";
 
 export type InscricaoPush = {
   endpoint: string;
@@ -33,7 +34,15 @@ export async function enviarConfirmacaoAgendamentoPush(
     hour: "2-digit",
     minute: "2-digit",
   });
-  const servicoNome = atendimento.servicoAgendado?.nome ?? "Atendimento";
+  const servicosDoAtendimento =
+    atendimento.servicosAgendadosIds.length > 0
+      ? await prisma.servico.findMany({ where: { id: { in: atendimento.servicosAgendadosIds } }, select: { id: true, nome: true } })
+      : [];
+  const servicoNome = nomeServicosAgendados(
+    atendimento.servicosAgendadosIds,
+    new Map(servicosDoAtendimento.map((s) => [s.id, s.nome])),
+    atendimento.servicoAgendado?.nome
+  );
   const barbeiroNome = atendimento.barbeiro?.nome ?? "";
 
   setVapidDetails("mailto:contato@barbeariabethania.com.br", process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);

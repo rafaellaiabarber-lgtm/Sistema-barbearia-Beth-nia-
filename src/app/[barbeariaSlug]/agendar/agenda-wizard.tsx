@@ -51,7 +51,7 @@ export function AgendaWizard({
   vapidPublicKey: string | null;
 }) {
   const [etapa, setEtapa] = useState<"servico" | "barbeiro" | "horario" | "dados">("servico");
-  const [servicoId, setServicoId] = useState<string | null>(null);
+  const [servicoIds, setServicoIds] = useState<string[]>([]);
   const [barbeiroId, setBarbeiroId] = useState<string | null>(null);
   const [diaSelecionado, setDiaSelecionado] = useState(proximosDias(1)[0].chave);
   const [slots, setSlots] = useState<string[]>([]);
@@ -92,18 +92,26 @@ export function AgendaWizard({
     }
   }
 
-  const servico = servicos.find((s) => s.id === servicoId) ?? null;
+  const servicosSelecionados = servicos.filter((s) => servicoIds.includes(s.id));
+  const precoTotalCentavos = servicosSelecionados.reduce((s, srv) => s + srv.precoCentavos, 0);
+  const nomesServicosSelecionados = servicosSelecionados.map((s) => s.nome).join(" + ");
   const barbeiro = barbeiros.find((b) => b.id === barbeiroId) ?? null;
   const dias = proximosDias(14);
 
+  function alternarServico(id: string) {
+    setServicoIds((atual) => (atual.includes(id) ? atual.filter((s) => s !== id) : [...atual, id]));
+  }
+
+  const chaveServicosSelecionados = servicoIds.join(",");
+
   useEffect(() => {
-    if (etapa !== "horario" || !servicoId || !barbeiroId) return;
+    if (etapa !== "horario" || servicoIds.length === 0 || !barbeiroId) return;
     let cancelado = false;
     // Busca assíncrona de horários — o indicador de carregamento precisa ligar antes do fetch.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCarregandoSlots(true);
     setSlotSelecionado(null);
-    buscarSlotsDisponiveis(barbeariaSlug, barbeiroId, servicoId, diaSelecionado).then((res) => {
+    buscarSlotsDisponiveis(barbeariaSlug, barbeiroId, servicoIds, diaSelecionado).then((res) => {
       if (cancelado) return;
       setSlots(res.slots ?? []);
       setCarregandoSlots(false);
@@ -111,7 +119,8 @@ export function AgendaWizard({
     return () => {
       cancelado = true;
     };
-  }, [etapa, servicoId, barbeiroId, diaSelecionado, barbeariaSlug]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [etapa, barbeiroId, diaSelecionado, barbeariaSlug, chaveServicosSelecionados]);
 
   if (estado.sucesso) {
     return (
@@ -119,7 +128,7 @@ export function AgendaWizard({
         <div className="bg-lime-400 rounded-2xl p-6">
           <p className="text-black font-bold text-xl mb-2">Agendado! 🎉</p>
           <p className="text-black text-sm">
-            {servico?.nome} com {barbeiro?.nome} —{" "}
+            {nomesServicosSelecionados} com {barbeiro?.nome} —{" "}
             {slotSelecionado &&
               new Date(slotSelecionado).toLocaleString("pt-BR", {
                 weekday: "long",
@@ -177,21 +186,46 @@ export function AgendaWizard({
 
       {etapa === "servico" && (
         <div className="w-full space-y-2">
-          <p className="text-white font-semibold mb-2">Qual serviço?</p>
-          {servicos.map((s) => (
-            <button
-              key={s.id}
-              onClick={() => {
-                setServicoId(s.id);
-                setEtapa("barbeiro");
-              }}
-              className="w-full flex items-center justify-between rounded-xl bg-neutral-900 border border-neutral-700 hover:border-lime-400 text-white px-4 py-3 text-left"
-            >
-              <span>{s.nome}</span>
-              <span className="text-neutral-400 text-sm">{formatarReais(s.precoCentavos)}</span>
-            </button>
-          ))}
+          <p className="text-white font-semibold mb-2">Qual serviço? (pode escolher mais de um)</p>
+          {servicos.map((s) => {
+            const selecionado = servicoIds.includes(s.id);
+            return (
+              <button
+                key={s.id}
+                onClick={() => alternarServico(s.id)}
+                className={`w-full flex items-center justify-between rounded-xl border px-4 py-3 text-left ${
+                  selecionado
+                    ? "bg-lime-400/10 border-lime-400 text-white"
+                    : "bg-neutral-900 border-neutral-700 hover:border-lime-400 text-white"
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  <span
+                    className={`w-5 h-5 rounded-md border flex items-center justify-center text-xs ${
+                      selecionado ? "bg-lime-400 border-lime-400 text-black" : "border-neutral-600"
+                    }`}
+                  >
+                    {selecionado && "✓"}
+                  </span>
+                  {s.nome}
+                </span>
+                <span className="text-neutral-400 text-sm">{formatarReais(s.precoCentavos)}</span>
+              </button>
+            );
+          })}
           {servicos.length === 0 && <p className="text-neutral-400 text-sm">Nenhum serviço disponível no momento.</p>}
+          {servicos.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setEtapa("barbeiro")}
+              disabled={servicoIds.length === 0}
+              className="w-full rounded-xl bg-lime-400 hover:bg-lime-300 disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold py-3 mt-3"
+            >
+              {servicoIds.length === 0
+                ? "Escolha pelo menos 1 serviço"
+                : `Continuar (${formatarReais(precoTotalCentavos)})`}
+            </button>
+          )}
         </div>
       )}
 
@@ -267,11 +301,14 @@ export function AgendaWizard({
         <form action={formAction} className="w-full space-y-3">
           <input type="hidden" name="barbeariaSlug" value={barbeariaSlug} />
           <input type="hidden" name="barbeiroId" value={barbeiroId ?? ""} />
-          <input type="hidden" name="servicoId" value={servicoId ?? ""} />
+          {servicoIds.map((id) => (
+            <input key={id} type="hidden" name="servicoIds" value={id} />
+          ))}
           <input type="hidden" name="horario" value={slotSelecionado ?? ""} />
 
           <div className="bg-neutral-900 border border-neutral-700 rounded-xl p-3 text-left text-sm text-neutral-300 mb-1">
-            <p className="text-white font-semibold">{servico?.nome}</p>
+            <p className="text-white font-semibold">{nomesServicosSelecionados}</p>
+            <p className="text-neutral-400 text-xs">{formatarReais(precoTotalCentavos)}</p>
             <p>
               {barbeiro?.nome} ·{" "}
               {slotSelecionado &&
