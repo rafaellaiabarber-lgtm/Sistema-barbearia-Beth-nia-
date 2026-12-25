@@ -3,7 +3,45 @@
 import { useActionState, useEffect, useState } from "react";
 import { buscarSlotsDisponiveis, criarAgendamento, type AgendarState } from "@/lib/actions/agenda";
 import { enviarConfirmacaoAgendamentoPush } from "@/lib/actions/push";
-import { formatarReais } from "@/lib/format";
+import { formatarReais, aplicarMascaraTelefone } from "@/lib/format";
+
+function escaparTextoIcs(valor: string) {
+  return valor.replace(/\\/g, "\\\\").replace(/,/g, "\\,").replace(/;/g, "\\;").replace(/\n/g, "\\n");
+}
+
+function baixarConviteCalendario({
+  titulo,
+  inicio,
+  duracaoMinutos,
+  local,
+}: {
+  titulo: string;
+  inicio: Date;
+  duracaoMinutos: number;
+  local?: string | null;
+}) {
+  const fim = new Date(inicio.getTime() + duracaoMinutos * 60000);
+  const paraIcsUtc = (d: Date) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+  const linhas = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "BEGIN:VEVENT",
+    `DTSTART:${paraIcsUtc(inicio)}`,
+    `DTEND:${paraIcsUtc(fim)}`,
+    `SUMMARY:${escaparTextoIcs(titulo)}`,
+    local ? `LOCATION:${escaparTextoIcs(local)}` : null,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].filter((l): l is string => l !== null);
+
+  const blob = new Blob([linhas.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "agendamento.ics";
+  link.click();
+  URL.revokeObjectURL(url);
+}
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -40,6 +78,7 @@ function proximosDias(qtd: number) {
 export type AgendaWizardProps = {
   barbeariaSlug: string;
   barbeariaNome: string;
+  barbeariaEndereco?: string | null;
   barbeiros: Barbeiro[];
   servicos: Servico[];
   vapidPublicKey: string | null;
@@ -50,6 +89,7 @@ export type AgendaWizardProps = {
 export function AgendaWizard({
   barbeariaSlug,
   barbeariaNome,
+  barbeariaEndereco,
   barbeiros,
   servicos,
   vapidPublicKey,
@@ -63,6 +103,8 @@ export function AgendaWizard({
   const [slots, setSlots] = useState<string[]>([]);
   const [carregandoSlots, setCarregandoSlots] = useState(false);
   const [slotSelecionado, setSlotSelecionado] = useState<string | null>(null);
+  const [nomeForm, setNomeForm] = useState(nomeInicial ?? "");
+  const [telefoneForm, setTelefoneForm] = useState(telefoneInicial ?? "");
 
   const acaoAgendar = criarAgendamento;
   const [estado, formAction, pendente] = useActionState(acaoAgendar, estadoInicial);
@@ -102,6 +144,7 @@ export function AgendaWizard({
   // Serviço com "ocultar valor pro cliente" entra como R$ 0,00 na conta mostrada aqui — pra
   // equipe o preço real continua intacto no cadastro do serviço e na conclusão do atendimento.
   const precoTotalCentavos = servicosSelecionados.reduce((s, srv) => s + (srv.ocultarValorCliente ? 0 : srv.precoCentavos), 0);
+  const duracaoTotalMinutos = servicosSelecionados.reduce((s, srv) => s + srv.duracaoMinutos, 0);
   const nomesServicosSelecionados = servicosSelecionados.map((s) => s.nome).join(" + ");
   const barbeiro = barbeiros.find((b) => b.id === barbeiroId) ?? null;
   const dias = proximosDias(14);
@@ -131,23 +174,50 @@ export function AgendaWizard({
   }, [etapa, barbeiroId, diaSelecionado, barbeariaSlug, chaveServicosSelecionados]);
 
   if (estado.sucesso) {
+    const dataHoraAgendada = slotSelecionado ? new Date(slotSelecionado) : null;
     return (
       <div className="w-full max-w-sm text-center">
         <div className="bg-lime-400 rounded-2xl p-6">
-          <p className="text-black font-bold text-xl mb-2">Agendado! 🎉</p>
-          <p className="text-black text-sm">
-            {nomesServicosSelecionados} com {barbeiro?.nome} —{" "}
-            {slotSelecionado &&
-              new Date(slotSelecionado).toLocaleString("pt-BR", {
-                weekday: "long",
-                day: "2-digit",
-                month: "2-digit",
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-          </p>
-          <p className="text-black/70 text-xs mt-3">Chegue uns minutinhos antes do horário. Até lá!</p>
+          <p className="text-black font-bold text-xl mb-3">Agendamento realizado com sucesso! 🎉</p>
+          <div className="bg-black/10 rounded-xl p-3 text-left space-y-1 mb-3">
+            <p className="text-black text-sm">
+              <span className="font-semibold">Profissional:</span> {barbeiro?.nome}
+            </p>
+            <p className="text-black text-sm">
+              <span className="font-semibold">Serviço:</span> {nomesServicosSelecionados}
+            </p>
+            {dataHoraAgendada && (
+              <p className="text-black font-bold text-base">
+                {dataHoraAgendada.toLocaleString("pt-BR", {
+                  weekday: "long",
+                  day: "2-digit",
+                  month: "2-digit",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </p>
+            )}
+            {barbeariaEndereco && <p className="text-black/70 text-xs">📍 {barbeariaEndereco}</p>}
+          </div>
+          <p className="text-black/70 text-xs">Chegue uns minutinhos antes do horário. Até lá!</p>
         </div>
+
+        {dataHoraAgendada && (
+          <button
+            type="button"
+            onClick={() =>
+              baixarConviteCalendario({
+                titulo: `${nomesServicosSelecionados} — ${barbeariaNome}`,
+                inicio: dataHoraAgendada,
+                duracaoMinutos: duracaoTotalMinutos || 30,
+                local: barbeariaEndereco,
+              })
+            }
+            className="w-full mt-4 rounded-xl bg-neutral-900 border border-neutral-700 hover:border-lime-400 text-white font-semibold px-4 py-3"
+          >
+            📅 Adicionar ao calendário
+          </button>
+        )}
 
         {vapidPublicKey && estado.atendimentoId && (
           <div className="mt-4">
@@ -324,37 +394,54 @@ export function AgendaWizard({
           ))}
           <input type="hidden" name="horario" value={slotSelecionado ?? ""} />
 
-          <div className="bg-neutral-900 border border-neutral-700 rounded-xl p-3 text-left text-sm text-neutral-300 mb-1">
-            <p className="text-white font-semibold">{nomesServicosSelecionados}</p>
-            <p className="text-neutral-400 text-xs">{formatarReais(precoTotalCentavos)}</p>
-            <p>
-              {barbeiro?.nome} ·{" "}
-              {slotSelecionado &&
-                new Date(slotSelecionado).toLocaleString("pt-BR", {
-                  weekday: "short",
+          <div className="bg-neutral-900 border border-neutral-700 rounded-xl p-4 text-left text-sm text-neutral-300 mb-1 space-y-1.5">
+            {slotSelecionado && (
+              <p className="text-lime-400 font-bold text-base mb-1">
+                {new Date(slotSelecionado).toLocaleString("pt-BR", {
+                  weekday: "long",
                   day: "2-digit",
                   month: "2-digit",
                   hour: "2-digit",
                   minute: "2-digit",
                 })}
+              </p>
+            )}
+            <p>
+              <span className="text-neutral-500">Serviço:</span> {nomesServicosSelecionados}
+            </p>
+            <p>
+              <span className="text-neutral-500">Valor total:</span> {formatarReais(precoTotalCentavos)}
+            </p>
+            <p>
+              <span className="text-neutral-500">Profissional:</span> {barbeiro?.nome}
+            </p>
+            <p>
+              <span className="text-neutral-500">Nome:</span> {nomeForm || "—"}
+            </p>
+            <p>
+              <span className="text-neutral-500">Telefone:</span> {telefoneForm || "—"}
             </p>
           </div>
 
           <input
             name="nome"
             required
-            defaultValue={nomeInicial ?? ""}
+            value={nomeForm}
+            onChange={(e) => setNomeForm(e.target.value)}
             placeholder="Seu nome"
             className="w-full rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder:text-neutral-500 px-4 py-3 text-center"
           />
           <input
             name="telefone"
             required
-            defaultValue={telefoneInicial ?? ""}
+            value={telefoneForm}
+            onChange={(e) => setTelefoneForm(aplicarMascaraTelefone(e.target.value))}
+            inputMode="numeric"
             placeholder="Seu telefone (WhatsApp)"
             className="w-full rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder:text-neutral-500 px-4 py-3 text-center"
           />
           {estado.erro && <p className="text-red-400 text-sm">{estado.erro}</p>}
+          <p className="text-neutral-400 text-xs">Confira seus dados antes de confirmar.</p>
           <button
             type="submit"
             disabled={pendente}

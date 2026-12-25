@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { consultarClubeCliente, solicitarAssinatura } from "@/lib/actions/marketing";
-import { formatarReais } from "@/lib/format";
+import { formatarReais, aplicarMascaraTelefone } from "@/lib/format";
 import { formatarDiasSemana } from "@/lib/assinaturas";
 import { AgendaWizard, type AgendaWizardProps } from "./agenda-wizard";
 
@@ -62,6 +62,8 @@ function JaPagueiForm({ barbeariaSlug, planoId }: { barbeariaSlug: string; plano
         name="telefone"
         placeholder="Seu telefone (WhatsApp)"
         required
+        inputMode="numeric"
+        onChange={(e) => (e.target.value = aplicarMascaraTelefone(e.target.value))}
         className="w-full rounded-lg bg-neutral-800 border border-neutral-700 px-3 py-2 text-sm text-white placeholder:text-neutral-500"
       />
       <button
@@ -268,7 +270,8 @@ export function ClubGate({
         <form onSubmit={continuarComTelefone} className="space-y-3">
           <input
             value={telefone}
-            onChange={(e) => setTelefone(e.target.value)}
+            onChange={(e) => setTelefone(aplicarMascaraTelefone(e.target.value))}
+            inputMode="numeric"
             placeholder="Seu telefone (WhatsApp)"
             className="w-full rounded-lg bg-neutral-800 border border-neutral-700 px-3 py-2 text-sm text-white placeholder:text-neutral-500"
           />
@@ -280,6 +283,7 @@ export function ClubGate({
             {verificando ? "..." : "Continuar"}
           </button>
           {erro && <p className="text-red-400 text-xs">{erro}</p>}
+          <p className="text-neutral-500 text-xs">Vamos usar esse número só pra confirmações do seu agendamento.</p>
         </form>
       </div>
     );

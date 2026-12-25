@@ -113,6 +113,7 @@ model Barbearia {
   slug            String    @unique
   nome            String
   cnpj            String?
+  endereco        String?
   ativa           Boolean   @default(true)
   // Data de vencimento do acesso (cadastro pago fora do sistema). Nula pra
   // barbearias sem vencimento (a própria barbearia do dono da plataforma).

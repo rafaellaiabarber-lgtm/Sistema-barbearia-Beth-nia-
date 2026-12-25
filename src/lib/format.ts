@@ -61,6 +61,17 @@ export function formatarTelefone(telefone: string) {
   return telefone;
 }
 
+// Igual a formatarTelefone, mas funciona com número incompleto — pra aplicar a máscara
+// enquanto o cliente ainda está digitando (onChange de um input controlado).
+export function aplicarMascaraTelefone(valor: string): string {
+  const digitos = valor.replace(/\D/g, "").slice(0, 11);
+  if (digitos.length === 0) return "";
+  if (digitos.length <= 2) return `(${digitos}`;
+  if (digitos.length <= 6) return `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`;
+  if (digitos.length <= 10) return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 6)}-${digitos.slice(6)}`;
+  return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
+}
+
 export function linkWhatsApp(telefone: string) {
   const digitos = telefone.replace(/\D/g, "");
   const comDdi = digitos.startsWith("55") ? digitos : `55${digitos}`;
