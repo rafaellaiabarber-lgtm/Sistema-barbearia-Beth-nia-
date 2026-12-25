@@ -1,4 +1,5 @@
 import QRCode from "qrcode";
+import { CopiarLinkButton } from "../../copiar-link-button";
 
 export async function AgendaQr({ baseUrl, barbeariaSlug }: { baseUrl: string; barbeariaSlug: string }) {
   const url = `${baseUrl}/${barbeariaSlug}/agendar`;
@@ -10,6 +11,7 @@ export async function AgendaQr({ baseUrl, barbeariaSlug }: { baseUrl: string; ba
       <img src={dataUrl} alt="QR Code da agenda" className="w-36 h-36" />
       <p className="font-semibold text-neutral-900 dark:text-white">Link de agendamento</p>
       <p className="text-neutral-400 dark:text-neutral-500 text-xs break-all">{url}</p>
+      <CopiarLinkButton url={url} />
     </div>
   );
 }
