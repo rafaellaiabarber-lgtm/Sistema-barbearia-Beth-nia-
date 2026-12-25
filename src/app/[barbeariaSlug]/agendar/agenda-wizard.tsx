@@ -243,9 +243,9 @@ export function AgendaWizard({
             >
               {b.fotoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={b.fotoUrl} alt={b.nome} className="w-10 h-10 rounded-full object-cover shrink-0" />
+                <img src={b.fotoUrl} alt={b.nome} className="w-16 h-16 rounded-full object-cover shrink-0" />
               ) : (
-                <span className="w-10 h-10 rounded-full bg-neutral-800 flex items-center justify-center text-lg shrink-0">
+                <span className="w-16 h-16 rounded-full bg-neutral-800 flex items-center justify-center text-2xl shrink-0">
                   💈
                 </span>
               )}
