@@ -1,9 +1,5 @@
 import type { JornadaDia } from "./jornada";
 
-// Passo entre um horário disponível e o próximo (independe da duração do serviço — um serviço
-// de 45min ainda ocupa só os 45min dele a partir do horário escolhido, não "arredonda" pra 60).
-const GRANULARIDADE_MINUTOS = 15;
-
 function minutosDoHorario(hora: string): number {
   const [h, m] = hora.split(":").map(Number);
   return h * 60 + (m || 0);
@@ -53,7 +49,7 @@ export function slotsDisponiveisNoDia({
     if (!jaPassou && !bateComAlmoco && !bateComOcupado) {
       slots.push(new Date(cursor));
     }
-    cursor.setMinutes(cursor.getMinutes() + GRANULARIDADE_MINUTOS);
+    cursor.setMinutes(cursor.getMinutes() + duracaoMinutos);
   }
 
   return slots;
