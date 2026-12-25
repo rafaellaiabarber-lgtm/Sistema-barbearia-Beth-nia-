@@ -90,6 +90,11 @@ export async function solicitarAssinatura(
   const plano = await prisma.plano.findFirst({ where: { id: planoId, ativo: true, barbeariaId: barbearia.id } });
   if (!plano) return { erro: "Plano inválido." };
 
+  if (plano.vagasLimite !== null) {
+    const ativas = await prisma.assinatura.count({ where: { planoId, status: "ATIVA" } });
+    if (ativas >= plano.vagasLimite) return { erro: "As vagas desse plano se esgotaram." };
+  }
+
   await prisma.solicitacaoAssinatura.create({
     data: { barbeariaId: barbearia.id, planoId, clienteNome, clienteTelefone },
   });
@@ -135,6 +140,13 @@ export async function confirmarSolicitacaoAssinatura(
     include: { plano: true },
   });
   if (!solicitacao) return { erro: "Solicitação não encontrada ou já resolvida." };
+
+  if (solicitacao.plano.vagasLimite !== null) {
+    const ativas = await prisma.assinatura.count({ where: { planoId: solicitacao.planoId, status: "ATIVA" } });
+    if (ativas >= solicitacao.plano.vagasLimite) {
+      return { erro: "As vagas desse plano se esgotaram — aumente o limite de vagas em Planos antes de confirmar." };
+    }
+  }
 
   const diaVencimento = Number(formData.get("diaVencimento") ?? 5);
   if (!Number.isFinite(diaVencimento) || diaVencimento < 1 || diaVencimento > 31) {

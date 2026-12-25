@@ -12,9 +12,17 @@ type Plano = {
   servicosIncluidosPorMes: number;
   diasSemana: number[];
   linkExterno: string | null;
+  maisVendido: boolean;
+  termosUrl: string | null;
+  descontoServicosExtraPercent: number | null;
+  descontoProdutosPercent: number | null;
+  antecedenciaMinimaDias: number | null;
+  maxServicosSimultaneos: number | null;
+  vagasLimite: number | null;
+  vagasRestantes: number | null;
 };
 
-type Etapa = "telefone" | "pergunta" | "clube" | "wizard";
+type Etapa = "telefone" | "pergunta" | "clube" | "detalhe" | "wizard";
 
 function JaPagueiForm({ barbeariaSlug, planoId }: { barbeariaSlug: string; planoId: string }) {
   const acao = solicitarAssinatura.bind(null, barbeariaSlug, planoId);
@@ -67,6 +75,148 @@ function JaPagueiForm({ barbeariaSlug, planoId }: { barbeariaSlug: string; plano
   );
 }
 
+function CardPlano({ plano, onVerDetalhe }: { plano: Plano; onVerDetalhe: () => void }) {
+  const esgotado = plano.vagasLimite !== null && (plano.vagasRestantes ?? 0) <= 0;
+
+  return (
+    <div className="border border-neutral-700 rounded-xl p-4 relative">
+      {plano.maisVendido && (
+        <span className="absolute -top-2.5 left-4 bg-blue-600 text-white text-[10px] font-bold uppercase px-2 py-0.5 rounded">
+          Mais vendido
+        </span>
+      )}
+      <p className="font-bold text-lg mt-1">{plano.nome}</p>
+      <p className="text-neutral-400 text-sm mb-2">
+        Tempo de vigência: <span className="text-neutral-300 font-semibold">Indeterminado</span>
+      </p>
+      <p className="text-2xl font-bold text-lime-400">{formatarReais(plano.precoCentavos)}</p>
+      <p className="text-neutral-400 text-xs mb-2">Por mês</p>
+      {plano.vagasLimite !== null && (
+        <p className={`text-sm font-bold mb-2 ${esgotado ? "text-red-500" : "text-red-400"}`}>
+          {esgotado ? "Vagas esgotadas" : `Resta(m) ${plano.vagasRestantes} vaga(s) para esse plano.`}
+        </p>
+      )}
+      <button type="button" onClick={onVerDetalhe} className="flex items-center gap-1 text-sm font-semibold text-white">
+        Confira as vantagens <span>→</span>
+      </button>
+      {plano.termosUrl && (
+        <a
+          href={plano.termosUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block mt-1 text-sm text-neutral-400 hover:text-white"
+        >
+          Termos de uso
+        </a>
+      )}
+    </div>
+  );
+}
+
+function DetalhePlano({
+  barbeariaSlug,
+  plano,
+  onVoltar,
+}: {
+  barbeariaSlug: string;
+  plano: Plano;
+  onVoltar: () => void;
+}) {
+  const esgotado = plano.vagasLimite !== null && (plano.vagasRestantes ?? 0) <= 0;
+
+  return (
+    <div>
+      <button type="button" onClick={onVoltar} className="flex items-center gap-2 text-white font-semibold mb-4">
+        <span>←</span> {plano.nome}
+      </button>
+
+      <p className="text-[11px] uppercase tracking-wide text-neutral-500 mb-1">Serviços</p>
+      <div className="border border-neutral-700 rounded-xl p-4 mb-3">
+        <p className="font-bold">
+          {plano.servicosIncluidosPorMes} serviço(s) por mês
+        </p>
+        <span className="inline-block mt-1 text-[11px] font-bold uppercase bg-lime-400/20 text-lime-400 px-2 py-0.5 rounded">
+          Grátis
+        </span>
+        <p className="text-neutral-400 text-sm mt-1">
+          {plano.servicosIncluidosPorMes} gratuito(s) por mês · cobre {formatarDiasSemana(plano.diasSemana)}
+        </p>
+      </div>
+
+      {(plano.descontoServicosExtraPercent !== null || plano.descontoProdutosPercent !== null) && (
+        <>
+          {plano.descontoServicosExtraPercent !== null && (
+            <div className="border border-neutral-700 rounded-xl p-4 mb-3 flex items-center justify-between">
+              <p className="font-semibold">Serviços extras</p>
+              <span className="text-[11px] font-bold bg-neutral-800 text-neutral-300 px-2 py-0.5 rounded">
+                {plano.descontoServicosExtraPercent}% OFF
+              </span>
+            </div>
+          )}
+
+          {plano.descontoProdutosPercent !== null && (
+            <>
+              <p className="text-[11px] uppercase tracking-wide text-neutral-500 mb-1 mt-4">Produtos</p>
+              <div className="border border-neutral-700 rounded-xl p-4 mb-3 flex items-center justify-between">
+                <p className="font-semibold">Cosméticos</p>
+                <span className="text-[11px] font-bold bg-neutral-800 text-neutral-300 px-2 py-0.5 rounded">
+                  {plano.descontoProdutosPercent}% OFF
+                </span>
+              </div>
+            </>
+          )}
+        </>
+      )}
+
+      {(plano.antecedenciaMinimaDias !== null || plano.maxServicosSimultaneos !== null) && (
+        <>
+          <p className="text-[11px] uppercase tracking-wide text-neutral-500 mb-1 mt-4">Outros benefícios</p>
+          <div className="border border-neutral-700 rounded-xl p-4 mb-3 space-y-3">
+            {plano.antecedenciaMinimaDias !== null && (
+              <div>
+                <p className="font-semibold">Periodicidade</p>
+                <p className="text-lime-400 text-sm">
+                  Agenda liberada com {plano.antecedenciaMinimaDias} dia(s) de antecedência.
+                </p>
+              </div>
+            )}
+            {plano.maxServicosSimultaneos !== null && (
+              <div>
+                <p className="font-semibold">Agendamentos simultâneos de serviços</p>
+                <p className="text-lime-400 text-sm">Agende até {plano.maxServicosSimultaneos} serviços simultâneos.</p>
+              </div>
+            )}
+          </div>
+        </>
+      )}
+
+      {plano.termosUrl && (
+        <a href={plano.termosUrl} target="_blank" rel="noopener noreferrer" className="block text-sm text-neutral-400 hover:text-white mb-4">
+          Termos de uso
+        </a>
+      )}
+
+      {esgotado ? (
+        <p className="text-center text-red-400 font-semibold py-3">Vagas esgotadas para esse plano.</p>
+      ) : plano.linkExterno ? (
+        <>
+          <a
+            href={plano.linkExterno}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block text-center rounded-lg bg-lime-400 text-black font-bold px-4 py-3"
+          >
+            Contratar este plano
+          </a>
+          <JaPagueiForm barbeariaSlug={barbeariaSlug} planoId={plano.id} />
+        </>
+      ) : (
+        <p className="text-neutral-500 text-sm text-center">Fale com a barbearia pra assinar esse plano.</p>
+      )}
+    </div>
+  );
+}
+
 export function ClubGate({
   barbeariaSlug,
   titulo,
@@ -86,6 +236,7 @@ export function ClubGate({
   const [telefone, setTelefone] = useState("");
   const [verificando, setVerificando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [planoSelecionado, setPlanoSelecionado] = useState<Plano | null>(null);
 
   async function continuarComTelefone(e: React.FormEvent) {
     e.preventDefault();
@@ -155,6 +306,14 @@ export function ClubGate({
     );
   }
 
+  if (etapa === "detalhe" && planoSelecionado) {
+    return (
+      <div className="w-full max-w-md bg-neutral-900 rounded-2xl p-6 text-white max-h-[90vh] overflow-y-auto">
+        <DetalhePlano barbeariaSlug={barbeariaSlug} plano={planoSelecionado} onVoltar={() => setEtapa("clube")} />
+      </div>
+    );
+  }
+
   // etapa === "clube"
   return (
     <div className="w-full max-w-md bg-neutral-900 rounded-2xl p-6 text-white max-h-[90vh] overflow-y-auto">
@@ -172,26 +331,14 @@ export function ClubGate({
 
       <div className="space-y-4">
         {planos.map((p) => (
-          <div key={p.id} className="border border-neutral-700 rounded-xl p-4">
-            <p className="font-bold">{p.nome}</p>
-            <p className="text-neutral-400 text-sm mb-3">
-              {formatarReais(p.precoCentavos)}/mês · {p.servicosIncluidosPorMes} serviço(s) incluído(s) por mês ·
-              cobre {formatarDiasSemana(p.diasSemana)}
-            </p>
-            {p.linkExterno ? (
-              <a
-                href={p.linkExterno}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block text-center rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm px-4 py-2"
-              >
-                Comprar
-              </a>
-            ) : (
-              <p className="text-neutral-500 text-xs">Fale com a barbearia pra assinar esse plano.</p>
-            )}
-            {p.linkExterno && <JaPagueiForm barbeariaSlug={barbeariaSlug} planoId={p.id} />}
-          </div>
+          <CardPlano
+            key={p.id}
+            plano={p}
+            onVerDetalhe={() => {
+              setPlanoSelecionado(p);
+              setEtapa("detalhe");
+            }}
+          />
         ))}
       </div>
 

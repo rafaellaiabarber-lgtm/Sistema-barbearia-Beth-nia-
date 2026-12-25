@@ -14,6 +14,13 @@ function revalidarPaginas() {
   revalidatePath("/fila");
 }
 
+function numeroOpcional(valor: FormDataEntryValue | null): number | null {
+  const str = String(valor ?? "").trim();
+  if (!str) return null;
+  const n = Number(str);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
+}
+
 export async function criarPlano(_prevState: PlanoState, formData: FormData): Promise<PlanoState> {
   const session = await requireSession(["ADMIN"]);
 
@@ -22,6 +29,13 @@ export async function criarPlano(_prevState: PlanoState, formData: FormData): Pr
   const cota = Number(formData.get("cota") ?? 0);
   const diasSemana = formData.getAll("diasSemana").map(Number);
   const linkExterno = String(formData.get("linkExterno") ?? "").trim() || null;
+  const vagasLimite = numeroOpcional(formData.get("vagasLimite"));
+  const maisVendido = formData.get("maisVendido") === "on";
+  const descontoServicosExtraPercent = numeroOpcional(formData.get("descontoServicosExtraPercent"));
+  const descontoProdutosPercent = numeroOpcional(formData.get("descontoProdutosPercent"));
+  const antecedenciaMinimaDias = numeroOpcional(formData.get("antecedenciaMinimaDias"));
+  const maxServicosSimultaneos = numeroOpcional(formData.get("maxServicosSimultaneos"));
+  const termosUrl = String(formData.get("termosUrl") ?? "").trim() || null;
 
   if (!nome) return { erro: "Informe o nome do plano." };
   const precoCentavos = reaisParaCentavos(preco);
@@ -36,6 +50,13 @@ export async function criarPlano(_prevState: PlanoState, formData: FormData): Pr
       servicosIncluidosPorMes: Math.round(cota),
       diasSemana,
       linkExterno,
+      vagasLimite,
+      maisVendido,
+      descontoServicosExtraPercent,
+      descontoProdutosPercent,
+      antecedenciaMinimaDias,
+      maxServicosSimultaneos,
+      termosUrl,
     },
   });
 
@@ -54,6 +75,13 @@ export async function atualizarPlano(
   const preco = String(formData.get("preco") ?? "");
   const cota = Number(formData.get("cota") ?? 0);
   const diasSemana = formData.getAll("diasSemana").map(Number);
+  const vagasLimite = numeroOpcional(formData.get("vagasLimite"));
+  const maisVendido = formData.get("maisVendido") === "on";
+  const descontoServicosExtraPercent = numeroOpcional(formData.get("descontoServicosExtraPercent"));
+  const descontoProdutosPercent = numeroOpcional(formData.get("descontoProdutosPercent"));
+  const antecedenciaMinimaDias = numeroOpcional(formData.get("antecedenciaMinimaDias"));
+  const maxServicosSimultaneos = numeroOpcional(formData.get("maxServicosSimultaneos"));
+  const termosUrl = String(formData.get("termosUrl") ?? "").trim() || null;
 
   if (!nome) return { erro: "Informe o nome do plano." };
   const precoCentavos = reaisParaCentavos(preco);
@@ -62,7 +90,19 @@ export async function atualizarPlano(
 
   await prisma.plano.updateMany({
     where: { id, barbeariaId: session.barbeariaId },
-    data: { nome, precoCentavos, servicosIncluidosPorMes: Math.round(cota), diasSemana },
+    data: {
+      nome,
+      precoCentavos,
+      servicosIncluidosPorMes: Math.round(cota),
+      diasSemana,
+      vagasLimite,
+      maisVendido,
+      descontoServicosExtraPercent,
+      descontoProdutosPercent,
+      antecedenciaMinimaDias,
+      maxServicosSimultaneos,
+      termosUrl,
+    },
   });
 
   revalidarPaginas();

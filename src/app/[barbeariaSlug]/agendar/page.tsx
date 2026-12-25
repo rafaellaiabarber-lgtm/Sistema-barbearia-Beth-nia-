@@ -18,7 +18,11 @@ export default async function AgendarPage({ params }: { params: Promise<{ barbea
     prisma.barbeiro.findMany({ where: { ativo: true, barbeariaId: barbearia.id }, orderBy: { nome: "asc" } }),
     prisma.servico.findMany({ where: { ativo: true, barbeariaId: barbearia.id }, orderBy: { nome: "asc" } }),
     prisma.configuracaoClube.findUnique({ where: { barbeariaId: barbearia.id } }),
-    prisma.plano.findMany({ where: { ativo: true, barbeariaId: barbearia.id }, orderBy: { nome: "asc" } }),
+    prisma.plano.findMany({
+      where: { ativo: true, barbeariaId: barbearia.id },
+      orderBy: [{ maisVendido: "desc" }, { nome: "asc" }],
+      include: { _count: { select: { assinaturas: { where: { status: "ATIVA" } } } } },
+    }),
   ]);
   const barbeiros = todosBarbeiros.filter((b) => !estaPausadoHoje(b.pausadoEm));
 
@@ -51,6 +55,14 @@ export default async function AgendarPage({ params }: { params: Promise<{ barbea
             servicosIncluidosPorMes: p.servicosIncluidosPorMes,
             diasSemana: p.diasSemana,
             linkExterno: p.linkExterno,
+            maisVendido: p.maisVendido,
+            termosUrl: p.termosUrl,
+            descontoServicosExtraPercent: p.descontoServicosExtraPercent,
+            descontoProdutosPercent: p.descontoProdutosPercent,
+            antecedenciaMinimaDias: p.antecedenciaMinimaDias,
+            maxServicosSimultaneos: p.maxServicosSimultaneos,
+            vagasLimite: p.vagasLimite,
+            vagasRestantes: p.vagasLimite !== null ? Math.max(0, p.vagasLimite - p._count.assinaturas) : null,
           }))}
         >
           {wizard}
