@@ -16,7 +16,11 @@ export default async function AgendarPage({ params }: { params: Promise<{ barbea
   // A disponibilidade por dia já é calculada certo pelos horários livres de cada data.
   const [todosBarbeiros, servicos, configuracaoClube, planosAtivos] = await Promise.all([
     prisma.barbeiro.findMany({ where: { ativo: true, barbeariaId: barbearia.id }, orderBy: { nome: "asc" } }),
-    prisma.servico.findMany({ where: { ativo: true, barbeariaId: barbearia.id }, orderBy: { nome: "asc" } }),
+    prisma.servico.findMany({
+      where: { ativo: true, barbeariaId: barbearia.id },
+      orderBy: { nome: "asc" },
+      include: { planosQueCobrem: { where: { ativo: true }, select: { id: true } } },
+    }),
     prisma.configuracaoClube.findUnique({ where: { barbeariaId: barbearia.id } }),
     prisma.plano.findMany({
       where: { ativo: true, barbeariaId: barbearia.id },
@@ -37,6 +41,13 @@ export default async function AgendarPage({ params }: { params: Promise<{ barbea
       duracaoMinutos: s.duracaoMinutos,
       precoCentavos: s.precoCentavos,
       ocultarValorCliente: s.ocultarValorCliente,
+      // Serviço vinculado a algum plano ativo = "serviço pra assinantes", independente da
+      // categoria PRINCIPAL/EXTRA (que é só pro relatório dos "3 motores" do admin).
+      grupo: (s.planosQueCobrem.length > 0
+        ? "CLUBE"
+        : s.categoria === "PRINCIPAL"
+          ? "TRADICIONAL"
+          : "ADICIONAL") as "TRADICIONAL" | "ADICIONAL" | "CLUBE",
     })),
     vapidPublicKey: process.env.VAPID_PUBLIC_KEY ?? null,
   };

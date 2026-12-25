@@ -6,7 +6,7 @@ import { NOMES_DIAS_SEMANA } from "@/lib/assinaturas";
 
 const estadoInicial: PlanoState = {};
 
-export function NovoPlanoForm() {
+export function NovoPlanoForm({ servicos }: { servicos: { id: string; nome: string }[] }) {
   const [estado, formAction, pendente] = useActionState(criarPlano, estadoInicial);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -65,6 +65,25 @@ export function NovoPlanoForm() {
               {nome}
             </label>
           ))}
+        </div>
+      </div>
+      <div className="w-full">
+        <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">
+          Serviços inclusos nesse plano (aparecem como &quot;serviços para assinantes&quot; no agendamento público)
+        </label>
+        <div className="flex flex-wrap gap-2">
+          {servicos.map((s) => (
+            <label
+              key={s.id}
+              className="flex items-center gap-1.5 rounded-lg border border-neutral-300 dark:border-neutral-600 px-2.5 py-1.5 text-sm cursor-pointer has-[:checked]:bg-orange-50 has-[:checked]:border-orange-400 dark:has-[:checked]:bg-orange-950"
+            >
+              <input type="checkbox" name="servicosInclusos" value={s.id} className="accent-orange-600" />
+              {s.nome}
+            </label>
+          ))}
+          {servicos.length === 0 && (
+            <p className="text-neutral-400 dark:text-neutral-500 text-sm">Nenhum serviço ativo cadastrado ainda.</p>
+          )}
         </div>
       </div>
       <details className="w-full">

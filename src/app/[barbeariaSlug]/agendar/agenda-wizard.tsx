@@ -53,7 +53,21 @@ function urlBase64ToUint8Array(base64String: string) {
 type StatusNotificacao = "idle" | "pedindo" | "ativada" | "negada" | "erro";
 
 type Barbeiro = { id: string; nome: string; fotoUrl: string | null };
-type Servico = { id: string; nome: string; duracaoMinutos: number; precoCentavos: number; ocultarValorCliente: boolean };
+type GrupoServico = "TRADICIONAL" | "ADICIONAL" | "CLUBE";
+type Servico = {
+  id: string;
+  nome: string;
+  duracaoMinutos: number;
+  precoCentavos: number;
+  ocultarValorCliente: boolean;
+  grupo: GrupoServico;
+};
+
+const GRUPOS_SERVICO: { chave: GrupoServico; titulo: string }[] = [
+  { chave: "TRADICIONAL", titulo: "Serviços tradicionais" },
+  { chave: "ADICIONAL", titulo: "Serviços adicionais" },
+  { chave: "CLUBE", titulo: "Serviços para assinantes" },
+];
 
 const estadoInicial: AgendarState = {};
 
@@ -265,32 +279,45 @@ export function AgendaWizard({
       {etapa === "servico" && (
         <div className="w-full space-y-2">
           <p className="text-white font-semibold mb-2">Qual serviço? (pode escolher mais de um)</p>
-          {servicos.map((s) => {
-            const selecionado = servicoIds.includes(s.id);
+          {GRUPOS_SERVICO.map(({ chave, titulo }) => {
+            const servicosDoGrupo = servicos.filter((s) => s.grupo === chave);
+            if (servicosDoGrupo.length === 0) return null;
             return (
-              <button
-                key={s.id}
-                onClick={() => alternarServico(s.id)}
-                className={`w-full flex items-center justify-between rounded-xl border px-4 py-3 text-left ${
-                  selecionado
-                    ? "bg-lime-400/10 border-lime-400 text-white"
-                    : "bg-neutral-900 border-neutral-700 hover:border-lime-400 text-white"
-                }`}
-              >
-                <span className="flex items-center gap-2">
-                  <span
-                    className={`w-5 h-5 rounded-md border flex items-center justify-center text-xs ${
-                      selecionado ? "bg-lime-400 border-lime-400 text-black" : "border-neutral-600"
-                    }`}
-                  >
-                    {selecionado && "✓"}
-                  </span>
-                  {s.nome}
-                </span>
-                <span className="text-neutral-400 text-sm">
-                  {formatarReais(s.ocultarValorCliente ? 0 : s.precoCentavos)}
-                </span>
-              </button>
+              <div key={chave} className="w-full mb-3">
+                <p className="text-neutral-500 text-xs font-semibold uppercase tracking-wide mb-1.5 text-left">
+                  {titulo}
+                </p>
+                <div className="space-y-2">
+                  {servicosDoGrupo.map((s) => {
+                    const selecionado = servicoIds.includes(s.id);
+                    return (
+                      <button
+                        key={s.id}
+                        onClick={() => alternarServico(s.id)}
+                        className={`w-full flex items-center justify-between rounded-xl border px-4 py-3 text-left ${
+                          selecionado
+                            ? "bg-lime-400/10 border-lime-400 text-white"
+                            : "bg-neutral-900 border-neutral-700 hover:border-lime-400 text-white"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <span
+                            className={`w-5 h-5 rounded-md border flex items-center justify-center text-xs shrink-0 ${
+                              selecionado ? "bg-lime-400 border-lime-400 text-black" : "border-neutral-600"
+                            }`}
+                          >
+                            {selecionado && "✓"}
+                          </span>
+                          {s.nome}
+                        </span>
+                        <span className="text-neutral-400 text-sm">
+                          {formatarReais(s.ocultarValorCliente ? 0 : s.precoCentavos)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             );
           })}
           {servicos.length === 0 && <p className="text-neutral-400 text-sm">Nenhum serviço disponível no momento.</p>}
