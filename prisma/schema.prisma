@@ -330,6 +330,9 @@ model Servico {
   fichas                Int                  @default(0)
   ativo                 Boolean              @default(true)
   pontuaRanking         Boolean              @default(true)
+  // Mostra "R$ 0,00" pro cliente no agendamento público (ex. serviço incluso no Clube, sem
+  // querer expor o valor cheio). Pra equipe (admin, comissão, relatórios) o preço continua normal.
+  ocultarValorCliente   Boolean              @default(false)
   categoria             CategoriaServico     @default(PRINCIPAL)
   criadoEm              DateTime             @default(now())
   atendimentoServicos   AtendimentoServico[]
