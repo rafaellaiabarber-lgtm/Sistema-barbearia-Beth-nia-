@@ -153,11 +153,13 @@ model Barbearia {
   bloqueiosAgenda           BloqueioAgenda[]
   asaasWebhookEventos       AsaasWebhookEvento[]
   historicoAcessoAssinatura HistoricoAcessoAssinatura[]
+  solicitacoesAssinatura    SolicitacaoAssinatura[]
 
   configuracaoTotem      ConfiguracaoTotem?
   configuracaoAvaliacao  ConfiguracaoAvaliacao?
   configuracaoFinanceira ConfiguracaoFinanceira?
   configuracaoRanking    ConfiguracaoRanking?
+  configuracaoClube      ConfiguracaoClube?
 }
 
 model Usuario {
@@ -483,6 +485,7 @@ model Plano {
   ativo                   Boolean      @default(true)
   criadoEm                DateTime     @default(now())
   assinaturas             Assinatura[]
+  solicitacoes            SolicitacaoAssinatura[]
 }
 
 model Assinatura {
@@ -627,6 +630,44 @@ model ConfiguracaoAvaliacao {
   barbearia    Barbearia @relation(fields: [barbeariaId], references: [id])
   linkGoogle   String?
   atualizadoEm DateTime  @updatedAt
+}
+
+// Página de vendas do clube de assinatura, mostrada pro cliente que ainda não é assinante antes
+// de ele marcar um horário (ver SolicitacaoAssinatura e o fluxo público de agendar).
+model ConfiguracaoClube {
+  barbeariaId  String    @id
+  barbearia    Barbearia @relation(fields: [barbeariaId], references: [id])
+  ativo        Boolean   @default(false)
+  titulo       String?
+  descricao    String?
+  banner1Url   String?
+  banner2Url   String?
+  banner3Url   String?
+  atualizadoEm DateTime  @updatedAt
+}
+
+enum StatusSolicitacaoAssinatura {
+  PENDENTE
+  CONFIRMADA
+  RECUSADA
+}
+
+// Criada quando um cliente, na página de vendas do clube, diz que já pagou o plano (pagamento
+// é externo — plano.linkExterno — o sistema não sabe de verdade se caiu). O admin confirma na
+// mão em Assinaturas, o que cria a Assinatura de fato e libera o autoagendamento.
+model SolicitacaoAssinatura {
+  id              String                      @id @default(cuid())
+  barbeariaId     String
+  barbearia       Barbearia                   @relation(fields: [barbeariaId], references: [id])
+  plano           Plano                       @relation(fields: [planoId], references: [id])
+  planoId         String
+  clienteNome     String
+  clienteTelefone String
+  status          StatusSolicitacaoAssinatura @default(PENDENTE)
+  criadoEm        DateTime                    @default(now())
+  resolvidoEm     DateTime?
+
+  @@index([barbeariaId, status])
 }
 
 model ConfiguracaoFinanceira {

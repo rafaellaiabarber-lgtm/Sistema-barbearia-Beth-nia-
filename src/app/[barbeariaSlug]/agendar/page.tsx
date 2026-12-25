@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { requireBarbeariaBySlug } from "@/lib/tenant";
 import { estaPausadoHoje } from "@/lib/periodo";
 import { AgendaWizard } from "./agenda-wizard";
+import { ClubGate } from "./club-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -13,21 +14,50 @@ export default async function AgendarPage({ params }: { params: Promise<{ barbea
   // cliente escolhe o barbeiro ANTES de escolher a data, podendo marcar pra um dia futuro em
   // que ele trabalhe (ex. um barbeiro só de fim de semana continua agendável numa quarta-feira).
   // A disponibilidade por dia já é calculada certo pelos horários livres de cada data.
-  const [todosBarbeiros, servicos] = await Promise.all([
+  const [todosBarbeiros, servicos, configuracaoClube, planosAtivos] = await Promise.all([
     prisma.barbeiro.findMany({ where: { ativo: true, barbeariaId: barbearia.id }, orderBy: { nome: "asc" } }),
     prisma.servico.findMany({ where: { ativo: true, barbeariaId: barbearia.id }, orderBy: { nome: "asc" } }),
+    prisma.configuracaoClube.findUnique({ where: { barbeariaId: barbearia.id } }),
+    prisma.plano.findMany({ where: { ativo: true, barbeariaId: barbearia.id }, orderBy: { nome: "asc" } }),
   ]);
   const barbeiros = todosBarbeiros.filter((b) => !estaPausadoHoje(b.pausadoEm));
 
+  const wizard = (
+    <AgendaWizard
+      barbeariaSlug={barbearia.slug}
+      barbeariaNome={barbearia.nome}
+      barbeiros={barbeiros.map((b) => ({ id: b.id, nome: b.nome }))}
+      servicos={servicos.map((s) => ({ id: s.id, nome: s.nome, duracaoMinutos: s.duracaoMinutos, precoCentavos: s.precoCentavos }))}
+      vapidPublicKey={process.env.VAPID_PUBLIC_KEY ?? null}
+    />
+  );
+
+  const mostrarClube = configuracaoClube?.ativo && planosAtivos.length > 0;
+
   return (
     <div className="min-h-screen bg-black flex items-center justify-center p-4">
-      <AgendaWizard
-        barbeariaSlug={barbearia.slug}
-        barbeariaNome={barbearia.nome}
-        barbeiros={barbeiros.map((b) => ({ id: b.id, nome: b.nome }))}
-        servicos={servicos.map((s) => ({ id: s.id, nome: s.nome, duracaoMinutos: s.duracaoMinutos, precoCentavos: s.precoCentavos }))}
-        vapidPublicKey={process.env.VAPID_PUBLIC_KEY ?? null}
-      />
+      {mostrarClube ? (
+        <ClubGate
+          barbeariaSlug={barbearia.slug}
+          titulo={configuracaoClube!.titulo}
+          descricao={configuracaoClube!.descricao}
+          banners={[configuracaoClube!.banner1Url, configuracaoClube!.banner2Url, configuracaoClube!.banner3Url].filter(
+            (u): u is string => !!u
+          )}
+          planos={planosAtivos.map((p) => ({
+            id: p.id,
+            nome: p.nome,
+            precoCentavos: p.precoCentavos,
+            servicosIncluidosPorMes: p.servicosIncluidosPorMes,
+            diasSemana: p.diasSemana,
+            linkExterno: p.linkExterno,
+          }))}
+        >
+          {wizard}
+        </ClubGate>
+      ) : (
+        wizard
+      )}
     </div>
   );
 }

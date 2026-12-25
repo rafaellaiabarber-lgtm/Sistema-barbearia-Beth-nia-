@@ -34,6 +34,7 @@ import {
   GitCompare,
   CalendarDays,
   Radar,
+  Megaphone,
   type LucideIcon,
 } from "lucide-react";
 
@@ -73,4 +74,5 @@ export const ICONES_NAV: Record<string, LucideIcon> = {
   comparativo: GitCompare,
   agenda: CalendarDays,
   indicadores: Radar,
+  marketing: Megaphone,
 };
