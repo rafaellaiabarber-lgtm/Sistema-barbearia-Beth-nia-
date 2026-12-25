@@ -37,19 +37,25 @@ function proximosDias(qtd: number) {
   return dias;
 }
 
+export type AgendaWizardProps = {
+  barbeariaSlug: string;
+  barbeariaNome: string;
+  barbeiros: Barbeiro[];
+  servicos: Servico[];
+  vapidPublicKey: string | null;
+  telefoneInicial?: string;
+  nomeInicial?: string | null;
+};
+
 export function AgendaWizard({
   barbeariaSlug,
   barbeariaNome,
   barbeiros,
   servicos,
   vapidPublicKey,
-}: {
-  barbeariaSlug: string;
-  barbeariaNome: string;
-  barbeiros: Barbeiro[];
-  servicos: Servico[];
-  vapidPublicKey: string | null;
-}) {
+  telefoneInicial,
+  nomeInicial,
+}: AgendaWizardProps) {
   const [etapa, setEtapa] = useState<"servico" | "barbeiro" | "horario" | "dados">("servico");
   const [servicoIds, setServicoIds] = useState<string[]>([]);
   const [barbeiroId, setBarbeiroId] = useState<string | null>(null);
@@ -333,12 +339,14 @@ export function AgendaWizard({
           <input
             name="nome"
             required
+            defaultValue={nomeInicial ?? ""}
             placeholder="Seu nome"
             className="w-full rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder:text-neutral-500 px-4 py-3 text-center"
           />
           <input
             name="telefone"
             required
+            defaultValue={telefoneInicial ?? ""}
             placeholder="Seu telefone (WhatsApp)"
             className="w-full rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder:text-neutral-500 px-4 py-3 text-center"
           />

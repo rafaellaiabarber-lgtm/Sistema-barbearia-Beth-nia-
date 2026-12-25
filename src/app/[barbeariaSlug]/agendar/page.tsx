@@ -26,15 +26,13 @@ export default async function AgendarPage({ params }: { params: Promise<{ barbea
   ]);
   const barbeiros = todosBarbeiros.filter((b) => !estaPausadoHoje(b.pausadoEm));
 
-  const wizard = (
-    <AgendaWizard
-      barbeariaSlug={barbearia.slug}
-      barbeariaNome={barbearia.nome}
-      barbeiros={barbeiros.map((b) => ({ id: b.id, nome: b.nome, fotoUrl: b.fotoUrl }))}
-      servicos={servicos.map((s) => ({ id: s.id, nome: s.nome, duracaoMinutos: s.duracaoMinutos, precoCentavos: s.precoCentavos }))}
-      vapidPublicKey={process.env.VAPID_PUBLIC_KEY ?? null}
-    />
-  );
+  const wizardProps = {
+    barbeariaSlug: barbearia.slug,
+    barbeariaNome: barbearia.nome,
+    barbeiros: barbeiros.map((b) => ({ id: b.id, nome: b.nome, fotoUrl: b.fotoUrl })),
+    servicos: servicos.map((s) => ({ id: s.id, nome: s.nome, duracaoMinutos: s.duracaoMinutos, precoCentavos: s.precoCentavos })),
+    vapidPublicKey: process.env.VAPID_PUBLIC_KEY ?? null,
+  };
 
   const mostrarClube = configuracaoClube?.ativo && planosAtivos.length > 0;
 
@@ -42,7 +40,6 @@ export default async function AgendarPage({ params }: { params: Promise<{ barbea
     <div className="min-h-screen bg-black flex items-center justify-center p-4">
       {mostrarClube ? (
         <ClubGate
-          barbeariaSlug={barbearia.slug}
           titulo={configuracaoClube!.titulo}
           descricao={configuracaoClube!.descricao}
           banners={[configuracaoClube!.banner1Url, configuracaoClube!.banner2Url, configuracaoClube!.banner3Url].filter(
@@ -64,11 +61,10 @@ export default async function AgendarPage({ params }: { params: Promise<{ barbea
             vagasLimite: p.vagasLimite,
             vagasRestantes: p.vagasLimite !== null ? Math.max(0, p.vagasLimite - p._count.assinaturas) : null,
           }))}
-        >
-          {wizard}
-        </ClubGate>
+          wizardProps={wizardProps}
+        />
       ) : (
-        wizard
+        <AgendaWizard {...wizardProps} />
       )}
     </div>
   );
