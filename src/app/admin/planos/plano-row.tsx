@@ -10,6 +10,7 @@ import {
 } from "@/lib/actions/planos";
 import { formatarReais } from "@/lib/format";
 import { NOMES_DIAS_SEMANA, formatarDiasSemana } from "@/lib/assinaturas";
+import { useAoMudar } from "@/lib/use-ao-mudar";
 import { Valor } from "../../valor";
 
 const estadoInicial: PlanoState = {};
@@ -21,9 +22,9 @@ export function PlanoRow({ plano }: { plano: Plano }) {
   const formRef = useRef<HTMLFormElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useAoMudar(estado, (estado) => {
     if (estado.sucesso) setEditando(false);
-  }, [estado]);
+  });
 
   useEffect(() => {
     if (editando) rowRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });

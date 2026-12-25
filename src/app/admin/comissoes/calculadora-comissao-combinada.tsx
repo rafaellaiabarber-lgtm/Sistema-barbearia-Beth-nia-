@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { reaisParaCentavos, formatarReais } from "@/lib/format";
 
 export function CalculadoraComissaoCombinada({

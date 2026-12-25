@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import type { Barbeiro } from "@prisma/client";
 import { criarIndicacao, type IndicacaoState } from "@/lib/actions/indicacoes";
+import { useAoMudar } from "@/lib/use-ao-mudar";
 
 const estadoInicial: IndicacaoState = {};
 
@@ -12,9 +13,11 @@ export function NovaIndicacaoForm({ barbeiros, souAdmin }: { barbeiros: Barbeiro
   const formRef = useRef<HTMLFormElement>(null);
   const barbeiroSelectRef = useRef<HTMLSelectElement>(null);
   const barbeiroIdRef = useRef(barbeiroId);
-  barbeiroIdRef.current = barbeiroId;
-
   useEffect(() => {
+    barbeiroIdRef.current = barbeiroId;
+  });
+
+  useAoMudar(estado, (estado) => {
     if (estado.erro) {
       if (barbeiroSelectRef.current) barbeiroSelectRef.current.value = barbeiroIdRef.current;
       return;
@@ -23,7 +26,7 @@ export function NovaIndicacaoForm({ barbeiros, souAdmin }: { barbeiros: Barbeiro
       formRef.current?.reset();
       setBarbeiroId("");
     }
-  }, [estado, pendente]);
+  });
 
   return (
     <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 mb-6 shadow-sm">

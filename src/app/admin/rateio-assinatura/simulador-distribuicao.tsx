@@ -120,7 +120,7 @@ export function SimuladorDistribuicao({
         </button>
       </div>
       <p className="text-neutral-400 dark:text-neutral-500 text-xs mb-4">
-        Monte um cenário de exemplo (ex.: "faturei R$ 10.000 e foram feitos esses procedimentos") e veja como
+        Monte um cenário de exemplo (ex.: &quot;faturei R$ 10.000 e foram feitos esses procedimentos&quot;) e veja como
         ficaria a divisão entre os barbeiros. Isso é só uma simulação — não salva nem altera nada de verdade no
         sistema.
       </p>

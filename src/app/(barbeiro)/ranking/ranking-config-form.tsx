@@ -41,7 +41,7 @@ export function RankingConfigForm({
         <div>
           <p className="text-sm font-semibold text-neutral-700 dark:text-neutral-200 mb-2">Quantos pontos vale cada ação</p>
           <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-2">
-            "Serviço extra" conta só os serviços marcados como "Conta no ranking" lá em Serviços — dá pra desmarcar corte,
+            &quot;Serviço extra&quot; conta só os serviços marcados como &quot;Conta no ranking&quot; lá em Serviços — dá pra desmarcar corte,
             barba etc. e deixar só as extras (hidratação, sobrancelha...) valendo ponto.
           </p>
           <div className="flex flex-wrap gap-3">

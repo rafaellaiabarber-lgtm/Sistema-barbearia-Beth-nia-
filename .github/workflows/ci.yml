@@ -23,4 +23,9 @@ jobs:
 
       - run: npm run lint
 
-      - run: npm run build
+      # Não roda "npm run build" direto aqui porque esse script inclui "prisma db push", que
+      # precisa de um Postgres de verdade — esse workflow não sobe um (nem precisa: todas as
+      # páginas são dynamic, build não consulta o banco). Só gera o client e builda o Next.
+      - run: npx prisma generate
+
+      - run: npx next build

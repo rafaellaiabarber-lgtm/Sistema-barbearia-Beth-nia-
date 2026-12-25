@@ -34,6 +34,7 @@ const DESCONTO_UAU: Record<ChavePlano, number> = { corte: 20, barba: 25, combo: 
 const PUBLICO_PLANO: Record<ChavePlano, number> = { barba: 0.1, corte: 0.5, combo: 0.4 };
 const TEMPOS_POR_ASSINANTE: Record<ChavePlano, number> = { corte: 2, barba: 3, combo: 4 };
 const LABEL_PLANO: Record<ChavePlano, string> = { corte: "Assinatura Corte", barba: "Assinatura Barba", combo: "Assinatura Corte + Barba" };
+const CHAVES_PLANO: ChavePlano[] = ["corte", "barba", "combo"];
 const POSICOES = ["MUITO", "UAU", "LIMITE", "BAIXO"] as const;
 const CONVERSAO_POR_POSICAO = [45, 30.4, 18, 8];
 const OFFSET_DESCONTO_POR_POSICAO = [15, 0, -10, -20];
@@ -160,17 +161,18 @@ export function SimuladorWizard({
   const ocupacaoAtualPercent = capacidadeServico > 0 ? (totalAtendimentosMes / capacidadeServico) * 100 : 0;
 
   // 4. Valores do plano
-  const chaves: ChavePlano[] = ["corte", "barba", "combo"];
   const planoInfo = useMemo(() => {
-    return chaves.map((chave) => {
+    return CHAVES_PLANO.map((chave) => {
       const avulsoCentavos = UNIDADES_INCLUIDAS[chave] * precos[chave];
       const desconto = descontoDaPosicao(DESCONTO_UAU[chave], posicao[chave]);
       const finalCentavos = Math.round((avulsoCentavos * (1 - desconto / 100)) / 100) * 100;
       const conversaoPercent = CONVERSAO_POR_POSICAO[posicao[chave]];
       const assinantes = Math.round(totalClientesAtivosNum * PUBLICO_PLANO[chave] * (conversaoPercent / 100));
       return { chave, avulsoCentavos, desconto, finalCentavos, conversaoPercent, assinantes };
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     });
+    // precos.corte/barba/combo (não o objeto `precos` inteiro, recriado a cada render) é o que
+    // realmente precisa invalidar o cálculo — por isso a lista abaixo, não o objeto.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [precos.corte, precos.barba, precos.combo, posicao, totalClientesAtivosNum]);
 
   const totalAssinantes = planoInfo.reduce((s, p) => s + p.assinantes, 0);

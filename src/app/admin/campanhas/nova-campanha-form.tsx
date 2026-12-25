@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import type { Barbeiro, Produto, Servico } from "@prisma/client";
 import { criarCampanha, type CampanhaState } from "@/lib/actions/campanhas";
+import { useAoMudar } from "@/lib/use-ao-mudar";
 
 const estadoInicial: CampanhaState = {};
 
@@ -22,12 +23,12 @@ export function NovaCampanhaForm({
   const [itens, setItens] = useState<ItemForm[]>([ITEM_VAZIO]);
   const formRef = useRef<HTMLFormElement>(null);
 
-  useEffect(() => {
+  useAoMudar(estado, (estado) => {
     if (!estado.erro && !pendente) {
       formRef.current?.reset();
       setItens([{ ...ITEM_VAZIO }]);
     }
-  }, [estado, pendente]);
+  });
 
   function atualizar(i: number, campo: keyof ItemForm, valor: string) {
     setItens((atual) => atual.map((item, idx) => (idx === i ? { ...item, [campo]: valor } : item)));

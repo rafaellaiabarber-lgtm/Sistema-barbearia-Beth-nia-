@@ -11,6 +11,7 @@ import {
   type ServicoState,
 } from "@/lib/actions/servicos";
 import { formatarReais } from "@/lib/format";
+import { useAoMudar } from "@/lib/use-ao-mudar";
 import { ComissaoServicoForm } from "./comissao-servico-form";
 import { CustoServicoForm } from "./custo-servico-form";
 import { FichasServicoForm } from "./fichas-servico-form";
@@ -25,11 +26,11 @@ export function ServicoRow({ servico, comissoesPadrao }: { servico: Servico; com
   const formRef = useRef<HTMLFormElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useAoMudar(estado, (estado) => {
     if (estado.sucesso) {
       setEditando(false);
     }
-  }, [estado]);
+  });
 
   useEffect(() => {
     if (editando) {

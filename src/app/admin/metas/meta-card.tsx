@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import type { Servico, Produto } from "@prisma/client";
 import { salvarMeta, excluirMeta, alternarAtivaMeta, type MetaState } from "@/lib/actions/metas";
 import {
@@ -12,6 +12,7 @@ import {
   proximoNivel,
 } from "@/lib/metas";
 import { formatarReais } from "@/lib/format";
+import { useAoMudar } from "@/lib/use-ao-mudar";
 import { NivelInputs } from "./nivel-inputs";
 
 const estadoInicial: MetaState = {};
@@ -64,9 +65,9 @@ export function MetaCard({
   const [editando, setEditando] = useState(false);
   const [estado, formAction, pendente] = useActionState(salvarMeta, estadoInicial);
 
-  useEffect(() => {
+  useAoMudar(estado, (estado) => {
     if (editando && !estado.erro && !pendente && estado !== estadoInicial) setEditando(false);
-  }, [estado, pendente, editando]);
+  });
 
   const niveisComProgresso = calcularNiveisAtingidos(niveis, valorAtual);
   const atual = nivelAtual(niveisComProgresso);

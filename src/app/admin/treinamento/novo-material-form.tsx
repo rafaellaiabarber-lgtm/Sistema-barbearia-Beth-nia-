@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, useRef, useEffect, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { criarMaterial, type MaterialState } from "@/lib/actions/treinamento";
 import { LABEL_TIPO_MATERIAL, type TipoMaterial } from "@/lib/treinamento";
+import { useAoMudar } from "@/lib/use-ao-mudar";
 
 const estadoInicial: MaterialState = {};
 
@@ -11,12 +12,12 @@ export function NovoMaterialForm() {
   const [tipo, setTipo] = useState<TipoMaterial>("TEXTO");
   const formRef = useRef<HTMLFormElement>(null);
 
-  useEffect(() => {
+  useAoMudar(estado, (estado) => {
     if (estado.sucesso) {
       formRef.current?.reset();
       setTipo("TEXTO");
     }
-  }, [estado]);
+  });
 
   return (
     <form

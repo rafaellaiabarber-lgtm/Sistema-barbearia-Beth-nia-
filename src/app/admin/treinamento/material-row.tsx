@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import type { MaterialTreinamento } from "@prisma/client";
 import { atualizarMaterial, excluirMaterial, moverMaterial, type MaterialState } from "@/lib/actions/treinamento";
 import { LABEL_TIPO_MATERIAL, type TipoMaterial } from "@/lib/treinamento";
+import { useAoMudar } from "@/lib/use-ao-mudar";
 
 const estadoInicial: MaterialState = {};
 
@@ -22,9 +23,9 @@ export function MaterialRow({
   const [estado, formAction, pendente] = useActionState(acaoComId, estadoInicial);
   const rowRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useAoMudar(estado, (estado) => {
     if (estado.sucesso) setEditando(false);
-  }, [estado]);
+  });
 
   useEffect(() => {
     if (editando) rowRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
