@@ -60,7 +60,8 @@ function BlocoAgendamentoView({ bloco, readOnly }: { bloco: BlocoAgendamento; re
     CANCELADO: "border-dashed border-neutral-300 bg-neutral-50 dark:bg-neutral-900 dark:border-neutral-700 opacity-50",
   };
   const titulo = `${bloco.horarioLabel} · ${bloco.clienteNome}${bloco.clienteTelefone ? " · " + bloco.clienteTelefone : ""} · ${bloco.servicoNome}`;
-  const podeEditar = !readOnly && (bloco.status === "AGUARDANDO" || bloco.status === "EM_ATENDIMENTO");
+  const podeEditarDuracao = !readOnly && (bloco.status === "AGUARDANDO" || bloco.status === "EM_ATENDIMENTO");
+  const podeApagar = !readOnly && (bloco.status === "AGUARDANDO" || bloco.status === "CANCELADO");
   const duracaoMenor = Math.max(PASSO_DURACAO_MINUTOS, bloco.durMin - PASSO_DURACAO_MINUTOS);
   const duracaoMaior = bloco.durMin + PASSO_DURACAO_MINUTOS;
 
@@ -101,35 +102,37 @@ function BlocoAgendamentoView({ bloco, readOnly }: { bloco: BlocoAgendamento; re
       <p className="text-[11px] text-neutral-700 dark:text-neutral-200 truncate leading-tight">{bloco.clienteNome}</p>
       <p className="text-[10px] text-neutral-400 dark:text-neutral-500 truncate leading-tight">{bloco.servicoNome}</p>
 
-      {podeEditar && (
+      {(podeEditarDuracao || podeApagar) && (
         <details className="relative z-10">
           <summary className="list-none cursor-pointer text-[9px] text-neutral-500 dark:text-neutral-400 hover:underline select-none">
             editar ⋯
           </summary>
           <div className="absolute left-0 top-full mt-1 w-40 bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 rounded-lg shadow-lg p-2 space-y-2">
-            <div>
-              <p className="text-[9px] text-neutral-400 dark:text-neutral-500 mb-1">Duração: {bloco.durMin} min</p>
-              <div className="flex items-center gap-1">
-                <form action={alterarDuracaoAgendamento.bind(null, bloco.id, duracaoMenor)}>
-                  <button
-                    type="submit"
-                    className="w-6 h-6 flex items-center justify-center rounded border border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-300 font-bold text-xs"
-                  >
-                    −
-                  </button>
-                </form>
-                <form action={alterarDuracaoAgendamento.bind(null, bloco.id, duracaoMaior)}>
-                  <button
-                    type="submit"
-                    className="w-6 h-6 flex items-center justify-center rounded border border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-300 font-bold text-xs"
-                  >
-                    +
-                  </button>
-                </form>
-                <span className="text-[9px] text-neutral-400 dark:text-neutral-500">{PASSO_DURACAO_MINUTOS} min</span>
+            {podeEditarDuracao && (
+              <div>
+                <p className="text-[9px] text-neutral-400 dark:text-neutral-500 mb-1">Duração: {bloco.durMin} min</p>
+                <div className="flex items-center gap-1">
+                  <form action={alterarDuracaoAgendamento.bind(null, bloco.id, duracaoMenor)}>
+                    <button
+                      type="submit"
+                      className="w-6 h-6 flex items-center justify-center rounded border border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-300 font-bold text-xs"
+                    >
+                      −
+                    </button>
+                  </form>
+                  <form action={alterarDuracaoAgendamento.bind(null, bloco.id, duracaoMaior)}>
+                    <button
+                      type="submit"
+                      className="w-6 h-6 flex items-center justify-center rounded border border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-300 font-bold text-xs"
+                    >
+                      +
+                    </button>
+                  </form>
+                  <span className="text-[9px] text-neutral-400 dark:text-neutral-500">{PASSO_DURACAO_MINUTOS} min</span>
+                </div>
               </div>
-            </div>
-            {bloco.status === "AGUARDANDO" && (
+            )}
+            {podeApagar && (
               <form action={apagarAgendamento.bind(null, bloco.id)}>
                 <button
                   type="submit"
