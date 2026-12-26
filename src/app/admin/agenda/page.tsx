@@ -7,6 +7,7 @@ import { DateNav } from "./date-nav";
 import { AgendaGrid, type Bloco, type ColunaBarbeiro } from "./agenda-grid";
 import { ContadoresAgenda } from "./contadores-agenda";
 import { nomeServicosAgendados } from "@/lib/agenda";
+import { meiaNoiteBrasilia, inicioDoDiaBrasilia, fimDoDiaBrasilia, diaDaSemanaBrasilia, formatarDataISOBrasilia } from "@/lib/fuso";
 import { NovoAgendamentoForm } from "./novo-agendamento-form";
 
 export const dynamic = "force-dynamic";
@@ -14,21 +15,9 @@ export const dynamic = "force-dynamic";
 function parseDataISO(valor: string | undefined): Date {
   if (valor && /^\d{4}-\d{2}-\d{2}$/.test(valor)) {
     const [ano, mes, dia] = valor.split("-").map(Number);
-    const data = new Date();
-    data.setFullYear(ano, mes - 1, dia);
-    data.setHours(0, 0, 0, 0);
-    return data;
+    return meiaNoiteBrasilia(ano, mes, dia);
   }
-  const hoje = new Date();
-  hoje.setHours(0, 0, 0, 0);
-  return hoje;
-}
-
-function formatarDataISO(data: Date): string {
-  const ano = data.getFullYear();
-  const mes = String(data.getMonth() + 1).padStart(2, "0");
-  const dia = String(data.getDate()).padStart(2, "0");
-  return `${ano}-${mes}-${dia}`;
+  return inicioDoDiaBrasilia(new Date());
 }
 
 function minutosDoHorario(hora: string): number {
@@ -36,8 +25,11 @@ function minutosDoHorario(hora: string): number {
   return h * 60 + (m || 0);
 }
 
-function minutosDaData(data: Date): number {
-  return data.getHours() * 60 + data.getMinutes();
+// Minutos decorridos desde a meia-noite (em Brasília) do dia selecionado — `inicioDoDia` já é
+// essa meia-noite como instante exato, então é só a diferença direta (sem depender do fuso do
+// processo pra ler hora/minuto do `data`).
+function minutosDaData(data: Date, inicioDoDia: Date): number {
+  return Math.round((data.getTime() - inicioDoDia.getTime()) / 60000);
 }
 
 export default async function AgendaPage({
@@ -49,18 +41,15 @@ export default async function AgendaPage({
   const { data: dataParam } = await searchParams;
 
   const agora = new Date();
-  const hoje = new Date(agora);
-  hoje.setHours(0, 0, 0, 0);
-  const hojeISO = formatarDataISO(hoje);
+  const hojeISO = formatarDataISOBrasilia(agora);
 
   const diaSelecionado = parseDataISO(dataParam);
-  const dataISO = formatarDataISO(diaSelecionado);
-  const diaSemana = diaSelecionado.getDay();
+  const dataISO = formatarDataISOBrasilia(diaSelecionado);
+  const diaSemana = diaDaSemanaBrasilia(diaSelecionado);
   const ehHoje = dataISO === hojeISO;
 
   const inicioDoDia = new Date(diaSelecionado);
-  const fimDoDia = new Date(diaSelecionado);
-  fimDoDia.setHours(23, 59, 59, 999);
+  const fimDoDia = fimDoDiaBrasilia(diaSelecionado);
 
   const [barbeiros, atendimentos, bloqueios, servicos] = await Promise.all([
     prisma.barbeiro.findMany({
@@ -132,14 +121,18 @@ export default async function AgendaPage({
       const blocos: Bloco[] = [];
 
       for (const a of atendimentosDoBarbeiro) {
-        const inicioMin = minutosDaData(a.horarioAgendado!) - globalStartMin;
+        const inicioMin = minutosDaData(a.horarioAgendado!, inicioDoDia) - globalStartMin;
         const duracao = a.duracaoMinutos ?? a.servicoAgendado?.duracaoMinutos ?? 30;
         blocos.push({
           tipo: "agendamento",
           id: a.id,
           topMin: inicioMin,
           durMin: duracao,
-          horarioLabel: a.horarioAgendado!.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+          horarioLabel: a.horarioAgendado!.toLocaleTimeString("pt-BR", {
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone: "America/Sao_Paulo",
+          }),
           clienteNome: a.cliente.nome,
           clienteTelefone: a.cliente.telefone,
           servicoNome: nomeServicosAgendados(a.servicosAgendadosIds, nomesPorServicoId, a.servicoAgendado?.nome),
@@ -150,7 +143,7 @@ export default async function AgendaPage({
       for (const bl of bloqueiosDoBarbeiro) {
         const inicioClip = bl.inicio < inicioDoDia ? inicioDoDia : bl.inicio;
         const fimClip = bl.fim > fimDoDia ? fimDoDia : bl.fim;
-        const topMin = minutosDaData(inicioClip) - globalStartMin;
+        const topMin = minutosDaData(inicioClip, inicioDoDia) - globalStartMin;
         const durMin = (fimClip.getTime() - inicioClip.getTime()) / 60000;
         if (durMin <= 0) continue;
         blocos.push({ tipo: "bloqueio", id: bl.id, topMin, durMin, motivo: bl.motivo });
@@ -236,7 +229,7 @@ export default async function AgendaPage({
           globalStartMin={globalStartMin}
           globalEndMin={globalEndMin}
           colunas={colunas}
-          nowMin={ehHoje ? minutosDaData(agora) : null}
+          nowMin={ehHoje ? minutosDaData(agora, inicioDoDia) : null}
         />
       ) : (
         <p className="text-neutral-400 dark:text-neutral-500 mb-6">

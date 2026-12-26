@@ -5,10 +5,11 @@ function minutosDoHorario(hora: string): number {
   return h * 60 + (m || 0);
 }
 
+// `data` precisa ser a meia-noite em Brasília desse dia, como instante exato (ver lib/fuso.ts) —
+// soma direto em cima dela, sem usar setHours (que reinterpretaria no fuso do processo, não
+// necessariamente Brasília).
 function horarioNoDia(data: Date, hora: string): Date {
-  const resultado = new Date(data);
-  resultado.setHours(0, minutosDoHorario(hora), 0, 0);
-  return resultado;
+  return new Date(data.getTime() + minutosDoHorario(hora) * 60_000);
 }
 
 /**
