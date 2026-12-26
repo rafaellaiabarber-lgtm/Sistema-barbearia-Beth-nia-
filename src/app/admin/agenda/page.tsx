@@ -5,6 +5,7 @@ import { requireSession } from "@/lib/session";
 import { AgendaQr } from "./agenda-qr";
 import { DateNav } from "./date-nav";
 import { AgendaGrid, type Bloco, type ColunaBarbeiro } from "./agenda-grid";
+import { ContadoresAgenda } from "./contadores-agenda";
 import { nomeServicosAgendados } from "@/lib/agenda";
 import { NovoAgendamentoForm } from "./novo-agendamento-form";
 
@@ -90,6 +91,27 @@ export default async function AgendaPage({
 
   const nomesPorServicoId = new Map(servicos.map((s) => [s.id, s.nome]));
 
+  // Quem é assinante ativo hoje — cobertoPorAssinatura só é preenchido na conclusão do
+  // atendimento, não serve pra quem ainda está AGUARDANDO. Olha direto nas assinaturas.
+  const clienteIdsDoDia = [...new Set(atendimentos.map((a) => a.clienteId))];
+  const assinaturasAtivas =
+    clienteIdsDoDia.length > 0
+      ? await prisma.assinatura.findMany({
+          where: { barbeariaId: session.barbeariaId, clienteId: { in: clienteIdsDoDia }, status: "ATIVA" },
+          select: { clienteId: true },
+        })
+      : [];
+  const clienteIdsComClube = new Set(assinaturasAtivas.map((a) => a.clienteId));
+
+  const contadores = {
+    total: atendimentos.length,
+    comClube: atendimentos.filter((a) => clienteIdsComClube.has(a.clienteId)).length,
+    semClube: atendimentos.filter((a) => !clienteIdsComClube.has(a.clienteId)).length,
+    chegaram: atendimentos.filter((a) => a.status === "EM_ATENDIMENTO" || a.status === "CONCLUIDO").length,
+    faltaram: atendimentos.filter((a) => a.status === "CANCELADO").length,
+    comandasAbertas: atendimentos.filter((a) => a.status === "EM_ATENDIMENTO").length,
+  };
+
   const jornadasDoDia = barbeiros
     .map((b) => b.jornadas.find((j) => j.diaSemana === diaSemana))
     .filter((j): j is NonNullable<typeof j> => !!j);
@@ -134,8 +156,11 @@ export default async function AgendaPage({
         blocos.push({ tipo: "bloqueio", id: bl.id, topMin, durMin, motivo: bl.motivo });
       }
 
+      const agendamentosValidos = atendimentosDoBarbeiro.filter((a) => a.status !== "CANCELADO");
+      const agendCount = agendamentosValidos.length;
+
       if (!jornadaHoje) {
-        return { barbeiroId: b.id, nome: b.nome, trabalhaHoje: false, blocos };
+        return { barbeiroId: b.id, nome: b.nome, trabalhaHoje: false, agendCount, ocupacaoPercent: null, blocos };
       }
 
       const workStartMin = minutosDoHorario(jornadaHoje.horaInicio);
@@ -143,10 +168,26 @@ export default async function AgendaPage({
       const almocoInicio = jornadaHoje.almocoInicio ? minutosDoHorario(jornadaHoje.almocoInicio) : null;
       const almocoFim = jornadaHoje.almocoFim ? minutosDoHorario(jornadaHoje.almocoFim) : null;
 
+      const minutosAlmoco = almocoInicio != null && almocoFim != null ? almocoFim - almocoInicio : 0;
+      const minutosBloqueio = bloqueiosDoBarbeiro.reduce((soma, bl) => {
+        const inicioClip = bl.inicio < inicioDoDia ? inicioDoDia : bl.inicio;
+        const fimClip = bl.fim > fimDoDia ? fimDoDia : bl.fim;
+        const dur = (fimClip.getTime() - inicioClip.getTime()) / 60000;
+        return soma + Math.max(dur, 0);
+      }, 0);
+      const minutosDisponiveis = Math.max(workEndMin - workStartMin - minutosAlmoco - minutosBloqueio, 1);
+      const minutosOcupados = agendamentosValidos.reduce(
+        (soma, a) => soma + (a.duracaoMinutos ?? a.servicoAgendado?.duracaoMinutos ?? 30),
+        0
+      );
+      const ocupacaoPercent = Math.min(100, Math.round((minutosOcupados / minutosDisponiveis) * 100));
+
       return {
         barbeiroId: b.id,
         nome: b.nome,
         trabalhaHoje: true,
+        agendCount,
+        ocupacaoPercent,
         faixaAntes: workStartMin > globalStartMin ? { topMin: 0, durMin: workStartMin - globalStartMin } : undefined,
         faixaDepois:
           workEndMin < globalEndMin
@@ -180,6 +221,8 @@ export default async function AgendaPage({
       </p>
 
       <DateNav dataISO={dataISO} hojeISO={hojeISO} />
+
+      <ContadoresAgenda contadores={contadores} />
 
       <NovoAgendamentoForm
         barbeariaSlug={session.barbeariaSlug}

@@ -131,20 +131,32 @@ export default async function MinhaAgendaPage({
       });
     }
 
+    let minutosBloqueio = 0;
     for (const bl of bloqueios) {
       const inicioClip = bl.inicio < inicioDoDia ? inicioDoDia : bl.inicio;
       const fimClip = bl.fim > fimDoDia ? fimDoDia : bl.fim;
       const topMin = minutosDaData(inicioClip) - globalStartMin;
       const durMin = (fimClip.getTime() - inicioClip.getTime()) / 60000;
       if (durMin <= 0) continue;
+      minutosBloqueio += durMin;
       blocos.push({ tipo: "bloqueio", id: bl.id, topMin, durMin, motivo: bl.motivo });
     }
+
+    const agendamentosValidos = atendimentos.filter((a) => a.status !== "CANCELADO");
+    const minutosAlmoco = almocoInicio != null && almocoFim != null ? almocoFim - almocoInicio : 0;
+    const minutosDisponiveis = Math.max(workEndMin - workStartMin - minutosAlmoco - minutosBloqueio, 1);
+    const minutosOcupados = agendamentosValidos.reduce(
+      (soma, a) => soma + (a.duracaoMinutos ?? a.servicoAgendado?.duracaoMinutos ?? 30),
+      0
+    );
 
     colunas = [
       {
         barbeiroId: barbeiro.id,
         nome: barbeiro.nome,
         trabalhaHoje: true,
+        agendCount: agendamentosValidos.length,
+        ocupacaoPercent: Math.min(100, Math.round((minutosOcupados / minutosDisponiveis) * 100)),
         almoco:
           almocoInicio != null && almocoFim != null
             ? { topMin: almocoInicio - globalStartMin, durMin: almocoFim - almocoInicio }

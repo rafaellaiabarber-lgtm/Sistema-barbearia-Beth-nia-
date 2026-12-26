@@ -16,6 +16,7 @@ import {
 import { EditarPagamento } from "../editar-pagamento";
 import { TrocarPlano } from "./trocar-plano";
 import { EditarVencimento } from "./editar-vencimento";
+import { VincularAsaas } from "./vincular-asaas";
 import { Valor } from "../../valor";
 
 type Pagamento = { id: string; competencia: string; pagoEm: Date };
@@ -25,6 +26,7 @@ type Assinatura = {
   status: string;
   diaVencimento: number;
   situacaoAcesso: string;
+  asaasSubscriptionId: string | null;
   cliente: { nome: string; telefone: string | null };
   plano: { id: string; nome: string; precoCentavos: number };
   barbeiro: { nome: string } | null;
@@ -237,6 +239,12 @@ export function ListaAssinaturas({
 
             {historicoAberto.has(a.id) && (
               <>
+                {a.status === "ATIVA" && (
+                  <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-neutral-800">
+                    <VincularAsaas assinaturaId={a.id} asaasSubscriptionIdAtual={a.asaasSubscriptionId} />
+                  </div>
+                )}
+
                 {a.status === "ATIVA" && (
                   <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-end gap-2">
                     <form action={marcarPagamentoComData} className="flex flex-wrap items-end gap-2">

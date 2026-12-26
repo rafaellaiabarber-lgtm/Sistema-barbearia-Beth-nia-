@@ -31,6 +31,8 @@ export type ColunaBarbeiro = {
   barbeiroId: string;
   nome: string;
   trabalhaHoje: boolean;
+  agendCount: number;
+  ocupacaoPercent: number | null;
   faixaAntes?: { topMin: number; durMin: number };
   faixaDepois?: { topMin: number; durMin: number };
   almoco?: { topMin: number; durMin: number };
@@ -195,7 +197,7 @@ export function AgendaGrid({
   for (let h = Math.floor(globalStartMin / 60); h <= Math.ceil(globalEndMin / 60); h++) horas.push(h);
 
   return (
-    <div className="overflow-x-auto bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-sm">
+    <div className="overflow-x-auto overscroll-x-contain bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-sm [contain:layout_paint]">
       <div className="min-w-fit">
         <div className="grid" style={{ gridTemplateColumns: `56px repeat(${colunas.length}, minmax(140px, 1fr))` }}>
           <div />
@@ -205,7 +207,11 @@ export function AgendaGrid({
               className="px-2 py-2 text-center font-semibold text-sm text-neutral-900 dark:text-white border-l border-neutral-200 dark:border-neutral-800"
             >
               {c.nome}
-              {!c.trabalhaHoje && (
+              {c.trabalhaHoje ? (
+                <span className="block text-[10px] font-normal text-neutral-400 dark:text-neutral-500">
+                  {c.agendCount} agend. · {c.ocupacaoPercent}% ocupado
+                </span>
+              ) : (
                 <span className="block text-[10px] font-normal text-neutral-400 dark:text-neutral-500">não atende hoje</span>
               )}
             </div>
