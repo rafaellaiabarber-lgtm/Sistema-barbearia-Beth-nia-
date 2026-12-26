@@ -21,9 +21,12 @@ export function OnboardingGate({
 
   useEffect(() => {
     if (telas.length === 0) return;
+    // ?preview-boas-vindas=1 força mostrar de novo, ignorando o "já vi" — link de pré-visualização
+    // usado em Configurações > App do cliente, pra não depender de aba anônima pra testar.
+    const forcarPreview = new URLSearchParams(window.location.search).has("preview-boas-vindas");
     try {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (!localStorage.getItem(chave)) setMostrar(true);
+      if (forcarPreview || !localStorage.getItem(chave)) setMostrar(true);
     } catch {
       // localStorage bloqueado (modo privado, etc.) — segue direto pro agendamento.
     }
