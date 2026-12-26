@@ -31,6 +31,7 @@ export default async function AppClientePage() {
           campo="logo"
           label="Logo"
           descricao="Aparece no topo da tela de agendamento, no lugar do nome da barbearia."
+          medidas="Recomendado: 512 x 512 px · PNG com fundo transparente · até 5MB"
           imagemUrl={configuracao?.logoUrl ?? null}
           acao={atualizarLogoAppCliente}
           acaoRemover={removerLogoAppCliente}
@@ -39,6 +40,7 @@ export default async function AppClientePage() {
           campo="icone"
           label="Ícone"
           descricao="Usado quando o cliente adiciona o link à tela inicial do celular."
+          medidas="Recomendado: 512 x 512 px · PNG quadrado, sem texto pequeno · até 5MB"
           imagemUrl={configuracao?.iconeUrl ?? null}
           acao={atualizarIconeAppCliente}
           acaoRemover={removerIconeAppCliente}
