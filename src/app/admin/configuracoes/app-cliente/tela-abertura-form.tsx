@@ -52,6 +52,9 @@ export function TelaAberturaForm({
               Sem imagem
             </div>
           )}
+          <p className="text-neutral-400 dark:text-neutral-500 text-[11px] mt-1.5 w-28">
+            800 x 450 px · JPG ou PNG · até 5MB
+          </p>
           <form ref={formImagemRef} action={formActionImagem} className="mt-2">
             <input
               ref={inputRef}

@@ -9,6 +9,7 @@ export function ImagemAppClienteForm({
   campo,
   label,
   descricao,
+  medidas,
   imagemUrl,
   acao,
   acaoRemover,
@@ -16,6 +17,7 @@ export function ImagemAppClienteForm({
   campo: string;
   label: string;
   descricao: string;
+  medidas: string;
   imagemUrl: string | null;
   acao: (prevState: ConfiguracaoAppClienteState, formData: FormData) => Promise<ConfiguracaoAppClienteState>;
   acaoRemover: () => Promise<void>;
@@ -33,7 +35,8 @@ export function ImagemAppClienteForm({
   return (
     <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
       <h2 className="font-semibold mb-1">{label}</h2>
-      <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-4">{descricao}</p>
+      <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-1">{descricao}</p>
+      <p className="text-neutral-400 dark:text-neutral-500 text-xs mb-4">{medidas}</p>
 
       {imagemUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
