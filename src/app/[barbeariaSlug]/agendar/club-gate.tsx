@@ -88,18 +88,24 @@ function CardPlano({ plano, onVerDetalhe }: { plano: Plano; onVerDetalhe: () => 
           Mais vendido
         </span>
       )}
-      <p className="font-bold text-lg mt-1">{plano.nome}</p>
-      <p className="text-neutral-400 text-sm mb-2">
-        Tempo de vigência: <span className="text-neutral-300 font-semibold">Indeterminado</span>
+      <div className="flex items-start justify-between mt-1 mb-2">
+        <div>
+          <p className="font-bold text-lg">{plano.nome}</p>
+          <p className="text-neutral-400 text-sm">
+            Equivale a {plano.servicosIncluidosPorMes} serviço{plano.servicosIncluidosPorMes === 1 ? "" : "s"}/mês
+          </p>
+        </div>
+      </div>
+      <p className="text-2xl font-bold text-[var(--cor-app)]">
+        {formatarReais(plano.precoCentavos)}
+        <span className="text-neutral-400 text-sm font-normal">/mês</span>
       </p>
-      <p className="text-2xl font-bold text-[var(--cor-app)]">{formatarReais(plano.precoCentavos)}</p>
-      <p className="text-neutral-400 text-xs mb-2">Por mês</p>
       {plano.vagasLimite !== null && (
-        <p className={`text-sm font-bold mb-2 ${esgotado ? "text-red-500" : "text-red-400"}`}>
+        <p className={`text-sm font-bold mt-2 ${esgotado ? "text-red-500" : "text-red-400"}`}>
           {esgotado ? "Vagas esgotadas" : `Resta(m) ${plano.vagasRestantes} vaga(s) para esse plano.`}
         </p>
       )}
-      <button type="button" onClick={onVerDetalhe} className="flex items-center gap-1 text-sm font-semibold text-white">
+      <button type="button" onClick={onVerDetalhe} className="flex items-center gap-1 text-sm font-semibold text-white mt-3">
         Confira as vantagens <span>→</span>
       </button>
       {plano.termosUrl && (
