@@ -83,6 +83,7 @@ export const gruposNav: NavGrupo[] = [
     icone: "configuracoes",
     links: [
       { href: "/admin/totem", label: "Totem", icone: "totem" },
+      { href: "/admin/configuracoes/app-cliente", label: "App do cliente", icone: "configuracoes" },
       { href: "/configuracoes", label: "Tema do sistema", icone: "configuracoes" },
     ],
   },

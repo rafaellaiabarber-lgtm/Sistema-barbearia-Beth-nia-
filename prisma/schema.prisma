@@ -168,6 +168,7 @@ model Barbearia {
   configuracaoFinanceira ConfiguracaoFinanceira?
   configuracaoRanking    ConfiguracaoRanking?
   configuracaoClube      ConfiguracaoClube?
+  configuracaoAppCliente ConfiguracaoAppCliente?
 }
 
 model Usuario {
@@ -677,6 +678,28 @@ model ConfiguracaoAvaliacao {
   barbearia    Barbearia @relation(fields: [barbeariaId], references: [id])
   linkGoogle   String?
   atualizadoEm DateTime  @updatedAt
+}
+
+// Personalização da tela de agendamento público (link que o cliente abre): logo/ícone, cor de
+// destaque dos botões, e as 3 telas de boas-vindas mostradas só na primeira visita do cliente
+// nesse aparelho (ver OnboardingGate). Tudo opcional — sem nada configurado, usa o visual padrão
+// (verde-limão) e pula direto pro agendamento.
+model ConfiguracaoAppCliente {
+  barbeariaId    String    @id
+  barbearia      Barbearia @relation(fields: [barbeariaId], references: [id])
+  logoUrl        String?
+  iconeUrl       String?
+  corPrincipal   String? // hex "#rrggbb"
+  tela1ImagemUrl String?
+  tela1Titulo    String?
+  tela1Frase     String?
+  tela2ImagemUrl String?
+  tela2Titulo    String?
+  tela2Frase     String?
+  tela3ImagemUrl String?
+  tela3Titulo    String?
+  tela3Frase     String?
+  atualizadoEm   DateTime  @updatedAt
 }
 
 // Página de vendas do clube de assinatura, mostrada pro cliente que ainda não é assinante antes
