@@ -119,6 +119,9 @@ export type InfoAssinaturaCliente = {
   planoDiasTexto: string | null;
   usadoNoMes: number;
   cotaMensal: number | null;
+  // Barbeiros com quem esse cliente está impedido de agendar sozinho (link público) — usado
+  // pra sumir essas opções no agendamento. Ver ClienteBarbeiroBloqueado.
+  barbeiroIdsBloqueados: string[];
 };
 
 const SEM_ASSINATURA: InfoAssinaturaCliente = {
@@ -131,6 +134,7 @@ const SEM_ASSINATURA: InfoAssinaturaCliente = {
   planoDiasTexto: null,
   usadoNoMes: 0,
   cotaMensal: null,
+  barbeiroIdsBloqueados: [],
 };
 
 // Confere se um telefone já pertence a um cliente com assinatura ativa — usado pra não mostrar
@@ -150,12 +154,14 @@ export async function consultarClubeCliente(barbeariaSlug: string, telefone: str
         take: 1,
         include: { plano: { include: { servicosInclusos: { select: { id: true } } } } },
       },
+      barbeirosBloqueados: { select: { barbeiroId: true } },
     },
   });
   if (!cliente) return SEM_ASSINATURA;
 
+  const barbeiroIdsBloqueados = cliente.barbeirosBloqueados.map((b) => b.barbeiroId);
   const assinatura = cliente.assinaturas[0];
-  if (!assinatura) return { ...SEM_ASSINATURA, nome: cliente.nome };
+  if (!assinatura) return { ...SEM_ASSINATURA, nome: cliente.nome, barbeiroIdsBloqueados };
 
   const assinaturaAtiva = assinatura.situacaoAcesso === "LIBERADO";
   let usadoNoMes = 0;
@@ -181,6 +187,7 @@ export async function consultarClubeCliente(barbeariaSlug: string, telefone: str
     planoDiasTexto: formatarDiasSemana(assinatura.plano.diasSemana),
     usadoNoMes,
     cotaMensal: assinatura.plano.servicosIncluidosPorMes,
+    barbeiroIdsBloqueados,
   };
 }
 
