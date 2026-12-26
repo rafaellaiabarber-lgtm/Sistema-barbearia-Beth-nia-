@@ -1,10 +1,26 @@
+import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { requireBarbeariaBySlug } from "@/lib/tenant";
 import { estaPausadoHoje } from "@/lib/periodo";
+import { corAppOuPadrao, corTextoContraste } from "@/lib/cor";
 import { AgendaWizard } from "./agenda-wizard";
 import { ClubGate } from "./club-gate";
+import { OnboardingGate } from "./onboarding-gate";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ barbeariaSlug: string }>;
+}): Promise<Metadata> {
+  const { barbeariaSlug } = await params;
+  const barbearia = await prisma.barbearia.findUnique({ where: { slug: barbeariaSlug } });
+  if (!barbearia) return {};
+  const configuracao = await prisma.configuracaoAppCliente.findUnique({ where: { barbeariaId: barbearia.id } });
+  if (!configuracao?.iconeUrl) return {};
+  return { icons: { icon: configuracao.iconeUrl, apple: configuracao.iconeUrl } };
+}
 
 export default async function AgendarPage({ params }: { params: Promise<{ barbeariaSlug: string }> }) {
   const { barbeariaSlug } = await params;
@@ -14,7 +30,7 @@ export default async function AgendarPage({ params }: { params: Promise<{ barbea
   // cliente escolhe o barbeiro ANTES de escolher a data, podendo marcar pra um dia futuro em
   // que ele trabalhe (ex. um barbeiro só de fim de semana continua agendável numa quarta-feira).
   // A disponibilidade por dia já é calculada certo pelos horários livres de cada data.
-  const [todosBarbeiros, servicos, configuracaoClube, planosAtivos] = await Promise.all([
+  const [todosBarbeiros, servicos, configuracaoClube, planosAtivos, configuracaoAppCliente] = await Promise.all([
     prisma.barbeiro.findMany({ where: { ativo: true, barbeariaId: barbearia.id }, orderBy: { nome: "asc" } }),
     prisma.servico.findMany({
       where: { ativo: true, barbeariaId: barbearia.id },
@@ -27,13 +43,24 @@ export default async function AgendarPage({ params }: { params: Promise<{ barbea
       orderBy: [{ maisVendido: "desc" }, { nome: "asc" }],
       include: { _count: { select: { assinaturas: { where: { status: "ATIVA" } } } } },
     }),
+    prisma.configuracaoAppCliente.findUnique({ where: { barbeariaId: barbearia.id } }),
   ]);
   const barbeiros = todosBarbeiros.filter((b) => !estaPausadoHoje(b.pausadoEm));
+
+  const corPrincipal = corAppOuPadrao(configuracaoAppCliente?.corPrincipal);
+  const corTexto = corTextoContraste(corPrincipal);
+
+  const telasAbertura = [
+    { imagemUrl: configuracaoAppCliente?.tela1ImagemUrl ?? null, titulo: configuracaoAppCliente?.tela1Titulo, frase: configuracaoAppCliente?.tela1Frase },
+    { imagemUrl: configuracaoAppCliente?.tela2ImagemUrl ?? null, titulo: configuracaoAppCliente?.tela2Titulo, frase: configuracaoAppCliente?.tela2Frase },
+    { imagemUrl: configuracaoAppCliente?.tela3ImagemUrl ?? null, titulo: configuracaoAppCliente?.tela3Titulo, frase: configuracaoAppCliente?.tela3Frase },
+  ].filter((t): t is { imagemUrl: string | null; titulo: string; frase: string } => !!t.titulo && !!t.frase);
 
   const wizardProps = {
     barbeariaSlug: barbearia.slug,
     barbeariaNome: barbearia.nome,
     barbeariaEndereco: barbearia.endereco,
+    logoUrl: configuracaoAppCliente?.logoUrl,
     barbeiros: barbeiros.map((b) => ({ id: b.id, nome: b.nome, fotoUrl: b.fotoUrl })),
     servicos: servicos.map((s) => ({
       id: s.id,
@@ -55,35 +82,40 @@ export default async function AgendarPage({ params }: { params: Promise<{ barbea
   const mostrarClube = configuracaoClube?.ativo && planosAtivos.length > 0;
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center p-4">
-      {mostrarClube ? (
-        <ClubGate
-          titulo={configuracaoClube!.titulo}
-          descricao={configuracaoClube!.descricao}
-          banners={[configuracaoClube!.banner1Url, configuracaoClube!.banner2Url, configuracaoClube!.banner3Url].filter(
-            (u): u is string => !!u
-          )}
-          planos={planosAtivos.map((p) => ({
-            id: p.id,
-            nome: p.nome,
-            precoCentavos: p.precoCentavos,
-            servicosIncluidosPorMes: p.servicosIncluidosPorMes,
-            diasSemana: p.diasSemana,
-            linkExterno: p.linkExterno,
-            maisVendido: p.maisVendido,
-            termosUrl: p.termosUrl,
-            descontoServicosExtraPercent: p.descontoServicosExtraPercent,
-            descontoProdutosPercent: p.descontoProdutosPercent,
-            antecedenciaMinimaDias: p.antecedenciaMinimaDias,
-            maxServicosSimultaneos: p.maxServicosSimultaneos,
-            vagasLimite: p.vagasLimite,
-            vagasRestantes: p.vagasLimite !== null ? Math.max(0, p.vagasLimite - p._count.assinaturas) : null,
-          }))}
-          wizardProps={wizardProps}
-        />
-      ) : (
-        <AgendaWizard {...wizardProps} />
-      )}
+    <div
+      className="min-h-screen bg-black flex items-center justify-center p-4"
+      style={{ "--cor-app": corPrincipal, "--cor-app-texto": corTexto } as React.CSSProperties}
+    >
+      <OnboardingGate barbeariaSlug={barbearia.slug} telas={telasAbertura}>
+        {mostrarClube ? (
+          <ClubGate
+            titulo={configuracaoClube!.titulo}
+            descricao={configuracaoClube!.descricao}
+            banners={[configuracaoClube!.banner1Url, configuracaoClube!.banner2Url, configuracaoClube!.banner3Url].filter(
+              (u): u is string => !!u
+            )}
+            planos={planosAtivos.map((p) => ({
+              id: p.id,
+              nome: p.nome,
+              precoCentavos: p.precoCentavos,
+              servicosIncluidosPorMes: p.servicosIncluidosPorMes,
+              diasSemana: p.diasSemana,
+              linkExterno: p.linkExterno,
+              maisVendido: p.maisVendido,
+              termosUrl: p.termosUrl,
+              descontoServicosExtraPercent: p.descontoServicosExtraPercent,
+              descontoProdutosPercent: p.descontoProdutosPercent,
+              antecedenciaMinimaDias: p.antecedenciaMinimaDias,
+              maxServicosSimultaneos: p.maxServicosSimultaneos,
+              vagasLimite: p.vagasLimite,
+              vagasRestantes: p.vagasLimite !== null ? Math.max(0, p.vagasLimite - p._count.assinaturas) : null,
+            }))}
+            wizardProps={wizardProps}
+          />
+        ) : (
+          <AgendaWizard {...wizardProps} />
+        )}
+      </OnboardingGate>
     </div>
   );
 }

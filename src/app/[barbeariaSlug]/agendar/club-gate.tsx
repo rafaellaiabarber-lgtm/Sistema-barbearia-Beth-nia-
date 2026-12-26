@@ -32,7 +32,7 @@ function JaPagueiForm({ barbeariaSlug, planoId }: { barbeariaSlug: string; plano
 
   if (estado.sucesso) {
     return (
-      <p className="text-lime-400 text-sm mt-2">
+      <p className="text-[var(--cor-app)] text-sm mt-2">
         Recebemos seu aviso! A barbearia confirma o pagamento e libera seu agendamento em breve.
       </p>
     );
@@ -43,7 +43,7 @@ function JaPagueiForm({ barbeariaSlug, planoId }: { barbeariaSlug: string; plano
       <button
         type="button"
         onClick={() => setAberto(true)}
-        className="mt-2 w-full text-center rounded-lg border border-lime-400 text-lime-400 font-semibold text-sm px-4 py-2 hover:bg-lime-400/10"
+        className="mt-2 w-full text-center rounded-lg border border-[var(--cor-app)] text-[var(--cor-app)] font-semibold text-sm px-4 py-2 hover:bg-[var(--cor-app)]/10"
       >
         Já paguei
       </button>
@@ -69,7 +69,7 @@ function JaPagueiForm({ barbeariaSlug, planoId }: { barbeariaSlug: string; plano
       <button
         type="submit"
         disabled={pendente}
-        className="w-full rounded-lg bg-lime-400 text-black font-bold text-sm px-4 py-2 disabled:opacity-60"
+        className="w-full rounded-lg bg-[var(--cor-app)] text-[var(--cor-app-texto)] font-bold text-sm px-4 py-2 disabled:opacity-60"
       >
         {pendente ? "Enviando..." : "Confirmar que já paguei"}
       </button>
@@ -92,7 +92,7 @@ function CardPlano({ plano, onVerDetalhe }: { plano: Plano; onVerDetalhe: () => 
       <p className="text-neutral-400 text-sm mb-2">
         Tempo de vigência: <span className="text-neutral-300 font-semibold">Indeterminado</span>
       </p>
-      <p className="text-2xl font-bold text-lime-400">{formatarReais(plano.precoCentavos)}</p>
+      <p className="text-2xl font-bold text-[var(--cor-app)]">{formatarReais(plano.precoCentavos)}</p>
       <p className="text-neutral-400 text-xs mb-2">Por mês</p>
       {plano.vagasLimite !== null && (
         <p className={`text-sm font-bold mb-2 ${esgotado ? "text-red-500" : "text-red-400"}`}>
@@ -138,7 +138,7 @@ function DetalhePlano({
         <p className="font-bold">
           {plano.servicosIncluidosPorMes} serviço(s) por mês
         </p>
-        <span className="inline-block mt-1 text-[11px] font-bold uppercase bg-lime-400/20 text-lime-400 px-2 py-0.5 rounded">
+        <span className="inline-block mt-1 text-[11px] font-bold uppercase bg-[var(--cor-app)]/20 text-[var(--cor-app)] px-2 py-0.5 rounded">
           Grátis
         </span>
         <p className="text-neutral-400 text-sm mt-1">
@@ -178,7 +178,7 @@ function DetalhePlano({
             {plano.antecedenciaMinimaDias !== null && (
               <div>
                 <p className="font-semibold">Periodicidade</p>
-                <p className="text-lime-400 text-sm">
+                <p className="text-[var(--cor-app)] text-sm">
                   Agenda liberada com {plano.antecedenciaMinimaDias} dia(s) de antecedência.
                 </p>
               </div>
@@ -186,7 +186,7 @@ function DetalhePlano({
             {plano.maxServicosSimultaneos !== null && (
               <div>
                 <p className="font-semibold">Agendamentos simultâneos de serviços</p>
-                <p className="text-lime-400 text-sm">Agende até {plano.maxServicosSimultaneos} serviços simultâneos.</p>
+                <p className="text-[var(--cor-app)] text-sm">Agende até {plano.maxServicosSimultaneos} serviços simultâneos.</p>
               </div>
             )}
           </div>
@@ -207,7 +207,7 @@ function DetalhePlano({
             href={plano.linkExterno}
             target="_blank"
             rel="noopener noreferrer"
-            className="block text-center rounded-lg bg-lime-400 text-black font-bold px-4 py-3"
+            className="block text-center rounded-lg bg-[var(--cor-app)] text-[var(--cor-app-texto)] font-bold px-4 py-3"
           >
             Contratar este plano
           </a>
@@ -272,6 +272,10 @@ export function ClubGate({
   if (etapa === "telefone") {
     return (
       <div className="w-full max-w-sm bg-neutral-900 rounded-2xl p-6 text-white">
+        {wizardProps.logoUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={wizardProps.logoUrl} alt="" className="h-12 object-contain mb-3" />
+        )}
         <h1 className="text-xl font-bold mb-1">Antes de agendar...</h1>
         <p className="text-neutral-400 text-sm mb-4">Qual é o seu telefone?</p>
         <form onSubmit={continuarComTelefone} className="space-y-3">
@@ -285,7 +289,7 @@ export function ClubGate({
           <button
             type="submit"
             disabled={verificando}
-            className="w-full rounded-lg bg-lime-400 text-black font-bold px-4 py-2 disabled:opacity-60"
+            className="w-full rounded-lg bg-[var(--cor-app)] text-[var(--cor-app-texto)] font-bold px-4 py-2 disabled:opacity-60"
           >
             {verificando ? "..." : "Continuar"}
           </button>
@@ -305,7 +309,7 @@ export function ClubGate({
           <button
             type="button"
             onClick={() => setEtapa("clube")}
-            className="flex-1 rounded-lg bg-lime-400 text-black font-bold px-4 py-3"
+            className="flex-1 rounded-lg bg-[var(--cor-app)] text-[var(--cor-app-texto)] font-bold px-4 py-3"
           >
             Sim
           </button>
