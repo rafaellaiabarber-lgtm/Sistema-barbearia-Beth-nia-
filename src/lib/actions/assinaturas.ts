@@ -8,8 +8,21 @@ import { normalizarTelefone } from "@/lib/format";
 
 export type AssinaturaState = { erro?: string; sucesso?: boolean };
 
+// Contagem usada nas abas de Assinaturas (Ativas / Inadimplentes / Canceladas) — "ativas" aqui
+// já exclui quem está suspenso/bloqueado, porque esses ficam na aba de Inadimplentes.
+export async function contarAssinaturasPorCategoria(barbeariaId: string) {
+  const [ativas, inadimplentes, canceladas] = await Promise.all([
+    prisma.assinatura.count({ where: { barbeariaId, status: "ATIVA", situacaoAcesso: "LIBERADO" } }),
+    prisma.assinatura.count({ where: { barbeariaId, status: "ATIVA", situacaoAcesso: { not: "LIBERADO" } } }),
+    prisma.assinatura.count({ where: { barbeariaId, status: "CANCELADA" } }),
+  ]);
+  return { ativas, inadimplentes, canceladas };
+}
+
 function revalidarPaginas() {
   revalidatePath("/admin/assinaturas");
+  revalidatePath("/admin/assinaturas/inadimplentes");
+  revalidatePath("/admin/assinaturas/canceladas");
   revalidatePath("/admin");
   revalidatePath("/ranking");
 }

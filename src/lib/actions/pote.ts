@@ -106,5 +106,7 @@ export async function editarCompetenciaPagamento(
 
   revalidatePath("/admin/rateio-assinatura");
   revalidatePath("/admin/assinaturas");
+  revalidatePath("/admin/assinaturas/inadimplentes");
+  revalidatePath("/admin/assinaturas/canceladas");
   return { sucesso: true };
 }

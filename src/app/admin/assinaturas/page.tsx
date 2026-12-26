@@ -1,9 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { competenciaAtual, prestesAVencer } from "@/lib/assinaturas";
+import { contarAssinaturasPorCategoria } from "@/lib/actions/assinaturas";
 import { NovaAssinaturaForm } from "./nova-assinatura-form";
 import { ListaAssinaturas } from "./lista-assinaturas";
 import { SolicitacoesPendentes } from "./solicitacoes-pendentes";
+import { AssinaturasTabs } from "./assinaturas-tabs";
 
 function paraCampoData(data: Date) {
   return data.toISOString().slice(0, 10);
@@ -19,9 +21,9 @@ export default async function AssinaturasPage({
   const competencia = competenciaAtual();
   const hoje = paraCampoData(new Date());
 
-  const [assinaturas, planosAtivos, barbeirosAtivos, solicitacoesPendentes] = await Promise.all([
+  const [assinaturas, planosAtivos, barbeirosAtivos, solicitacoesPendentes, contagens] = await Promise.all([
     prisma.assinatura.findMany({
-      where: { barbeariaId: session.barbeariaId },
+      where: { barbeariaId: session.barbeariaId, status: "ATIVA", situacaoAcesso: "LIBERADO" },
       include: {
         cliente: true,
         plano: true,
@@ -37,22 +39,21 @@ export default async function AssinaturasPage({
       include: { plano: true },
       orderBy: { criadoEm: "asc" },
     }),
+    contarAssinaturasPorCategoria(session.barbeariaId),
   ]);
-
-  const ativas = assinaturas.filter((a) => a.status === "ATIVA");
 
   const linhas = assinaturas.map((a) => {
     const pagamentoAtual = a.pagamentos.find((p) => p.competencia === competencia);
     const pago = !!pagamentoAtual;
     const outrosPagamentos = a.pagamentos.filter((p) => p.competencia !== competencia);
-    const inadimplente = a.status === "ATIVA" && a.situacaoAcesso !== "LIBERADO";
-    const vencendo = a.status === "ATIVA" && a.situacaoAcesso === "LIBERADO" && prestesAVencer(a.diaVencimento, pago);
-    return { assinatura: a, pagamentoAtual, pago, outrosPagamentos, inadimplente, vencendo };
+    const vencendo = prestesAVencer(a.diaVencimento, pago);
+    return { assinatura: a, pagamentoAtual, pago, outrosPagamentos, inadimplente: false, vencendo };
   });
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Assinaturas</h1>
+      <h1 className="text-2xl font-bold mb-2">Assinaturas</h1>
+      <AssinaturasTabs aba="ativas" contagens={contagens} />
 
       {solicitacoesPendentes.length > 0 && (
         <SolicitacoesPendentes
@@ -73,13 +74,7 @@ export default async function AssinaturasPage({
         nomeInicial={sp.nome}
       />
 
-      <ListaAssinaturas
-        linhas={linhas}
-        competencia={competencia}
-        hoje={hoje}
-        totalAtivas={ativas.length}
-        planos={planosAtivos}
-      />
+      <ListaAssinaturas linhas={linhas} competencia={competencia} hoje={hoje} planos={planosAtivos} />
     </div>
   );
 }

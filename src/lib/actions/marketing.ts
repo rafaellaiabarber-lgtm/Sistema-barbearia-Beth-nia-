@@ -188,6 +188,8 @@ export type SolicitacaoAssinaturaState = { erro?: string; sucesso?: boolean };
 
 function revalidarAssinaturas() {
   revalidatePath("/admin/assinaturas");
+  revalidatePath("/admin/assinaturas/inadimplentes");
+  revalidatePath("/admin/assinaturas/canceladas");
   revalidatePath("/admin");
   revalidatePath("/ranking");
 }
