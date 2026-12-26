@@ -6,6 +6,8 @@ import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { requireBarbeariaBySlug } from "@/lib/tenant";
 import { normalizarTelefone } from "@/lib/format";
+import { calcularIntervalo } from "@/lib/periodo";
+import { diaCobertoHoje, formatarDiasSemana } from "@/lib/assinaturas";
 
 export type ConfiguracaoClubeState = { erro?: string; sucesso?: boolean };
 
@@ -102,23 +104,84 @@ export async function solicitarAssinatura(
   return { sucesso: true };
 }
 
+export type InfoAssinaturaCliente = {
+  // Tem assinatura com status ATIVA — usado só pra não mostrar de novo o convite do clube pra
+  // quem já é assinante (mesmo que o pagamento esteja atrasado: nesse caso ele já conhece o clube).
+  jaEhClube: boolean;
+  nome: string | null;
+  // ATIVA *e* com acesso liberado — só aí os benefícios (serviço incluso, etc.) valem de verdade.
+  // Inadimplente/bloqueado continua indo pro fluxo normal (a trava de agendar já existe em
+  // criarAgendamento, isso aqui é só a parte de exibição).
+  assinaturaAtiva: boolean;
+  planoNome: string | null;
+  servicosInclusosIds: string[];
+  planoCobertoHoje: boolean;
+  planoDiasTexto: string | null;
+  usadoNoMes: number;
+  cotaMensal: number | null;
+};
+
+const SEM_ASSINATURA: InfoAssinaturaCliente = {
+  jaEhClube: false,
+  nome: null,
+  assinaturaAtiva: false,
+  planoNome: null,
+  servicosInclusosIds: [],
+  planoCobertoHoje: true,
+  planoDiasTexto: null,
+  usadoNoMes: 0,
+  cotaMensal: null,
+};
+
 // Confere se um telefone já pertence a um cliente com assinatura ativa — usado pra não mostrar
-// de novo o convite do clube pra quem já é assinante. Também devolve o nome já cadastrado, pra
-// não precisar perguntar o telefone de novo mais pra frente no agendamento.
-export async function consultarClubeCliente(
-  barbeariaSlug: string,
-  telefone: string
-): Promise<{ jaEhClube: boolean; nome: string | null }> {
+// de novo o convite do clube pra quem já é assinante, pra preencher o nome automaticamente, e pra
+// identificar quais serviços já estão inclusos no plano dele (mostrados no agendamento público).
+export async function consultarClubeCliente(barbeariaSlug: string, telefone: string): Promise<InfoAssinaturaCliente> {
   const barbearia = await requireBarbeariaBySlug(barbeariaSlug);
   const telefoneNormalizado = normalizarTelefone(telefone);
-  if (!telefoneNormalizado) return { jaEhClube: false, nome: null };
+  if (!telefoneNormalizado) return SEM_ASSINATURA;
 
   const cliente = await prisma.cliente.findFirst({
     where: { barbeariaId: barbearia.id, telefone: telefoneNormalizado },
-    include: { assinaturas: { where: { status: "ATIVA" }, take: 1 } },
+    include: {
+      assinaturas: {
+        where: { status: "ATIVA" },
+        orderBy: { criadoEm: "desc" },
+        take: 1,
+        include: { plano: { include: { servicosInclusos: { select: { id: true } } } } },
+      },
+    },
   });
+  if (!cliente) return SEM_ASSINATURA;
 
-  return { jaEhClube: (cliente?.assinaturas.length ?? 0) > 0, nome: cliente?.nome ?? null };
+  const assinatura = cliente.assinaturas[0];
+  if (!assinatura) return { ...SEM_ASSINATURA, nome: cliente.nome };
+
+  const assinaturaAtiva = assinatura.situacaoAcesso === "LIBERADO";
+  let usadoNoMes = 0;
+  if (assinaturaAtiva) {
+    const mes = calcularIntervalo("mes");
+    usadoNoMes = await prisma.atendimento.count({
+      where: {
+        barbeariaId: barbearia.id,
+        clienteId: cliente.id,
+        status: "CONCLUIDO",
+        concluidoEm: { gte: mes.inicio, lte: mes.fim },
+      },
+    });
+  }
+
+  return {
+    jaEhClube: true,
+    nome: cliente.nome,
+    assinaturaAtiva,
+    planoNome: assinatura.plano.nome,
+    servicosInclusosIds: assinatura.plano.servicosInclusos.map((s) => s.id),
+    planoCobertoHoje: diaCobertoHoje(assinatura.plano.diasSemana),
+    planoDiasTexto: formatarDiasSemana(assinatura.plano.diasSemana),
+    usadoNoMes,
+    cotaMensal: assinatura.plano.servicosIncluidosPorMes,
+  };
 }
 
 export type SolicitacaoAssinaturaState = { erro?: string; sucesso?: boolean };

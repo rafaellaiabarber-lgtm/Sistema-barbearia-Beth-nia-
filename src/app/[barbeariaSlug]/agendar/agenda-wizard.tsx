@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { buscarSlotsDisponiveis, criarAgendamento, type AgendarState } from "@/lib/actions/agenda";
 import { enviarConfirmacaoAgendamentoPush } from "@/lib/actions/push";
 import { formatarReais, aplicarMascaraTelefone } from "@/lib/format";
+import type { InfoAssinaturaCliente } from "@/lib/actions/marketing";
 
 function escaparTextoIcs(valor: string) {
   return valor.replace(/\\/g, "\\\\").replace(/,/g, "\\,").replace(/;/g, "\\;").replace(/\n/g, "\\n");
@@ -98,6 +99,7 @@ export type AgendaWizardProps = {
   vapidPublicKey: string | null;
   telefoneInicial?: string;
   nomeInicial?: string | null;
+  assinaturaInfo?: InfoAssinaturaCliente | null;
 };
 
 export function AgendaWizard({
@@ -109,6 +111,7 @@ export function AgendaWizard({
   vapidPublicKey,
   telefoneInicial,
   nomeInicial,
+  assinaturaInfo,
 }: AgendaWizardProps) {
   const [etapa, setEtapa] = useState<"servico" | "barbeiro" | "horario" | "dados">("servico");
   const [servicoIds, setServicoIds] = useState<string[]>([]);
@@ -282,14 +285,26 @@ export function AgendaWizard({
           {GRUPOS_SERVICO.map(({ chave, titulo }) => {
             const servicosDoGrupo = servicos.filter((s) => s.grupo === chave);
             if (servicosDoGrupo.length === 0) return null;
+            const mostrarResumoAssinatura =
+              chave === "CLUBE" && assinaturaInfo?.assinaturaAtiva && assinaturaInfo.planoNome;
             return (
               <div key={chave} className="w-full mb-3">
                 <p className="text-neutral-500 text-xs font-semibold uppercase tracking-wide mb-1.5 text-left">
                   {titulo}
                 </p>
+                {mostrarResumoAssinatura && (
+                  <p className="text-lime-400 text-xs mb-1.5 text-left">
+                    Você é assinante do plano {assinaturaInfo!.planoNome}
+                    {assinaturaInfo!.cotaMensal !== null &&
+                      ` — já usou ${assinaturaInfo!.usadoNoMes} de ${assinaturaInfo!.cotaMensal} serviço(s) inclusos esse mês`}
+                    {!assinaturaInfo!.planoCobertoHoje && ` (seu plano cobre ${assinaturaInfo!.planoDiasTexto})`}.
+                  </p>
+                )}
                 <div className="space-y-2">
                   {servicosDoGrupo.map((s) => {
                     const selecionado = servicoIds.includes(s.id);
+                    const incluso =
+                      !!assinaturaInfo?.assinaturaAtiva && assinaturaInfo.servicosInclusosIds.includes(s.id);
                     return (
                       <button
                         key={s.id}
@@ -310,9 +325,15 @@ export function AgendaWizard({
                           </span>
                           {s.nome}
                         </span>
-                        <span className="text-neutral-400 text-sm">
-                          {formatarReais(s.ocultarValorCliente ? 0 : s.precoCentavos)}
-                        </span>
+                        {incluso ? (
+                          <span className="text-lime-400 text-xs font-semibold bg-lime-400/10 px-2 py-1 rounded">
+                            Incluso no seu plano
+                          </span>
+                        ) : (
+                          <span className="text-neutral-400 text-sm">
+                            {formatarReais(s.ocultarValorCliente ? 0 : s.precoCentavos)}
+                          </span>
+                        )}
                       </button>
                     );
                   })}

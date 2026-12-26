@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { consultarClubeCliente, solicitarAssinatura } from "@/lib/actions/marketing";
+import { consultarClubeCliente, solicitarAssinatura, type InfoAssinaturaCliente } from "@/lib/actions/marketing";
 import { formatarReais, aplicarMascaraTelefone } from "@/lib/format";
 import { formatarDiasSemana } from "@/lib/assinaturas";
 import { AgendaWizard, type AgendaWizardProps } from "./agenda-wizard";
@@ -236,7 +236,7 @@ export function ClubGate({
   const barbeariaSlug = wizardProps.barbeariaSlug;
   const [etapa, setEtapa] = useState<Etapa>("telefone");
   const [telefone, setTelefone] = useState("");
-  const [nomeEncontrado, setNomeEncontrado] = useState<string | null>(null);
+  const [infoAssinatura, setInfoAssinatura] = useState<InfoAssinaturaCliente | null>(null);
   const [verificando, setVerificando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [planoSelecionado, setPlanoSelecionado] = useState<Plano | null>(null);
@@ -250,16 +250,23 @@ export function ClubGate({
     setErro(null);
     setVerificando(true);
     try {
-      const { jaEhClube, nome } = await consultarClubeCliente(barbeariaSlug, telefone);
-      setNomeEncontrado(nome);
-      setEtapa(jaEhClube ? "wizard" : "pergunta");
+      const info = await consultarClubeCliente(barbeariaSlug, telefone);
+      setInfoAssinatura(info);
+      setEtapa(info.jaEhClube ? "wizard" : "pergunta");
     } finally {
       setVerificando(false);
     }
   }
 
   if (etapa === "wizard") {
-    return <AgendaWizard {...wizardProps} telefoneInicial={telefone} nomeInicial={nomeEncontrado} />;
+    return (
+      <AgendaWizard
+        {...wizardProps}
+        telefoneInicial={telefone}
+        nomeInicial={infoAssinatura?.nome ?? null}
+        assinaturaInfo={infoAssinatura}
+      />
+    );
   }
 
   if (etapa === "telefone") {
