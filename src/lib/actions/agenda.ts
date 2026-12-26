@@ -7,6 +7,7 @@ import { setCurrentBarbearia } from "@/lib/tenant-context";
 import { barbeariaEstaAtiva } from "@/lib/barbearia-status";
 import { normalizarTelefone } from "@/lib/format";
 import { slotsDisponiveisNoDia } from "@/lib/agenda";
+import { meiaNoiteBrasilia, inicioDoDiaBrasilia, fimDoDiaBrasilia, diaDaSemanaBrasilia } from "@/lib/fuso";
 import type { JornadaDia } from "@/lib/jornada";
 
 // Cliente com assinatura cancelada, ou negativada manualmente pelo admin (cobrança automática
@@ -37,10 +38,7 @@ async function assinaturaBloqueiaAutoagendamento(barbeariaId: string, clienteId:
 function parseDataLocal(dataISO: string): Date | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dataISO)) return null;
   const [ano, mes, dia] = dataISO.split("-").map(Number);
-  const data = new Date();
-  data.setFullYear(ano, mes - 1, dia);
-  data.setHours(0, 0, 0, 0);
-  return data;
+  return meiaNoiteBrasilia(ano, mes, dia);
 }
 
 export type SlotsState = {
@@ -73,8 +71,7 @@ export async function buscarSlotsDisponiveis(
   if (servicosEscolhidos.length === 0) return { erro: "Serviço inválido." };
   const duracaoTotalMinutos = servicosEscolhidos.reduce((s, servico) => s + servico.duracaoMinutos, 0);
 
-  const fimDoDia = new Date(data);
-  fimDoDia.setHours(23, 59, 59, 999);
+  const fimDoDia = fimDoDiaBrasilia(data);
 
   const agendamentosNoDia = await prisma.atendimento.findMany({
     where: {
@@ -100,7 +97,7 @@ export async function buscarSlotsDisponiveis(
   });
   for (const b of bloqueiosNoDia) ocupados.push({ inicio: b.inicio, fim: b.fim });
 
-  const jornadaDoDia: JornadaDia | undefined = barbeiro.jornadas.find((j) => j.diaSemana === data.getDay());
+  const jornadaDoDia: JornadaDia | undefined = barbeiro.jornadas.find((j) => j.diaSemana === diaDaSemanaBrasilia(data));
 
   const slots = slotsDisponiveisNoDia({
     jornadaDoDia,
@@ -142,8 +139,7 @@ export async function buscarSlotsTodosBarbeiros(
   if (servicosEscolhidos.length === 0) return { erro: "Serviço inválido." };
   const duracaoTotalMinutos = servicosEscolhidos.reduce((s, servico) => s + servico.duracaoMinutos, 0);
 
-  const fimDoDia = new Date(data);
-  fimDoDia.setHours(23, 59, 59, 999);
+  const fimDoDia = fimDoDiaBrasilia(data);
 
   const [agendamentosNoDia, bloqueiosNoDia] = await Promise.all([
     prisma.atendimento.findMany({
@@ -159,7 +155,7 @@ export async function buscarSlotsTodosBarbeiros(
     }),
   ]);
 
-  const diaSemana = data.getDay();
+  const diaSemana = diaDaSemanaBrasilia(data);
   const porBarbeiro: SlotsBarbeiro[] = [];
   for (const barbeiro of barbeiros) {
     const ocupados = agendamentosNoDia
@@ -221,10 +217,8 @@ async function criarAgendamentoValidado({
 
   // Reconfirma a disponibilidade no momento de salvar — outra pessoa pode ter marcado
   // esse mesmo horário entre a lista de horários ser vista e a confirmação.
-  const inicioDoDia = new Date(horario);
-  inicioDoDia.setHours(0, 0, 0, 0);
-  const fimDoDia = new Date(horario);
-  fimDoDia.setHours(23, 59, 59, 999);
+  const inicioDoDia = inicioDoDiaBrasilia(horario);
+  const fimDoDia = fimDoDiaBrasilia(horario);
   const agendamentosNoDia = await prisma.atendimento.findMany({
     where: {
       barbeariaId,
@@ -246,7 +240,9 @@ async function criarAgendamentoValidado({
   });
   for (const b of bloqueiosNoDia) ocupados.push({ inicio: b.inicio, fim: b.fim });
 
-  const jornadaDoDia: JornadaDia | undefined = barbeiro.jornadas.find((j) => j.diaSemana === horario.getDay());
+  const jornadaDoDia: JornadaDia | undefined = barbeiro.jornadas.find(
+    (j) => j.diaSemana === diaDaSemanaBrasilia(horario)
+  );
   const slotsValidos = slotsDisponiveisNoDia({
     jornadaDoDia,
     duracaoMinutos: duracaoTotalMinutos,
