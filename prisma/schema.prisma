@@ -115,6 +115,12 @@ model Barbearia {
   cnpj            String?
   endereco        String?
   ativa           Boolean   @default(true)
+  // Integração com o Asaas: o sistema só ESCUTA os avisos de pagamento (o admin continua criando
+  // a cobrança direto no Asaas) — por isso só guarda a chave (pra validar/consultar, se precisar
+  // no futuro) e o token do webhook (pra confirmar que quem chamou o endpoint foi o Asaas mesmo).
+  asaasAmbiente      String? // "SANDBOX" ou "PRODUCAO"
+  asaasApiKey        String?
+  asaasWebhookToken  String?
   // Data de vencimento do acesso (cadastro pago fora do sistema). Nula pra
   // barbearias sem vencimento (a própria barbearia do dono da plataforma).
   // Passada essa data, o acesso é desativado automaticamente.

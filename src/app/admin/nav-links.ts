@@ -22,6 +22,7 @@ export const gruposNav: NavGrupo[] = [
     icone: "vendas",
     links: [
       { href: "/admin/assinaturas", label: "Assinaturas", icone: "assinaturas" },
+      { href: "/admin/integracoes/asaas", label: "Integração Asaas", icone: "configuracoes" },
       { href: "/admin/planos", label: "Planos", icone: "planos" },
       { href: "/admin/simulador-assinatura", label: "Simulador de Assinatura", icone: "simuladorAssinatura" },
       { href: "/admin/raio-x-assinatura", label: "Raio-X da Assinatura", icone: "assinaturas" },
