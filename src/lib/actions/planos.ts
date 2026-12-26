@@ -1,11 +1,30 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { put } from "@vercel/blob";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { reaisParaCentavos } from "@/lib/format";
 
 export type PlanoState = { erro?: string; sucesso?: boolean };
+
+const TAMANHO_MAXIMO_TERMOS = 5 * 1024 * 1024;
+
+// Se o admin subiu um PDF no campo "Termos de uso", usa o link do arquivo; senão, usa o link
+// colado no campo de texto (ou null, se nenhum dos dois foi preenchido).
+async function resolverTermosUrl(formData: FormData): Promise<string | null> {
+  const arquivo = formData.get("termosArquivo");
+  if (arquivo instanceof File && arquivo.size > 0) {
+    if (arquivo.type !== "application/pdf") throw new Error("O arquivo dos termos precisa ser um PDF.");
+    if (arquivo.size > TAMANHO_MAXIMO_TERMOS) throw new Error("O PDF dos termos deve ter no máximo 5MB.");
+    const blob = await put(`termos-planos/${Date.now()}-${arquivo.name}`, arquivo, {
+      access: "public",
+      addRandomSuffix: true,
+    });
+    return blob.url;
+  }
+  return String(formData.get("termosUrl") ?? "").trim() || null;
+}
 
 function revalidarPaginas() {
   revalidatePath("/admin/planos");
@@ -37,13 +56,19 @@ export async function criarPlano(_prevState: PlanoState, formData: FormData): Pr
   const descontoProdutosPercent = numeroOpcional(formData.get("descontoProdutosPercent"));
   const antecedenciaMinimaDias = numeroOpcional(formData.get("antecedenciaMinimaDias"));
   const maxServicosSimultaneos = numeroOpcional(formData.get("maxServicosSimultaneos"));
-  const termosUrl = String(formData.get("termosUrl") ?? "").trim() || null;
   const servicosInclusosIdsBrutos = formData.getAll("servicosInclusos").map(String);
 
   if (!nome) return { erro: "Informe o nome do plano." };
   const precoCentavos = reaisParaCentavos(preco);
   if (precoCentavos <= 0) return { erro: "Informe um preço válido." };
   if (!Number.isFinite(cota) || cota <= 0) return { erro: "Informe uma cota de serviços válida." };
+
+  let termosUrl: string | null;
+  try {
+    termosUrl = await resolverTermosUrl(formData);
+  } catch (e) {
+    return { erro: e instanceof Error ? e.message : "Falha ao enviar o PDF dos termos." };
+  }
 
   const servicosInclusosIds =
     servicosInclusosIdsBrutos.length > 0
@@ -98,7 +123,6 @@ export async function atualizarPlano(
   const descontoProdutosPercent = numeroOpcional(formData.get("descontoProdutosPercent"));
   const antecedenciaMinimaDias = numeroOpcional(formData.get("antecedenciaMinimaDias"));
   const maxServicosSimultaneos = numeroOpcional(formData.get("maxServicosSimultaneos"));
-  const termosUrl = String(formData.get("termosUrl") ?? "").trim() || null;
   const servicosInclusosIdsBrutos = formData.getAll("servicosInclusos").map(String);
 
   if (!nome) return { erro: "Informe o nome do plano." };
@@ -108,6 +132,13 @@ export async function atualizarPlano(
 
   const planoExistente = await prisma.plano.findFirst({ where: { id, barbeariaId: session.barbeariaId } });
   if (!planoExistente) return { erro: "Plano não encontrado." };
+
+  let termosUrl: string | null;
+  try {
+    termosUrl = await resolverTermosUrl(formData);
+  } catch (e) {
+    return { erro: e instanceof Error ? e.message : "Falha ao enviar o PDF dos termos." };
+  }
 
   const servicosInclusosIds =
     servicosInclusosIdsBrutos.length > 0

@@ -195,12 +195,28 @@ export function PlanoRow({
               </div>
               <div className="sm:col-span-2">
                 <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">
-                  Link dos termos de uso (PDF ou página)
+                  Termos de uso — suba um PDF ou cole um link
                 </label>
+                {plano.termosUrl && (
+                  <a
+                    href={plano.termosUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block text-xs text-orange-600 dark:text-orange-400 hover:underline mb-1.5"
+                  >
+                    Ver termos atuais
+                  </a>
+                )}
+                <input
+                  name="termosArquivo"
+                  type="file"
+                  accept="application/pdf"
+                  className="block w-full text-sm text-neutral-600 dark:text-neutral-300 mb-1.5 file:mr-3 file:rounded-lg file:border-0 file:bg-orange-600 file:text-white file:text-sm file:font-semibold file:px-3 file:py-1.5 hover:file:bg-orange-700"
+                />
                 <input
                   name="termosUrl"
                   defaultValue={plano.termosUrl ?? ""}
-                  placeholder="https://..."
+                  placeholder="ou cole um link: https://..."
                   className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
                 />
               </div>
