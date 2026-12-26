@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { buscarSlotsTodosBarbeiros, criarAgendamento, type AgendarState, type SlotsBarbeiro } from "@/lib/actions/agenda";
 import { enviarConfirmacaoAgendamentoPush } from "@/lib/actions/push";
 import { formatarReais, aplicarMascaraTelefone } from "@/lib/format";
-import type { InfoAssinaturaCliente } from "@/lib/actions/marketing";
+import { consultarClubeCliente, type InfoAssinaturaCliente } from "@/lib/actions/marketing";
 
 function escaparTextoIcs(valor: string) {
   return valor.replace(/\\/g, "\\\\").replace(/,/g, "\\,").replace(/;/g, "\\;").replace(/\n/g, "\\n");
@@ -113,7 +113,13 @@ export function AgendaWizard({
   nomeInicial,
   assinaturaInfo,
 }: AgendaWizardProps) {
-  const [etapa, setEtapa] = useState<"servico" | "data" | "barbeiro" | "horario" | "dados">("servico");
+  // Pergunta o telefone já no começo (antes de escolher o barbeiro) sempre que ele ainda não veio
+  // pronto por fora (ex. o ClubGate, quando o clube tá ativo, já pergunta antes de montar o wizard)
+  // — é assim que dá pra saber se o cliente tem algum barbeiro bloqueado ANTES de mostrar a lista.
+  const mostrarEtapaTelefone = !telefoneInicial;
+  const [etapa, setEtapa] = useState<"telefone" | "servico" | "data" | "barbeiro" | "horario" | "dados">(
+    mostrarEtapaTelefone ? "telefone" : "servico"
+  );
   const [servicoIds, setServicoIds] = useState<string[]>([]);
   const [barbeiroId, setBarbeiroId] = useState<string | null>(null);
   const [semPreferencia, setSemPreferencia] = useState(false);
@@ -123,6 +129,30 @@ export function AgendaWizard({
   const [slotSelecionado, setSlotSelecionado] = useState<string | null>(null);
   const [nomeForm, setNomeForm] = useState(nomeInicial ?? "");
   const [telefoneForm, setTelefoneForm] = useState(telefoneInicial ?? "");
+  const [infoCliente, setInfoCliente] = useState<InfoAssinaturaCliente | null>(assinaturaInfo ?? null);
+  const [telefoneGateValor, setTelefoneGateValor] = useState("");
+  const [telefoneGateErro, setTelefoneGateErro] = useState<string | null>(null);
+  const [telefoneGateVerificando, setTelefoneGateVerificando] = useState(false);
+  const barbeiroIdsBloqueados = infoCliente?.barbeiroIdsBloqueados ?? [];
+
+  async function continuarComTelefoneWizard(e: React.FormEvent) {
+    e.preventDefault();
+    if (!telefoneGateValor.trim()) {
+      setTelefoneGateErro("Informe seu telefone.");
+      return;
+    }
+    setTelefoneGateErro(null);
+    setTelefoneGateVerificando(true);
+    try {
+      const info = await consultarClubeCliente(barbeariaSlug, telefoneGateValor);
+      setInfoCliente(info);
+      setTelefoneForm(telefoneGateValor);
+      if (info.nome) setNomeForm(info.nome);
+      setEtapa("servico");
+    } finally {
+      setTelefoneGateVerificando(false);
+    }
+  }
 
   const acaoAgendar = criarAgendamento;
   const [estado, formAction, pendente] = useActionState(acaoAgendar, estadoInicial);
@@ -167,6 +197,11 @@ export function AgendaWizard({
   const barbeiro = barbeiros.find((b) => b.id === barbeiroId) ?? null;
   const dias = proximosDias(14);
 
+  type Etapa = "telefone" | "servico" | "data" | "barbeiro" | "horario" | "dados";
+  const todasEtapas: Etapa[] = mostrarEtapaTelefone
+    ? ["telefone", "servico", "data", "barbeiro", "horario", "dados"]
+    : ["servico", "data", "barbeiro", "horario", "dados"];
+
   function alternarServico(id: string) {
     setServicoIds((atual) => (atual.includes(id) ? atual.filter((s) => s !== id) : [...atual, id]));
   }
@@ -193,18 +228,23 @@ export function AgendaWizard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [etapa, diaSelecionado, barbeariaSlug, chaveServicosSelecionados]);
 
-  const barbeirosDisponiveis = barbeiros.filter((b) => slotsPorBarbeiro.some((x) => x.barbeiroId === b.id));
+  // Nunca mostra pro cliente um barbeiro com quem ele está impedido de agendar sozinho — some da
+  // lista (e dos horários "sem preferência") como se nem existisse, sem precisar explicar o motivo.
+  const slotsPorBarbeiroPermitidos = slotsPorBarbeiro.filter((x) => !barbeiroIdsBloqueados.includes(x.barbeiroId));
+  const barbeirosDisponiveis = barbeiros.filter(
+    (b) => !barbeiroIdsBloqueados.includes(b.id) && slotsPorBarbeiroPermitidos.some((x) => x.barbeiroId === b.id)
+  );
 
   // Lista de horários da etapa "Quando?": do barbeiro escolhido, ou de todo mundo (ordenados,
   // cada um marcando de qual barbeiro é, limitado aos primeiros) quando o cliente não tem
   // preferência — junta tudo daria uma lista enorme, então mostra só as primeiras opções.
   const LIMITE_SLOTS_SEM_PREFERENCIA = 12;
   const slotsParaExibir: { horario: string; barbeiroId: string }[] = semPreferencia
-    ? slotsPorBarbeiro
+    ? slotsPorBarbeiroPermitidos
         .flatMap((x) => x.slots.map((horario) => ({ horario, barbeiroId: x.barbeiroId })))
         .sort((a, b) => a.horario.localeCompare(b.horario))
         .slice(0, LIMITE_SLOTS_SEM_PREFERENCIA)
-    : (slotsPorBarbeiro.find((x) => x.barbeiroId === barbeiroId)?.slots ?? []).map((horario) => ({
+    : (slotsPorBarbeiroPermitidos.find((x) => x.barbeiroId === barbeiroId)?.slots ?? []).map((horario) => ({
         horario,
         barbeiroId: barbeiroId ?? "",
       }));
@@ -288,17 +328,36 @@ export function AgendaWizard({
       <h1 className="text-white text-2xl font-bold mb-6">{barbeariaNome}</h1>
 
       <div className="flex items-center gap-1.5 mb-6">
-        {(["servico", "data", "barbeiro", "horario", "dados"] as const).map((e, i) => (
+        {todasEtapas.map((e, i) => (
           <div
             key={e}
-            className={`h-1.5 rounded-full ${
-              i <= (["servico", "data", "barbeiro", "horario", "dados"] as const).indexOf(etapa)
-                ? "bg-lime-400"
-                : "bg-neutral-700"
-            } w-8`}
+            className={`h-1.5 rounded-full ${i <= todasEtapas.indexOf(etapa) ? "bg-lime-400" : "bg-neutral-700"} w-8`}
           />
         ))}
       </div>
+
+      {etapa === "telefone" && (
+        <div className="w-full">
+          <p className="text-white font-semibold mb-2">Qual é o seu telefone?</p>
+          <form onSubmit={continuarComTelefoneWizard} className="space-y-3">
+            <input
+              value={telefoneGateValor}
+              onChange={(e) => setTelefoneGateValor(aplicarMascaraTelefone(e.target.value))}
+              inputMode="numeric"
+              placeholder="Seu telefone (WhatsApp)"
+              className="w-full rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder:text-neutral-500 px-4 py-3 text-center"
+            />
+            <button
+              type="submit"
+              disabled={telefoneGateVerificando}
+              className="w-full rounded-xl bg-lime-400 hover:bg-lime-300 disabled:opacity-60 text-black font-bold py-3"
+            >
+              {telefoneGateVerificando ? "Verificando..." : "Continuar"}
+            </button>
+            {telefoneGateErro && <p className="text-red-400 text-sm">{telefoneGateErro}</p>}
+          </form>
+        </div>
+      )}
 
       {etapa === "servico" && (
         <div className="w-full space-y-2">

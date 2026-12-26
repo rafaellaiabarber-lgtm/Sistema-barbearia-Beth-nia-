@@ -109,58 +109,59 @@ enum CategoriaServico {
 
 // Cada barbearia é um tenant isolado do sistema.
 model Barbearia {
-  id              String    @id @default(cuid())
-  slug            String    @unique
-  nome            String
-  cnpj            String?
-  endereco        String?
-  ativa           Boolean   @default(true)
+  id                String    @id @default(cuid())
+  slug              String    @unique
+  nome              String
+  cnpj              String?
+  endereco          String?
+  ativa             Boolean   @default(true)
   // Integração com o Asaas: o sistema só ESCUTA os avisos de pagamento (o admin continua criando
   // a cobrança direto no Asaas) — por isso só guarda a chave (pra validar/consultar, se precisar
   // no futuro) e o token do webhook (pra confirmar que quem chamou o endpoint foi o Asaas mesmo).
-  asaasAmbiente      String? // "SANDBOX" ou "PRODUCAO"
-  asaasApiKey        String?
-  asaasWebhookToken  String?
+  asaasAmbiente     String? // "SANDBOX" ou "PRODUCAO"
+  asaasApiKey       String?
+  asaasWebhookToken String?
   // Data de vencimento do acesso (cadastro pago fora do sistema). Nula pra
   // barbearias sem vencimento (a própria barbearia do dono da plataforma).
   // Passada essa data, o acesso é desativado automaticamente.
-  validaAte       DateTime?
+  validaAte         DateTime?
   // Quando o responsável aceitou os Termos de Uso e a Política de Privacidade no cadastro.
-  termosAceitosEm DateTime?
-  criadoEm        DateTime  @default(now())
+  termosAceitosEm   DateTime?
+  criadoEm          DateTime  @default(now())
 
-  usuarios                  Usuario[]
-  barbeiros                 Barbeiro[]
-  jornadas                  JornadaTrabalho[]
-  indicacoes                Indicacao[]
-  despesasBarbeiro          DespesaBarbeiro[]
-  metas                     Meta[]
-  niveisMeta                NivelMeta[]
-  clientes                  Cliente[]
-  servicos                  Servico[]
-  produtos                  Produto[]
-  campanhasVenda            CampanhaVenda[]
-  itensCampanhaVenda        ItemCampanhaVenda[]
-  vendasProduto             VendaProduto[]
-  atendimentos              Atendimento[]
-  movimentosCaixa           MovimentoCaixa[]
-  pagamentosComissao        PagamentoComissao[]
-  atendimentoServicos       AtendimentoServico[]
-  planos                    Plano[]
-  assinaturas               Assinatura[]
-  pagamentosAssinatura      PagamentoAssinatura[]
-  distribuicoesPote         DistribuicaoPote[]
-  itensDistribuicaoPote     ItemDistribuicaoPote[]
-  contasFinanceiras         ContaFinanceira[]
-  materiaisTreinamento      MaterialTreinamento[]
-  temasFeedback             TemaFeedback[]
-  feedbacks                 Feedback[]
-  ofertasRoleta             OfertaRoleta[]
-  girosRoleta               GiroRoleta[]
-  bloqueiosAgenda           BloqueioAgenda[]
-  asaasWebhookEventos       AsaasWebhookEvento[]
-  historicoAcessoAssinatura HistoricoAcessoAssinatura[]
-  solicitacoesAssinatura    SolicitacaoAssinatura[]
+  usuarios                    Usuario[]
+  barbeiros                   Barbeiro[]
+  jornadas                    JornadaTrabalho[]
+  indicacoes                  Indicacao[]
+  despesasBarbeiro            DespesaBarbeiro[]
+  metas                       Meta[]
+  niveisMeta                  NivelMeta[]
+  clientes                    Cliente[]
+  servicos                    Servico[]
+  produtos                    Produto[]
+  campanhasVenda              CampanhaVenda[]
+  itensCampanhaVenda          ItemCampanhaVenda[]
+  vendasProduto               VendaProduto[]
+  atendimentos                Atendimento[]
+  movimentosCaixa             MovimentoCaixa[]
+  pagamentosComissao          PagamentoComissao[]
+  atendimentoServicos         AtendimentoServico[]
+  planos                      Plano[]
+  assinaturas                 Assinatura[]
+  pagamentosAssinatura        PagamentoAssinatura[]
+  distribuicoesPote           DistribuicaoPote[]
+  itensDistribuicaoPote       ItemDistribuicaoPote[]
+  contasFinanceiras           ContaFinanceira[]
+  materiaisTreinamento        MaterialTreinamento[]
+  temasFeedback               TemaFeedback[]
+  feedbacks                   Feedback[]
+  ofertasRoleta               OfertaRoleta[]
+  girosRoleta                 GiroRoleta[]
+  bloqueiosAgenda             BloqueioAgenda[]
+  asaasWebhookEventos         AsaasWebhookEvento[]
+  historicoAcessoAssinatura   HistoricoAcessoAssinatura[]
+  solicitacoesAssinatura      SolicitacaoAssinatura[]
+  clientesBarbeirosBloqueados ClienteBarbeiroBloqueado[]
 
   configuracaoTotem      ConfiguracaoTotem?
   configuracaoAvaliacao  ConfiguracaoAvaliacao?
@@ -183,20 +184,20 @@ model Usuario {
 }
 
 model Barbeiro {
-  id                      String                 @id @default(cuid())
+  id                      String                     @id @default(cuid())
   barbeariaId             String
-  barbearia               Barbearia              @relation(fields: [barbeariaId], references: [id])
+  barbearia               Barbearia                  @relation(fields: [barbeariaId], references: [id])
   nome                    String
   telefone                String?
   fotoUrl                 String?
-  ativo                   Boolean                @default(true)
+  ativo                   Boolean                    @default(true)
   pausadoEm               DateTime?
-  comissaoPercentual      Int                    @default(50)
+  comissaoPercentual      Int                        @default(50)
   metaFaturamentoCentavos Int?
   bonificacaoCentavos     Int?
   usuario                 Usuario?
-  atendimentos            Atendimento[]          @relation("BarbeiroAtendeu")
-  atendimentosPreferidos  Atendimento[]          @relation("BarbeiroPreferido")
+  atendimentos            Atendimento[]              @relation("BarbeiroAtendeu")
+  atendimentosPreferidos  Atendimento[]              @relation("BarbeiroPreferido")
   pagamentosComissao      PagamentoComissao[]
   metas                   Meta[]
   vendasProduto           VendaProduto[]
@@ -209,7 +210,25 @@ model Barbeiro {
   girosRoleta             GiroRoleta[]
   despesas                DespesaBarbeiro[]
   bloqueiosAgenda         BloqueioAgenda[]
-  criadoEm                DateTime               @default(now())
+  clientesBloqueados      ClienteBarbeiroBloqueado[]
+  criadoEm                DateTime                   @default(now())
+}
+
+// Cliente que o admin não quer que agende com esse barbeiro específico (ex.: desentendimento,
+// cliente difícil pra aquele profissional). Só vale pro autoagendamento público — o admin
+// continua podendo lançar manualmente esse cliente com esse barbeiro se quiser (mesma lógica
+// já usada pra assinatura cancelada/suspensa em criarAgendamento).
+model ClienteBarbeiroBloqueado {
+  id          String    @id @default(cuid())
+  barbeariaId String
+  barbearia   Barbearia @relation(fields: [barbeariaId], references: [id])
+  cliente     Cliente   @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  clienteId   String
+  barbeiro    Barbeiro  @relation(fields: [barbeiroId], references: [id], onDelete: Cascade)
+  barbeiroId  String
+  criadoEm    DateTime  @default(now())
+
+  @@unique([clienteId, barbeiroId])
 }
 
 model BloqueioAgenda {
@@ -311,16 +330,17 @@ model NivelMeta {
 }
 
 model Cliente {
-  id              String        @id @default(cuid())
-  barbeariaId     String
-  barbearia       Barbearia     @relation(fields: [barbeariaId], references: [id])
-  nome            String
-  telefone        String?
-  asaasCustomerId String?       @unique
-  criadoEm        DateTime      @default(now())
-  atendimentos    Atendimento[]
-  assinaturas     Assinatura[]
-  girosRoleta     GiroRoleta[]
+  id                  String                     @id @default(cuid())
+  barbeariaId         String
+  barbearia           Barbearia                  @relation(fields: [barbeariaId], references: [id])
+  nome                String
+  telefone            String?
+  asaasCustomerId     String?                    @unique
+  criadoEm            DateTime                   @default(now())
+  atendimentos        Atendimento[]
+  assinaturas         Assinatura[]
+  girosRoleta         GiroRoleta[]
+  barbeirosBloqueados ClienteBarbeiroBloqueado[]
 
   @@unique([barbeariaId, telefone])
 }
@@ -487,32 +507,32 @@ model AtendimentoServico {
 }
 
 model Plano {
-  id                      String       @id @default(cuid())
+  id                      String    @id @default(cuid())
   barbeariaId             String
-  barbearia               Barbearia    @relation(fields: [barbeariaId], references: [id])
+  barbearia               Barbearia @relation(fields: [barbeariaId], references: [id])
   nome                    String
   precoCentavos           Int
   servicosIncluidosPorMes Int
-  diasSemana              Int[]        @default([])
+  diasSemana              Int[]     @default([])
   // Link externo de pagamento (ex.: de outro banco/app) pra virar o QR Code do plano.
   // Se vazio, o QR Code usa a página interna de autocadastro do plano.
   linkExterno             String?
-  ativo                   Boolean      @default(true)
-  criadoEm                DateTime     @default(now())
+  ativo                   Boolean   @default(true)
+  criadoEm                DateTime  @default(now())
 
   // Campos da página de vendas do clube (vitrine pública) — todos opcionais.
-  vagasLimite                   Int? // null = sem limite de vagas
-  maisVendido                   Boolean @default(false)
-  descontoServicosExtraPercent  Int? // desconto em serviços fora da cota do plano
-  descontoProdutosPercent       Int? // desconto em produtos pra assinantes
-  antecedenciaMinimaDias        Int? // com quantos dias de antecedência a agenda libera pro assinante
-  maxServicosSimultaneos        Int? // quantos serviços dá pra marcar de uma vez
-  termosUrl                     String? // link dos termos de uso desse plano (PDF ou página)
-  assinaturas             Assinatura[]
-  solicitacoes            SolicitacaoAssinatura[]
+  vagasLimite                  Int? // null = sem limite de vagas
+  maisVendido                  Boolean                 @default(false)
+  descontoServicosExtraPercent Int? // desconto em serviços fora da cota do plano
+  descontoProdutosPercent      Int? // desconto em produtos pra assinantes
+  antecedenciaMinimaDias       Int? // com quantos dias de antecedência a agenda libera pro assinante
+  maxServicosSimultaneos       Int? // quantos serviços dá pra marcar de uma vez
+  termosUrl                    String? // link dos termos de uso desse plano (PDF ou página)
+  assinaturas                  Assinatura[]
+  solicitacoes                 SolicitacaoAssinatura[]
   // Quais serviços esse plano cobre — usado pra separar "Serviços para assinantes" na tela
   // pública de agendamento e, mais pra frente, pra identificar o que o assinante já tem grátis.
-  servicosInclusos        Servico[]               @relation("PlanoServicosInclusos")
+  servicosInclusos             Servico[]               @relation("PlanoServicosInclusos")
 }
 
 model Assinatura {

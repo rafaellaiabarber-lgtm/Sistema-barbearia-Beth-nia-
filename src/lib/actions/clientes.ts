@@ -26,3 +26,35 @@ export async function criarCliente(_prevState: ClienteState, formData: FormData)
   revalidatePath("/admin/clientes");
   return { sucesso: true };
 }
+
+// Impede esse cliente de marcar horário sozinho (link público) com esse barbeiro específico —
+// as opções desse barbeiro somem pra ele no agendamento, e a confirmação também recusa caso
+// tente contornar isso. O admin continua podendo lançar manualmente esse cliente com esse
+// barbeiro, se quiser (mesma lógica já usada pra assinatura cancelada/suspensa).
+export async function bloquearClienteParaBarbeiro(clienteId: string, barbeiroId: string) {
+  const session = await requireSession(["ADMIN"]);
+
+  const [cliente, barbeiro] = await Promise.all([
+    prisma.cliente.findFirst({ where: { id: clienteId, barbeariaId: session.barbeariaId } }),
+    prisma.barbeiro.findFirst({ where: { id: barbeiroId, barbeariaId: session.barbeariaId } }),
+  ]);
+  if (!cliente || !barbeiro) return;
+
+  await prisma.clienteBarbeiroBloqueado.upsert({
+    where: { clienteId_barbeiroId: { clienteId, barbeiroId } },
+    update: {},
+    create: { barbeariaId: session.barbeariaId, clienteId, barbeiroId },
+  });
+
+  revalidatePath("/admin/clientes");
+}
+
+export async function desbloquearClienteParaBarbeiro(clienteId: string, barbeiroId: string) {
+  const session = await requireSession(["ADMIN"]);
+
+  await prisma.clienteBarbeiroBloqueado.deleteMany({
+    where: { clienteId, barbeiroId, barbeariaId: session.barbeariaId },
+  });
+
+  revalidatePath("/admin/clientes");
+}
