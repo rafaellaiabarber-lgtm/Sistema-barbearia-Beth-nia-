@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, MessageCircle } from "lucide-react";
+import { Search, MessageCircle, ChevronDown, ChevronRight } from "lucide-react";
 import { formatarReais, linkWhatsApp } from "@/lib/format";
 import { formatarCompetencia } from "@/lib/assinaturas";
 import {
@@ -60,6 +60,16 @@ export function ListaAssinaturas({
 }) {
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("todos");
+  const [historicoAberto, setHistoricoAberto] = useState<Set<string>>(new Set());
+
+  function alternarHistorico(id: string) {
+    setHistoricoAberto((atual) => {
+      const novo = new Set(atual);
+      if (novo.has(id)) novo.delete(id);
+      else novo.add(id);
+      return novo;
+    });
+  }
 
   const vencendo = linhas.filter((l) => l.vencendo);
 
@@ -135,7 +145,19 @@ export function ListaAssinaturas({
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="font-semibold">{a.cliente.nome}</p>
+                <button
+                  type="button"
+                  onClick={() => alternarHistorico(a.id)}
+                  className="flex items-center gap-1 font-semibold hover:text-orange-600 dark:hover:text-orange-400"
+                  title="Clique pra ver o histórico de pagamentos desse cliente"
+                >
+                  {historicoAberto.has(a.id) ? (
+                    <ChevronDown className="w-4 h-4 text-neutral-400 shrink-0" />
+                  ) : (
+                    <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0" />
+                  )}
+                  {a.cliente.nome}
+                </button>
                 <p className="text-neutral-500 dark:text-neutral-400 text-sm">
                   {a.plano.nome} — <Valor>{formatarReais(a.plano.precoCentavos)}</Valor>/mês · vence dia {a.diaVencimento}
                   {a.barbeiro ? ` · vendido por ${a.barbeiro.nome}` : ""} ·{" "}
@@ -213,42 +235,53 @@ export function ListaAssinaturas({
               </div>
             </div>
 
-            {a.status === "ATIVA" && (
-              <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-end gap-2">
-                <form action={marcarPagamentoComData} className="flex flex-wrap items-end gap-2">
-                  <input type="hidden" name="assinaturaId" value={a.id} />
-                  <input type="hidden" name="valorCentavos" value={a.plano.precoCentavos} />
-                  <div>
-                    <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">
-                      Registrar pagamento em outra data (passada ou futura)
-                    </label>
-                    <input
-                      type="date"
-                      name="data"
-                      defaultValue={hoje}
-                      className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-1.5 text-sm"
-                    />
-                  </div>
-                  <button className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-1.5 text-sm font-medium hover:border-orange-400">
-                    Registrar
-                  </button>
-                </form>
-              </div>
-            )}
-
-            {outrosPagamentos.length > 0 && (
-              <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center gap-2">
-                {outrosPagamentos.map((p) => (
-                  <div key={p.id} className="flex items-center gap-1.5">
-                    <form action={desmarcarPagamentoAssinatura.bind(null, a.id, p.competencia)}>
-                      <button className="rounded-lg bg-green-50 dark:bg-green-950 text-green-700 border border-green-200 px-2.5 py-1 text-xs font-medium">
-                        ✓ {p.pagoEm.toLocaleDateString("pt-BR")} ({formatarCompetencia(p.competencia)}) — desmarcar
+            {historicoAberto.has(a.id) && (
+              <>
+                {a.status === "ATIVA" && (
+                  <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-end gap-2">
+                    <form action={marcarPagamentoComData} className="flex flex-wrap items-end gap-2">
+                      <input type="hidden" name="assinaturaId" value={a.id} />
+                      <input type="hidden" name="valorCentavos" value={a.plano.precoCentavos} />
+                      <div>
+                        <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">
+                          Registrar pagamento em outra data (passada ou futura)
+                        </label>
+                        <input
+                          type="date"
+                          name="data"
+                          defaultValue={hoje}
+                          className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-1.5 text-sm"
+                        />
+                      </div>
+                      <button className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-1.5 text-sm font-medium hover:border-orange-400">
+                        Registrar
                       </button>
                     </form>
-                    <EditarPagamento pagamentoId={p.id} dataAtual={p.pagoEm.toISOString().slice(0, 10)} />
                   </div>
-                ))}
-              </div>
+                )}
+
+                {outrosPagamentos.length > 0 ? (
+                  <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-neutral-800">
+                    <p className="text-xs text-neutral-400 dark:text-neutral-500 mb-2">Histórico de pagamentos:</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {outrosPagamentos.map((p) => (
+                        <div key={p.id} className="flex items-center gap-1.5">
+                          <form action={desmarcarPagamentoAssinatura.bind(null, a.id, p.competencia)}>
+                            <button className="rounded-lg bg-green-50 dark:bg-green-950 text-green-700 border border-green-200 px-2.5 py-1 text-xs font-medium">
+                              ✓ {p.pagoEm.toLocaleDateString("pt-BR")} ({formatarCompetencia(p.competencia)}) — desmarcar
+                            </button>
+                          </form>
+                          <EditarPagamento pagamentoId={p.id} dataAtual={p.pagoEm.toISOString().slice(0, 10)} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="mt-3 pt-3 border-t border-neutral-200 dark:border-neutral-800 text-xs text-neutral-400 dark:text-neutral-500">
+                    Nenhum pagamento de mês anterior registrado.
+                  </p>
+                )}
+              </>
             )}
           </div>
         ))}
