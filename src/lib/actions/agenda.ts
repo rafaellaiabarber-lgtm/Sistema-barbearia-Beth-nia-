@@ -305,6 +305,12 @@ export async function criarAgendamento(_prevState: AgendarState, formData: FormD
     const motivoBloqueio = await assinaturaBloqueiaAutoagendamento(barbearia.id, clienteExistente.id);
     if (motivoBloqueio) return { erro: motivoBloqueio };
 
+    if (clienteExistente.bloqueadoAutoagendamentoAte && clienteExistente.bloqueadoAutoagendamentoAte > new Date()) {
+      return {
+        erro: "Não é possível agendar sozinho no momento (cancelamento recente) — fale com a barbearia pra marcar.",
+      };
+    }
+
     const bloqueadoComEsseBarbeiro = await prisma.clienteBarbeiroBloqueado.findUnique({
       where: { clienteId_barbeiroId: { clienteId: clienteExistente.id, barbeiroId } },
     });

@@ -1,12 +1,13 @@
 "use client";
 
 import { useActionState, useMemo, useState, useTransition } from "react";
-import { Search, MessageCircle, Ban } from "lucide-react";
+import { Search, MessageCircle, Ban, AlertTriangle } from "lucide-react";
 import { formatarReais, linkWhatsApp } from "@/lib/format";
 import {
   criarCliente,
   bloquearClienteParaBarbeiro,
   desbloquearClienteParaBarbeiro,
+  removerPenalidadeCliente,
   type ClienteState,
 } from "@/lib/actions/clientes";
 import { Valor } from "../../valor";
@@ -26,9 +27,34 @@ type ClienteComDados = {
   atendimentos: Atendimento[];
   assinaturas: { plano: { nome: string } }[];
   barbeirosBloqueados: { barbeiroId: string }[];
+  bloqueadoAutoagendamentoAte: Date | null;
 };
 
 type Barbeiro = { id: string; nome: string };
+
+function PenalidadeCliente({ clienteId, ate }: { clienteId: string; ate: Date }) {
+  const [pendente, startTransition] = useTransition();
+  const [removida, setRemovida] = useState(false);
+  if (removida) return null;
+
+  return (
+    <div className="flex items-center gap-2 text-sm text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-1.5">
+      <AlertTriangle className="w-4 h-4 shrink-0" />
+      <span>
+        Penalizado (cancelou em cima da hora/faltou) — não consegue agendar sozinho até{" "}
+        {ate.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}.
+      </span>
+      <button
+        type="button"
+        disabled={pendente}
+        onClick={() => startTransition(async () => { await removerPenalidadeCliente(clienteId); setRemovida(true); })}
+        className="shrink-0 underline hover:no-underline disabled:opacity-60"
+      >
+        Remover penalidade
+      </button>
+    </div>
+  );
+}
 
 function BloqueioBarbeiros({ clienteId, barbeiros, bloqueadosIniciais }: {
   clienteId: string;
@@ -216,6 +242,9 @@ export function ListaClientes({ clientes, barbeiros }: { clientes: ClienteComDad
                   <p className="text-sm text-neutral-400 dark:text-neutral-500">
                     Cadastre um telefone pra esse cliente pra poder criar uma assinatura.
                   </p>
+                )}
+                {c.bloqueadoAutoagendamentoAte && c.bloqueadoAutoagendamentoAte > new Date() && (
+                  <PenalidadeCliente clienteId={c.id} ate={c.bloqueadoAutoagendamentoAte} />
                 )}
                 <BloqueioBarbeiros
                   clienteId={c.id}

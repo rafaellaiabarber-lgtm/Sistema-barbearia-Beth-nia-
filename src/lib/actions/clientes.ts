@@ -58,3 +58,15 @@ export async function desbloquearClienteParaBarbeiro(clienteId: string, barbeiro
 
   revalidatePath("/admin/clientes");
 }
+
+// Perdoa antes da hora uma penalidade por cancelamento em cima da hora/falta (ver cancelarAtendimento).
+export async function removerPenalidadeCliente(clienteId: string) {
+  const session = await requireSession(["ADMIN"]);
+
+  await prisma.cliente.updateMany({
+    where: { id: clienteId, barbeariaId: session.barbeariaId },
+    data: { bloqueadoAutoagendamentoAte: null },
+  });
+
+  revalidatePath("/admin/clientes");
+}
