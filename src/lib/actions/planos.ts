@@ -10,6 +10,8 @@ export type PlanoState = { erro?: string; sucesso?: boolean };
 function revalidarPaginas() {
   revalidatePath("/admin/planos");
   revalidatePath("/admin/assinaturas");
+  revalidatePath("/admin/assinaturas/inadimplentes");
+  revalidatePath("/admin/assinaturas/canceladas");
   revalidatePath("/admin");
   revalidatePath("/fila");
 }

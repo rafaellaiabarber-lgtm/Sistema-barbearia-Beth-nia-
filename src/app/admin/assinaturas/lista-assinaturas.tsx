@@ -39,7 +39,7 @@ type Linha = {
   vencendo: boolean;
 };
 
-type Filtro = "todos" | "inadimplentes" | "vencendo";
+type Filtro = "todos" | "vencendo";
 
 function normalizarDigitos(valor: string) {
   return valor.replace(/\D/g, "");
@@ -49,24 +49,22 @@ export function ListaAssinaturas({
   linhas,
   competencia,
   hoje,
-  totalAtivas,
   planos,
+  mostrarResumo = true,
 }: {
   linhas: Linha[];
   competencia: string;
   hoje: string;
-  totalAtivas: number;
   planos: { id: string; nome: string }[];
+  mostrarResumo?: boolean;
 }) {
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("todos");
 
-  const inadimplentes = linhas.filter((l) => l.inadimplente);
   const vencendo = linhas.filter((l) => l.vencendo);
 
   const linhasFiltradas = useMemo(() => {
     let base = linhas;
-    if (filtro === "inadimplentes") base = base.filter((l) => l.inadimplente);
     if (filtro === "vencendo") base = base.filter((l) => l.vencendo);
 
     const termo = busca.trim().toLowerCase();
@@ -85,46 +83,36 @@ export function ListaAssinaturas({
 
   return (
     <div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
-          <p className="text-neutral-500 dark:text-neutral-400 text-sm">Assinaturas ativas</p>
-          <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{totalAtivas}</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => alternarFiltro("inadimplentes")}
-          className={`text-left bg-white dark:bg-neutral-900 border rounded-xl p-5 shadow-sm transition ${
-            filtro === "inadimplentes" ? "border-red-400 ring-2 ring-red-200 dark:ring-red-900" : "border-neutral-200 dark:border-neutral-800"
-          }`}
-        >
-          <p className="text-neutral-500 dark:text-neutral-400 text-sm">Inadimplentes ({formatarCompetencia(competencia)})</p>
-          <p className={`text-2xl font-bold ${inadimplentes.length > 0 ? "text-red-600" : "text-green-600"}`}>
-            {inadimplentes.length}
-          </p>
-        </button>
-        <button
-          type="button"
-          onClick={() => alternarFiltro("vencendo")}
-          className={`text-left bg-white dark:bg-neutral-900 border rounded-xl p-5 shadow-sm transition ${
-            filtro === "vencendo" ? "border-amber-400 ring-2 ring-amber-200 dark:ring-amber-900" : "border-neutral-200 dark:border-neutral-800"
-          }`}
-        >
-          <p className="text-neutral-500 dark:text-neutral-400 text-sm">Vencendo em até 3 dias</p>
-          <p className={`text-2xl font-bold ${vencendo.length > 0 ? "text-amber-600" : "text-green-600"}`}>
-            {vencendo.length}
-          </p>
-        </button>
-      </div>
+      {mostrarResumo && (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+            <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+              <p className="text-neutral-500 dark:text-neutral-400 text-sm">Assinaturas ativas</p>
+              <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{linhas.length}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => alternarFiltro("vencendo")}
+              className={`text-left bg-white dark:bg-neutral-900 border rounded-xl p-5 shadow-sm transition ${
+                filtro === "vencendo" ? "border-amber-400 ring-2 ring-amber-200 dark:ring-amber-900" : "border-neutral-200 dark:border-neutral-800"
+              }`}
+            >
+              <p className="text-neutral-500 dark:text-neutral-400 text-sm">Vencendo em até 3 dias</p>
+              <p className={`text-2xl font-bold ${vencendo.length > 0 ? "text-amber-600" : "text-green-600"}`}>
+                {vencendo.length}
+              </p>
+            </button>
+          </div>
 
-      {filtro !== "todos" && (
-        <div className="mb-4 flex items-center gap-2 text-sm">
-          <span className="text-neutral-500 dark:text-neutral-400">
-            Mostrando só {filtro === "inadimplentes" ? "inadimplentes" : "quem vence em até 3 dias"}.
-          </span>
-          <button type="button" onClick={() => setFiltro("todos")} className="text-orange-600 dark:text-orange-400 hover:underline">
-            Ver todas
-          </button>
-        </div>
+          {filtro !== "todos" && (
+            <div className="mb-4 flex items-center gap-2 text-sm">
+              <span className="text-neutral-500 dark:text-neutral-400">Mostrando só quem vence em até 3 dias.</span>
+              <button type="button" onClick={() => setFiltro("todos")} className="text-orange-600 dark:text-orange-400 hover:underline">
+                Ver todas
+              </button>
+            </div>
+          )}
+        </>
       )}
 
       <div className="relative mb-4 max-w-sm">
