@@ -113,6 +113,82 @@ export async function buscarSlotsDisponiveis(
   return { slots: slots.map((s) => s.toISOString()), duracaoMinutos: duracaoTotalMinutos };
 }
 
+export type SlotsBarbeiro = { barbeiroId: string; slots: string[] };
+export type SlotsTodosBarbeirosState = { erro?: string; porBarbeiro?: SlotsBarbeiro[]; duracaoMinutos?: number };
+
+// Igual a buscarSlotsDisponiveis, mas pra TODOS os barbeiros ativos de uma vez só (3 consultas no
+// banco, não uma por barbeiro) — usado na etapa "sem preferência" do agendamento público, pra
+// filtrar quem tem horário livre naquele dia e pra juntar os horários de todo mundo numa lista só.
+export async function buscarSlotsTodosBarbeiros(
+  barbeariaSlug: string,
+  servicoIds: string[],
+  dataISO: string
+): Promise<SlotsTodosBarbeirosState> {
+  const barbearia = await prisma.barbearia.findUnique({ where: { slug: barbeariaSlug } });
+  if (!barbearia || !(await barbeariaEstaAtiva(barbearia))) return { erro: "Barbearia não encontrada." };
+  setCurrentBarbearia(barbearia.id);
+
+  const data = parseDataLocal(dataISO);
+  if (!data) return { erro: "Data inválida." };
+
+  const [barbeiros, servicosEscolhidos] = await Promise.all([
+    prisma.barbeiro.findMany({
+      where: { ativo: true, barbeariaId: barbearia.id },
+      include: { jornadas: true },
+      orderBy: { nome: "asc" },
+    }),
+    prisma.servico.findMany({ where: { id: { in: servicoIds }, ativo: true, barbeariaId: barbearia.id }, orderBy: { nome: "asc" } }),
+  ]);
+  if (servicosEscolhidos.length === 0) return { erro: "Serviço inválido." };
+  const duracaoTotalMinutos = servicosEscolhidos.reduce((s, servico) => s + servico.duracaoMinutos, 0);
+
+  const fimDoDia = new Date(data);
+  fimDoDia.setHours(23, 59, 59, 999);
+
+  const [agendamentosNoDia, bloqueiosNoDia] = await Promise.all([
+    prisma.atendimento.findMany({
+      where: {
+        barbeariaId: barbearia.id,
+        horarioAgendado: { gte: data, lte: fimDoDia },
+        status: { in: ["AGUARDANDO", "EM_ATENDIMENTO"] },
+      },
+      include: { servicoAgendado: true },
+    }),
+    prisma.bloqueioAgenda.findMany({
+      where: { barbeariaId: barbearia.id, inicio: { lte: fimDoDia }, fim: { gte: data } },
+    }),
+  ]);
+
+  const diaSemana = data.getDay();
+  const porBarbeiro: SlotsBarbeiro[] = [];
+  for (const barbeiro of barbeiros) {
+    const ocupados = agendamentosNoDia
+      .filter((a) => a.barbeiroId === barbeiro.id && a.horarioAgendado)
+      .map((a) => {
+        const duracao = a.duracaoMinutos ?? a.servicoAgendado?.duracaoMinutos ?? 30;
+        const inicio = a.horarioAgendado!;
+        const fim = new Date(inicio.getTime() + duracao * 60000);
+        return { inicio, fim };
+      });
+    for (const b of bloqueiosNoDia.filter((bl) => bl.barbeiroId === barbeiro.id)) {
+      ocupados.push({ inicio: b.inicio, fim: b.fim });
+    }
+    const jornadaDoDia: JornadaDia | undefined = barbeiro.jornadas.find((j) => j.diaSemana === diaSemana);
+    const slots = slotsDisponiveisNoDia({
+      jornadaDoDia,
+      duracaoMinutos: duracaoTotalMinutos,
+      ocupados,
+      data,
+      agora: new Date(),
+    });
+    if (slots.length > 0) {
+      porBarbeiro.push({ barbeiroId: barbeiro.id, slots: slots.map((s) => s.toISOString()) });
+    }
+  }
+
+  return { porBarbeiro, duracaoMinutos: duracaoTotalMinutos };
+}
+
 export type AgendarState = { erro?: string; sucesso?: boolean; atendimentoId?: string };
 
 async function criarAgendamentoValidado({

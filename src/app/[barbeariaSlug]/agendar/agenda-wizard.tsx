@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { buscarSlotsDisponiveis, criarAgendamento, type AgendarState } from "@/lib/actions/agenda";
+import { buscarSlotsTodosBarbeiros, criarAgendamento, type AgendarState, type SlotsBarbeiro } from "@/lib/actions/agenda";
 import { enviarConfirmacaoAgendamentoPush } from "@/lib/actions/push";
 import { formatarReais, aplicarMascaraTelefone } from "@/lib/format";
 import type { InfoAssinaturaCliente } from "@/lib/actions/marketing";
@@ -113,11 +113,12 @@ export function AgendaWizard({
   nomeInicial,
   assinaturaInfo,
 }: AgendaWizardProps) {
-  const [etapa, setEtapa] = useState<"servico" | "barbeiro" | "horario" | "dados">("servico");
+  const [etapa, setEtapa] = useState<"servico" | "data" | "barbeiro" | "horario" | "dados">("servico");
   const [servicoIds, setServicoIds] = useState<string[]>([]);
   const [barbeiroId, setBarbeiroId] = useState<string | null>(null);
+  const [semPreferencia, setSemPreferencia] = useState(false);
   const [diaSelecionado, setDiaSelecionado] = useState(proximosDias(1)[0].chave);
-  const [slots, setSlots] = useState<string[]>([]);
+  const [slotsPorBarbeiro, setSlotsPorBarbeiro] = useState<SlotsBarbeiro[]>([]);
   const [carregandoSlots, setCarregandoSlots] = useState(false);
   const [slotSelecionado, setSlotSelecionado] = useState<string | null>(null);
   const [nomeForm, setNomeForm] = useState(nomeInicial ?? "");
@@ -172,23 +173,41 @@ export function AgendaWizard({
 
   const chaveServicosSelecionados = servicoIds.join(",");
 
+  // Busca, de uma vez, o horário livre de TODOS os barbeiros naquele dia — usado tanto pra filtrar
+  // quem aparece na etapa "Com quem?" quanto pra montar a lista de horários (do barbeiro escolhido,
+  // ou juntando todo mundo quando o cliente marca "Sem preferência").
   useEffect(() => {
-    if (etapa !== "horario" || servicoIds.length === 0 || !barbeiroId) return;
+    if (etapa !== "data" || servicoIds.length === 0) return;
     let cancelado = false;
-    // Busca assíncrona de horários — o indicador de carregamento precisa ligar antes do fetch.
+    // Indicador de carregamento precisa ligar antes da busca assíncrona.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCarregandoSlots(true);
-    setSlotSelecionado(null);
-    buscarSlotsDisponiveis(barbeariaSlug, barbeiroId, servicoIds, diaSelecionado).then((res) => {
+    buscarSlotsTodosBarbeiros(barbeariaSlug, servicoIds, diaSelecionado).then((res) => {
       if (cancelado) return;
-      setSlots(res.slots ?? []);
+      setSlotsPorBarbeiro(res.porBarbeiro ?? []);
       setCarregandoSlots(false);
     });
     return () => {
       cancelado = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [etapa, barbeiroId, diaSelecionado, barbeariaSlug, chaveServicosSelecionados]);
+  }, [etapa, diaSelecionado, barbeariaSlug, chaveServicosSelecionados]);
+
+  const barbeirosDisponiveis = barbeiros.filter((b) => slotsPorBarbeiro.some((x) => x.barbeiroId === b.id));
+
+  // Lista de horários da etapa "Quando?": do barbeiro escolhido, ou de todo mundo (ordenados,
+  // cada um marcando de qual barbeiro é, limitado aos primeiros) quando o cliente não tem
+  // preferência — junta tudo daria uma lista enorme, então mostra só as primeiras opções.
+  const LIMITE_SLOTS_SEM_PREFERENCIA = 12;
+  const slotsParaExibir: { horario: string; barbeiroId: string }[] = semPreferencia
+    ? slotsPorBarbeiro
+        .flatMap((x) => x.slots.map((horario) => ({ horario, barbeiroId: x.barbeiroId })))
+        .sort((a, b) => a.horario.localeCompare(b.horario))
+        .slice(0, LIMITE_SLOTS_SEM_PREFERENCIA)
+    : (slotsPorBarbeiro.find((x) => x.barbeiroId === barbeiroId)?.slots ?? []).map((horario) => ({
+        horario,
+        barbeiroId: barbeiroId ?? "",
+      }));
 
   if (estado.sucesso) {
     const dataHoraAgendada = slotSelecionado ? new Date(slotSelecionado) : null;
@@ -269,11 +288,13 @@ export function AgendaWizard({
       <h1 className="text-white text-2xl font-bold mb-6">{barbeariaNome}</h1>
 
       <div className="flex items-center gap-1.5 mb-6">
-        {(["servico", "barbeiro", "horario", "dados"] as const).map((e, i) => (
+        {(["servico", "data", "barbeiro", "horario", "dados"] as const).map((e, i) => (
           <div
             key={e}
             className={`h-1.5 rounded-full ${
-              i <= (["servico", "barbeiro", "horario", "dados"] as const).indexOf(etapa) ? "bg-lime-400" : "bg-neutral-700"
+              i <= (["servico", "data", "barbeiro", "horario", "dados"] as const).indexOf(etapa)
+                ? "bg-lime-400"
+                : "bg-neutral-700"
             } w-8`}
           />
         ))}
@@ -345,7 +366,7 @@ export function AgendaWizard({
           {servicos.length > 0 && (
             <button
               type="button"
-              onClick={() => setEtapa("barbeiro")}
+              onClick={() => setEtapa("data")}
               disabled={servicoIds.length === 0}
               className="w-full rounded-xl bg-lime-400 hover:bg-lime-300 disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold py-3 mt-3"
             >
@@ -357,14 +378,63 @@ export function AgendaWizard({
         </div>
       )}
 
+      {etapa === "data" && (
+        <div className="w-full">
+          <p className="text-white font-semibold mb-2">Qual dia?</p>
+          <div className="flex gap-2 overflow-x-auto pb-2 mb-3 -mx-1 px-1">
+            {dias.map((d) => (
+              <button
+                key={d.chave}
+                onClick={() => setDiaSelecionado(d.chave)}
+                className={`shrink-0 rounded-lg px-3 py-2 text-xs font-medium whitespace-nowrap ${
+                  diaSelecionado === d.chave ? "bg-lime-400 text-black" : "bg-neutral-900 border border-neutral-700 text-white"
+                }`}
+              >
+                {d.label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setEtapa("barbeiro")}
+            disabled={carregandoSlots}
+            className="w-full rounded-xl bg-lime-400 hover:bg-lime-300 disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold py-3 mt-3"
+          >
+            {carregandoSlots ? "Verificando disponibilidade..." : "Continuar"}
+          </button>
+          <button onClick={() => setEtapa("servico")} className="text-neutral-400 text-sm mt-2">
+            ← Voltar
+          </button>
+        </div>
+      )}
+
       {etapa === "barbeiro" && (
         <div className="w-full space-y-2">
           <p className="text-white font-semibold mb-2">Com quem?</p>
-          {barbeiros.map((b) => (
+          <button
+            onClick={() => {
+              setSemPreferencia(true);
+              setBarbeiroId(null);
+              setSlotSelecionado(null);
+              setEtapa("horario");
+            }}
+            className="w-full flex items-center gap-3 rounded-xl bg-neutral-900 border border-lime-400 text-white px-4 py-3 text-left"
+          >
+            <span className="w-16 h-16 rounded-full bg-lime-400/10 flex items-center justify-center text-2xl shrink-0">
+              ⚡
+            </span>
+            <span>
+              <span className="block font-semibold">Não tenho preferência</span>
+              <span className="block text-neutral-400 text-xs">Pego o primeiro horário livre entre os barbeiros</span>
+            </span>
+          </button>
+          {barbeirosDisponiveis.map((b) => (
             <button
               key={b.id}
               onClick={() => {
+                setSemPreferencia(false);
                 setBarbeiroId(b.id);
+                setSlotSelecionado(null);
                 setEtapa("horario");
               }}
               className="w-full flex items-center gap-3 rounded-xl bg-neutral-900 border border-neutral-700 hover:border-lime-400 text-white px-4 py-3 text-left"
@@ -380,8 +450,12 @@ export function AgendaWizard({
               {b.nome}
             </button>
           ))}
-          {barbeiros.length === 0 && <p className="text-neutral-400 text-sm">Nenhum barbeiro disponível no momento.</p>}
-          <button onClick={() => setEtapa("servico")} className="text-neutral-400 text-sm mt-2">
+          {barbeirosDisponiveis.length === 0 && (
+            <p className="text-neutral-400 text-sm py-3">
+              Nenhum barbeiro com horário livre nesse dia — tenta outro dia.
+            </p>
+          )}
+          <button onClick={() => setEtapa("data")} className="text-neutral-400 text-sm mt-2">
             ← Voltar
           </button>
         </div>
@@ -390,38 +464,30 @@ export function AgendaWizard({
       {etapa === "horario" && (
         <div className="w-full">
           <p className="text-white font-semibold mb-2">Quando?</p>
-          <div className="flex gap-2 overflow-x-auto pb-2 mb-3 -mx-1 px-1">
-            {dias.map((d) => (
-              <button
-                key={d.chave}
-                onClick={() => setDiaSelecionado(d.chave)}
-                className={`shrink-0 rounded-lg px-3 py-2 text-xs font-medium whitespace-nowrap ${
-                  diaSelecionado === d.chave ? "bg-lime-400 text-black" : "bg-neutral-900 border border-neutral-700 text-white"
-                }`}
-              >
-                {d.label}
-              </button>
-            ))}
-          </div>
-
-          {carregandoSlots ? (
-            <p className="text-neutral-400 text-sm py-6">Buscando horários...</p>
-          ) : slots.length === 0 ? (
-            <p className="text-neutral-400 text-sm py-6">Sem horários livres nesse dia — tenta outro dia ali em cima.</p>
+          {semPreferencia && slotsParaExibir.length > 0 && (
+            <p className="text-neutral-400 text-xs mb-2">Primeiros horários livres entre os barbeiros:</p>
+          )}
+          {slotsParaExibir.length === 0 ? (
+            <p className="text-neutral-400 text-sm py-6">Sem horários livres — volte e tenta outro dia ou barbeiro.</p>
           ) : (
-            <div className="grid grid-cols-3 gap-2 mb-3">
-              {slots.map((s) => {
-                const hora = new Date(s).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+            <div className={`grid gap-2 mb-3 ${semPreferencia ? "grid-cols-2" : "grid-cols-3"}`}>
+              {slotsParaExibir.map(({ horario, barbeiroId: idDoSlot }) => {
+                const hora = new Date(horario).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+                const nomeBarbeiroDoSlot = barbeiros.find((b) => b.id === idDoSlot)?.nome;
                 return (
                   <button
-                    key={s}
+                    key={`${idDoSlot}-${horario}`}
                     onClick={() => {
-                      setSlotSelecionado(s);
+                      setBarbeiroId(idDoSlot);
+                      setSlotSelecionado(horario);
                       setEtapa("dados");
                     }}
-                    className="rounded-lg bg-neutral-900 border border-neutral-700 hover:border-lime-400 text-white text-sm py-2"
+                    className="rounded-lg bg-neutral-900 border border-neutral-700 hover:border-lime-400 text-white text-sm py-2 px-1"
                   >
                     {hora}
+                    {semPreferencia && nomeBarbeiroDoSlot && (
+                      <span className="block text-neutral-400 text-xs">{nomeBarbeiroDoSlot}</span>
+                    )}
                   </button>
                 );
               })}
