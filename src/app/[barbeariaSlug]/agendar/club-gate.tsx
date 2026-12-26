@@ -274,7 +274,7 @@ export function ClubGate({
       <div className="w-full max-w-sm bg-neutral-900 rounded-2xl p-6 text-white">
         {wizardProps.logoUrl && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={wizardProps.logoUrl} alt="" className="h-12 object-contain mb-3" />
+          <img src={wizardProps.logoUrl} alt="" className="h-12 object-contain mb-3 mx-auto" />
         )}
         <h1 className="text-xl font-bold mb-1">Antes de agendar...</h1>
         <p className="text-neutral-400 text-sm mb-4">Qual é o seu telefone?</p>
