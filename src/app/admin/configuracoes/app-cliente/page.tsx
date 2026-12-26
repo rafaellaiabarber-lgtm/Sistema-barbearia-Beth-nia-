@@ -57,11 +57,19 @@ export default async function AppClientePage() {
 
       <div>
         <h2 className="font-semibold mb-1">Telas de abertura</h2>
-        <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-4 max-w-2xl">
+        <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-1 max-w-2xl">
           Até 3 telas (foto + título + frase) mostradas só na primeira vez que o cliente abre o link nesse aparelho
-          — depois disso ele cai direto no agendamento. Não precisa preencher as 3; uma tela sem título e frase não
-          aparece.
+          — depois disso ele cai direto no agendamento. Não precisa preencher as 3; uma tela sem título ou sem frase
+          não aparece.
         </p>
+        <a
+          href={`${linkPublico}?preview-boas-vindas=1`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-block text-sm text-orange-600 dark:text-orange-400 hover:underline mb-4"
+        >
+          👁 Pré-visualizar as telas de abertura (mostra de novo mesmo se seu navegador já tiver visto)
+        </a>
         <div className="space-y-4">
           <TelaAberturaForm
             slot={1}

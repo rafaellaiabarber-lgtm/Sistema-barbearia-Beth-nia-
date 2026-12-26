@@ -87,21 +87,27 @@ export function TelaAberturaForm({
 
         <form action={formActionTexto} className="flex-1 space-y-2">
           <div>
-            <label className="block text-xs text-neutral-400 dark:text-neutral-500 mb-1">Título</label>
+            <label className="block text-xs text-neutral-400 dark:text-neutral-500 mb-1">
+              Título
+              {!titulo && <span className="text-amber-600 dark:text-amber-400"> — vazio (o texto abaixo é só um exemplo, não é o que vai aparecer)</span>}
+            </label>
             <input
               name="titulo"
               defaultValue={titulo}
-              placeholder="Seu próximo corte começa aqui!"
+              placeholder="Ex.: Seu próximo corte começa aqui!"
               className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs text-neutral-400 dark:text-neutral-500 mb-1">Frase de apoio</label>
+            <label className="block text-xs text-neutral-400 dark:text-neutral-500 mb-1">
+              Frase de apoio
+              {!frase && <span className="text-amber-600 dark:text-amber-400"> — vazia (o texto abaixo é só um exemplo, não é o que vai aparecer)</span>}
+            </label>
             <textarea
               name="frase"
               defaultValue={frase}
               rows={3}
-              placeholder="Escolha seu barbeiro, encontre o melhor horário..."
+              placeholder="Ex.: Escolha seu barbeiro, encontre o melhor horário..."
               className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
             />
           </div>
