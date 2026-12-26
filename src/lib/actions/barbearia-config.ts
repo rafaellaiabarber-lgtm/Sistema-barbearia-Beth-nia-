@@ -21,3 +21,25 @@ export async function atualizarEnderecoBarbearia(
   revalidatePath("/admin/agenda-configuracoes");
   return { sucesso: true };
 }
+
+export type ToleranciaPenalidadeState = { erro?: string; sucesso?: boolean };
+
+export async function atualizarToleranciaPenalidade(
+  _prevState: ToleranciaPenalidadeState,
+  formData: FormData
+): Promise<ToleranciaPenalidadeState> {
+  const session = await requireSession(["ADMIN"]);
+
+  const toleranciaRaw = String(formData.get("toleranciaCancelamentoMinutos") ?? "");
+  const penalidadeRaw = String(formData.get("duracaoPenalidadeHoras") ?? "");
+  const toleranciaCancelamentoMinutos = toleranciaRaw ? Number(toleranciaRaw) : null;
+  const duracaoPenalidadeHoras = penalidadeRaw ? Number(penalidadeRaw) : null;
+
+  await prisma.barbearia.update({
+    where: { id: session.barbeariaId },
+    data: { toleranciaCancelamentoMinutos, duracaoPenalidadeHoras },
+  });
+
+  revalidatePath("/admin/agenda-configuracoes");
+  return { sucesso: true };
+}
