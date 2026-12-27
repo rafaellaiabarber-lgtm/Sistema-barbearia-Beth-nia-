@@ -32,6 +32,39 @@ type ClienteComDados = {
 
 type Barbeiro = { id: string; nome: string };
 
+const CORES_TAG_PLANO = [
+  "bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300",
+  "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
+  "bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300",
+  "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
+  "bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-300",
+  "bg-cyan-100 text-cyan-700 dark:bg-cyan-950 dark:text-cyan-300",
+];
+
+function TagsPlanos({
+  assinaturas,
+  coresPorPlano,
+}: {
+  assinaturas: { plano: { nome: string } }[];
+  coresPorPlano: Map<string, string>;
+}) {
+  if (assinaturas.length === 0) return null;
+  return (
+    <>
+      {assinaturas.map((a, i) => (
+        <span
+          key={i}
+          className={`rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ${
+            coresPorPlano.get(a.plano.nome) ?? CORES_TAG_PLANO[0]
+          }`}
+        >
+          {a.plano.nome}
+        </span>
+      ))}
+    </>
+  );
+}
+
 function PenalidadeCliente({ clienteId, ate }: { clienteId: string; ate: Date }) {
   const [pendente, startTransition] = useTransition();
   const [removida, setRemovida] = useState(false);
@@ -178,6 +211,16 @@ function CadastrarClienteForm({ busca }: { busca: string }) {
 export function ListaClientes({ clientes, barbeiros }: { clientes: ClienteComDados[]; barbeiros: Barbeiro[] }) {
   const [busca, setBusca] = useState("");
 
+  const coresPorPlano = useMemo(() => {
+    const mapa = new Map<string, string>();
+    for (const c of clientes) {
+      for (const a of c.assinaturas) {
+        if (!mapa.has(a.plano.nome)) mapa.set(a.plano.nome, CORES_TAG_PLANO[mapa.size % CORES_TAG_PLANO.length]);
+      }
+    }
+    return mapa;
+  }, [clientes]);
+
   const clientesFiltrados = useMemo(() => {
     const termo = busca.trim().toLowerCase();
     if (!termo) return clientes;
@@ -206,12 +249,13 @@ export function ListaClientes({ clientes, barbeiros }: { clientes: ClienteComDad
           const totalGasto = c.atendimentos.reduce((s, a) => s + a.precoTotalCentavos, 0);
           return (
             <details key={c.id} className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
-              <summary className="cursor-pointer flex items-center justify-between">
-                <span>
+              <summary className="cursor-pointer flex items-center justify-between gap-3">
+                <span className="flex items-center gap-2 flex-wrap">
                   <span className="font-semibold">{c.nome}</span>{" "}
                   <span className="text-neutral-500 dark:text-neutral-400 text-sm">{c.telefone ?? "sem telefone"}</span>
+                  <TagsPlanos assinaturas={c.assinaturas} coresPorPlano={coresPorPlano} />
                 </span>
-                <span className="text-neutral-500 dark:text-neutral-400 text-sm">
+                <span className="text-neutral-500 dark:text-neutral-400 text-sm shrink-0">
                   {c.atendimentos.length} atendimento(s) · <Valor>{formatarReais(totalGasto)}</Valor>
                 </span>
               </summary>
