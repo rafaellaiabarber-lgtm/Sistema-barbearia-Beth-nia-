@@ -119,12 +119,14 @@ export function AgendaWizard({
   // pronto por fora (ex. o ClubGate, quando o clube tá ativo, já pergunta antes de montar o wizard)
   // — é assim que dá pra saber se o cliente tem algum barbeiro bloqueado ANTES de mostrar a lista.
   const mostrarEtapaTelefone = !telefoneInicial;
-  const [etapa, setEtapa] = useState<"telefone" | "servico" | "data" | "barbeiro" | "horario" | "dados">(
+  const [etapa, setEtapa] = useState<"telefone" | "servico" | "data" | "dados">(
     mostrarEtapaTelefone ? "telefone" : "servico"
   );
   const [servicoIds, setServicoIds] = useState<string[]>([]);
   const [barbeiroId, setBarbeiroId] = useState<string | null>(null);
-  const [semPreferencia, setSemPreferencia] = useState(false);
+  // Já começa em "sem preferência" pra que os horários apareçam embaixo assim que o dia é
+  // escolhido, sem precisar primeiro escolher um barbeiro específico.
+  const [semPreferencia, setSemPreferencia] = useState(true);
   const [diaSelecionado, setDiaSelecionado] = useState(proximosDias(1)[0].chave);
   const [slotsPorBarbeiro, setSlotsPorBarbeiro] = useState<SlotsBarbeiro[]>([]);
   const [carregandoSlots, setCarregandoSlots] = useState(false);
@@ -199,10 +201,10 @@ export function AgendaWizard({
   const barbeiro = barbeiros.find((b) => b.id === barbeiroId) ?? null;
   const dias = proximosDias(14);
 
-  type Etapa = "telefone" | "servico" | "data" | "barbeiro" | "horario" | "dados";
+  type Etapa = "telefone" | "servico" | "data" | "dados";
   const todasEtapas: Etapa[] = mostrarEtapaTelefone
-    ? ["telefone", "servico", "data", "barbeiro", "horario", "dados"]
-    : ["servico", "data", "barbeiro", "horario", "dados"];
+    ? ["telefone", "servico", "data", "dados"]
+    : ["servico", "data", "dados"];
 
   function alternarServico(id: string) {
     setServicoIds((atual) => (atual.includes(id) ? atual.filter((s) => s !== id) : [...atual, id]));
@@ -446,7 +448,7 @@ export function AgendaWizard({
       {etapa === "data" && (
         <div className="w-full">
           <p className="text-white font-semibold mb-2">Qual dia?</p>
-          <div className="flex gap-2 overflow-x-auto pb-2 mb-3 -mx-1 px-1">
+          <div className="flex gap-2 overflow-x-auto pb-2 mb-4 -mx-1 px-1">
             {dias.map((d) => (
               <button
                 key={d.chave}
@@ -459,81 +461,45 @@ export function AgendaWizard({
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            onClick={() => setEtapa("barbeiro")}
-            disabled={carregandoSlots}
-            className="w-full rounded-xl bg-[var(--cor-app)] hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed text-[var(--cor-app-texto)] font-bold py-3 mt-3"
-          >
-            {carregandoSlots ? "Verificando disponibilidade..." : "Continuar"}
-          </button>
-          <button onClick={() => setEtapa("servico")} className="text-neutral-400 text-sm mt-2">
-            ← Voltar
-          </button>
-        </div>
-      )}
 
-      {etapa === "barbeiro" && (
-        <div className="w-full space-y-2">
           <p className="text-white font-semibold mb-2">Com quem?</p>
-          <button
-            onClick={() => {
-              setSemPreferencia(true);
-              setBarbeiroId(null);
-              setSlotSelecionado(null);
-              setEtapa("horario");
-            }}
-            className="w-full flex items-center gap-3 rounded-xl bg-neutral-900 border border-[var(--cor-app)] text-white px-4 py-3 text-left"
-          >
-            <span className="w-16 h-16 rounded-full bg-[var(--cor-app)]/10 flex items-center justify-center text-2xl shrink-0">
-              ⚡
-            </span>
-            <span>
-              <span className="block font-semibold">Não tenho preferência</span>
-              <span className="block text-neutral-400 text-xs">Pego o primeiro horário livre entre os barbeiros</span>
-            </span>
-          </button>
-          {barbeirosDisponiveis.map((b) => (
+          <div className="flex gap-2 overflow-x-auto pb-2 mb-4 -mx-1 px-1">
             <button
-              key={b.id}
               onClick={() => {
-                setSemPreferencia(false);
-                setBarbeiroId(b.id);
+                setSemPreferencia(true);
+                setBarbeiroId(null);
                 setSlotSelecionado(null);
-                setEtapa("horario");
               }}
-              className="w-full flex items-center gap-3 rounded-xl bg-neutral-900 border border-neutral-700 hover:border-[var(--cor-app)] text-white px-4 py-3 text-left"
+              className={`shrink-0 flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium whitespace-nowrap ${
+                semPreferencia ? "bg-[var(--cor-app)] text-[var(--cor-app-texto)]" : "bg-neutral-900 border border-neutral-700 text-white"
+              }`}
             >
-              {b.fotoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={b.fotoUrl} alt={b.nome} className="w-16 h-16 rounded-full object-cover shrink-0" />
-              ) : (
-                <span className="w-16 h-16 rounded-full bg-neutral-800 flex items-center justify-center text-2xl shrink-0">
-                  💈
-                </span>
-              )}
-              {b.nome}
+              ⚡ Sem preferência
             </button>
-          ))}
-          {barbeirosDisponiveis.length === 0 && (
-            <p className="text-neutral-400 text-sm py-3">
-              Nenhum barbeiro com horário livre nesse dia — tenta outro dia.
-            </p>
-          )}
-          <button onClick={() => setEtapa("data")} className="text-neutral-400 text-sm mt-2">
-            ← Voltar
-          </button>
-        </div>
-      )}
+            {barbeirosDisponiveis.map((b) => (
+              <button
+                key={b.id}
+                onClick={() => {
+                  setSemPreferencia(false);
+                  setBarbeiroId(b.id);
+                  setSlotSelecionado(null);
+                }}
+                className={`shrink-0 flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium whitespace-nowrap ${
+                  !semPreferencia && barbeiroId === b.id
+                    ? "bg-[var(--cor-app)] text-[var(--cor-app-texto)]"
+                    : "bg-neutral-900 border border-neutral-700 text-white"
+                }`}
+              >
+                {b.nome}
+              </button>
+            ))}
+          </div>
 
-      {etapa === "horario" && (
-        <div className="w-full">
-          <p className="text-white font-semibold mb-2">Quando?</p>
-          {semPreferencia && slotsParaExibir.length > 0 && (
-            <p className="text-neutral-400 text-xs mb-2">Primeiros horários livres entre os barbeiros:</p>
-          )}
-          {slotsParaExibir.length === 0 ? (
-            <p className="text-neutral-400 text-sm py-6">Sem horários livres — volte e tenta outro dia ou barbeiro.</p>
+          <p className="text-white font-semibold mb-2">Horário</p>
+          {carregandoSlots ? (
+            <p className="text-neutral-400 text-sm py-6">Verificando disponibilidade...</p>
+          ) : slotsParaExibir.length === 0 ? (
+            <p className="text-neutral-400 text-sm py-6">Sem horários livres — tenta outro dia ou barbeiro.</p>
           ) : (
             <div className={`grid gap-2 mb-3 ${semPreferencia ? "grid-cols-2" : "grid-cols-3"}`}>
               {slotsParaExibir.map(({ horario, barbeiroId: idDoSlot }) => {
@@ -558,7 +524,7 @@ export function AgendaWizard({
               })}
             </div>
           )}
-          <button onClick={() => setEtapa("barbeiro")} className="text-neutral-400 text-sm">
+          <button onClick={() => setEtapa("servico")} className="text-neutral-400 text-sm mt-2">
             ← Voltar
           </button>
         </div>
@@ -628,7 +594,7 @@ export function AgendaWizard({
           >
             {pendente ? "Confirmando..." : "Confirmar agendamento"}
           </button>
-          <button type="button" onClick={() => setEtapa("horario")} className="text-neutral-400 text-sm">
+          <button type="button" onClick={() => setEtapa("data")} className="text-neutral-400 text-sm">
             ← Voltar
           </button>
         </form>
