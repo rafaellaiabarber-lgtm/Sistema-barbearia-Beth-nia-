@@ -463,18 +463,21 @@ export function AgendaWizard({
           </div>
 
           <p className="text-white font-semibold mb-2">Com quem?</p>
-          <div className="flex gap-2 overflow-x-auto pb-2 mb-4 -mx-1 px-1">
+          <div className="flex gap-3 overflow-x-auto pb-2 mb-4 -mx-1 px-1">
             <button
               onClick={() => {
                 setSemPreferencia(true);
                 setBarbeiroId(null);
                 setSlotSelecionado(null);
               }}
-              className={`shrink-0 flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium whitespace-nowrap ${
+              className={`shrink-0 w-24 flex flex-col items-center gap-1.5 rounded-xl px-2 py-3 ${
                 semPreferencia ? "bg-[var(--cor-app)] text-[var(--cor-app-texto)]" : "bg-neutral-900 border border-neutral-700 text-white"
               }`}
             >
-              ⚡ Sem preferência
+              <span className="w-20 h-20 rounded-lg bg-neutral-800 flex items-center justify-center text-3xl shrink-0">
+                ⚡
+              </span>
+              <span className="text-xs font-medium text-center leading-tight">Sem preferência</span>
             </button>
             {barbeirosDisponiveis.map((b) => (
               <button
@@ -484,7 +487,7 @@ export function AgendaWizard({
                   setBarbeiroId(b.id);
                   setSlotSelecionado(null);
                 }}
-                className={`shrink-0 flex items-center gap-2 rounded-lg pl-2 pr-4 py-2 text-sm font-medium whitespace-nowrap ${
+                className={`shrink-0 w-24 flex flex-col items-center gap-1.5 rounded-xl px-2 py-3 ${
                   !semPreferencia && barbeiroId === b.id
                     ? "bg-[var(--cor-app)] text-[var(--cor-app-texto)]"
                     : "bg-neutral-900 border border-neutral-700 text-white"
@@ -492,13 +495,13 @@ export function AgendaWizard({
               >
                 {b.fotoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={b.fotoUrl} alt={b.nome} className="w-11 h-11 rounded-full object-cover shrink-0" />
+                  <img src={b.fotoUrl} alt={b.nome} className="w-20 h-20 rounded-lg object-cover shrink-0" />
                 ) : (
-                  <span className="w-11 h-11 rounded-full bg-neutral-800 flex items-center justify-center text-lg shrink-0">
+                  <span className="w-20 h-20 rounded-lg bg-neutral-800 flex items-center justify-center text-3xl shrink-0">
                     💈
                   </span>
                 )}
-                {b.nome}
+                <span className="text-xs font-medium text-center leading-tight">{b.nome}</span>
               </button>
             ))}
           </div>
