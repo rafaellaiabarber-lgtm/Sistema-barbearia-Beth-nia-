@@ -474,7 +474,7 @@ export function AgendaWizard({
                 semPreferencia ? "bg-[var(--cor-app)] text-[var(--cor-app-texto)]" : "bg-neutral-900 border border-neutral-700 text-white"
               }`}
             >
-              <span className="w-20 h-20 rounded-full bg-neutral-800 flex items-center justify-center text-3xl shrink-0">
+              <span className="w-20 h-20 rounded-lg bg-neutral-800 flex items-center justify-center text-3xl shrink-0">
                 ⚡
               </span>
               <span className="text-xs font-medium text-center leading-tight">Sem preferência</span>
@@ -495,9 +495,9 @@ export function AgendaWizard({
               >
                 {b.fotoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={b.fotoUrl} alt={b.nome} className="w-20 h-20 rounded-full object-cover shrink-0" />
+                  <img src={b.fotoUrl} alt={b.nome} className="w-20 h-20 rounded-lg object-cover shrink-0" />
                 ) : (
-                  <span className="w-20 h-20 rounded-full bg-neutral-800 flex items-center justify-center text-3xl shrink-0">
+                  <span className="w-20 h-20 rounded-lg bg-neutral-800 flex items-center justify-center text-3xl shrink-0">
                     💈
                   </span>
                 )}
