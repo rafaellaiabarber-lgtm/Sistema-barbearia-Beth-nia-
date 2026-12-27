@@ -484,7 +484,7 @@ export function AgendaWizard({
                   setBarbeiroId(b.id);
                   setSlotSelecionado(null);
                 }}
-                className={`shrink-0 flex items-center gap-1.5 rounded-lg pl-1.5 pr-3 py-1.5 text-xs font-medium whitespace-nowrap ${
+                className={`shrink-0 flex items-center gap-2 rounded-lg pl-2 pr-4 py-2 text-sm font-medium whitespace-nowrap ${
                   !semPreferencia && barbeiroId === b.id
                     ? "bg-[var(--cor-app)] text-[var(--cor-app-texto)]"
                     : "bg-neutral-900 border border-neutral-700 text-white"
@@ -492,9 +492,9 @@ export function AgendaWizard({
               >
                 {b.fotoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={b.fotoUrl} alt={b.nome} className="w-6 h-6 rounded-full object-cover shrink-0" />
+                  <img src={b.fotoUrl} alt={b.nome} className="w-11 h-11 rounded-full object-cover shrink-0" />
                 ) : (
-                  <span className="w-6 h-6 rounded-full bg-neutral-800 flex items-center justify-center text-xs shrink-0">
+                  <span className="w-11 h-11 rounded-full bg-neutral-800 flex items-center justify-center text-lg shrink-0">
                     💈
                   </span>
                 )}
