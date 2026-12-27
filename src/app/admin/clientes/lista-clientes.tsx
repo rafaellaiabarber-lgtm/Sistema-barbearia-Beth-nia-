@@ -210,6 +210,7 @@ function CadastrarClienteForm({ busca }: { busca: string }) {
 
 export function ListaClientes({ clientes, barbeiros }: { clientes: ClienteComDados[]; barbeiros: Barbeiro[] }) {
   const [busca, setBusca] = useState("");
+  const [servicoFiltro, setServicoFiltro] = useState("");
 
   const coresPorPlano = useMemo(() => {
     const mapa = new Map<string, string>();
@@ -221,27 +222,49 @@ export function ListaClientes({ clientes, barbeiros }: { clientes: ClienteComDad
     return mapa;
   }, [clientes]);
 
+  const servicosDisponiveis = useMemo(() => {
+    const nomes = new Set<string>();
+    for (const c of clientes) for (const a of c.atendimentos) for (const s of a.servicos) nomes.add(s.nomeSnapshot);
+    return Array.from(nomes).sort((a, b) => a.localeCompare(b, "pt-BR"));
+  }, [clientes]);
+
   const clientesFiltrados = useMemo(() => {
     const termo = busca.trim().toLowerCase();
-    if (!termo) return clientes;
     const termoDigitos = normalizarDigitos(termo);
     return clientes.filter((c) => {
-      const nomeBate = c.nome.toLowerCase().includes(termo);
-      const telefoneBate = termoDigitos.length > 0 && (c.telefone ?? "").includes(termoDigitos);
-      return nomeBate || telefoneBate;
+      const nomeBate =
+        !termo || c.nome.toLowerCase().includes(termo) || (termoDigitos.length > 0 && (c.telefone ?? "").includes(termoDigitos));
+      const servicoBate = !servicoFiltro || c.atendimentos.some((a) => a.servicos.some((s) => s.nomeSnapshot === servicoFiltro));
+      return nomeBate && servicoBate;
     });
-  }, [clientes, busca]);
+  }, [clientes, busca, servicoFiltro]);
 
   return (
     <div>
-      <div className="relative mb-4 max-w-sm">
-        <Search className="absolute left-3 top-1/2 -tranneutral-y-1/2 text-neutral-400 dark:text-neutral-500" size={16} />
-        <input
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          placeholder="Buscar por nome ou telefone..."
-          className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 pl-9 pr-3 py-2 text-sm"
-        />
+      <div className="flex flex-wrap gap-3 mb-4">
+        <div className="relative max-w-sm flex-1 min-w-[220px]">
+          <Search className="absolute left-3 top-1/2 -tranneutral-y-1/2 text-neutral-400 dark:text-neutral-500" size={16} />
+          <input
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Buscar por nome ou telefone..."
+            className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 pl-9 pr-3 py-2 text-sm"
+          />
+        </div>
+        {servicosDisponiveis.length > 0 && (
+          <select
+            value={servicoFiltro}
+            onChange={(e) => setServicoFiltro(e.target.value)}
+            className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+          >
+            <option value="">Todos os serviços já feitos</option>
+            {servicosDisponiveis.map((nome) => (
+              <option key={nome} value={nome}>
+                Já fez: {nome}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
       <div className="space-y-4">
@@ -313,6 +336,9 @@ export function ListaClientes({ clientes, barbeiros }: { clientes: ClienteComDad
         })}
         {clientesFiltrados.length === 0 && clientes.length === 0 && (
           <p className="text-neutral-400 dark:text-neutral-500">Nenhum cliente cadastrado ainda.</p>
+        )}
+        {clientesFiltrados.length === 0 && clientes.length > 0 && busca.trim() === "" && servicoFiltro !== "" && (
+          <p className="text-neutral-400 dark:text-neutral-500">Nenhum cliente já fez esse serviço.</p>
         )}
         {clientesFiltrados.length === 0 && clientes.length > 0 && busca.trim() !== "" && (
           <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
