@@ -7,6 +7,7 @@ import { BloqueioAdminForm } from "./bloqueio-admin-form";
 import { BloqueioRow } from "../../(barbeiro)/meus-horarios-bloqueados/bloqueio-row";
 import { EnderecoBarbeariaForm } from "./endereco-barbearia-form";
 import { ToleranciaPenalidadeForm } from "./tolerancia-penalidade-form";
+import { LimiteDiasAgendamentoForm } from "./limite-dias-agendamento-form";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,12 @@ export default async function AgendaConfiguracoesPage() {
     }),
     prisma.barbearia.findUnique({
       where: { id: session.barbeariaId },
-      select: { endereco: true, toleranciaCancelamentoMinutos: true, duracaoPenalidadeHoras: true },
+      select: {
+        endereco: true,
+        toleranciaCancelamentoMinutos: true,
+        duracaoPenalidadeHoras: true,
+        limiteDiasAgendamento: true,
+      },
     }),
   ]);
 
@@ -53,6 +59,8 @@ export default async function AgendaConfiguracoesPage() {
         toleranciaCancelamentoMinutos={barbearia?.toleranciaCancelamentoMinutos ?? null}
         duracaoPenalidadeHoras={barbearia?.duracaoPenalidadeHoras ?? null}
       />
+
+      <LimiteDiasAgendamentoForm limiteDiasAgendamento={barbearia?.limiteDiasAgendamento ?? null} />
 
       <h2 className="text-lg font-semibold mb-1">Duração de cada serviço</h2>
       <p className="text-neutral-400 dark:text-neutral-500 text-xs mb-3">
