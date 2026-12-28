@@ -84,10 +84,15 @@ export default async function AgendarPage({ params }: { params: Promise<{ barbea
 
   return (
     <div
-      className="min-h-screen bg-black flex items-center justify-center p-4"
+      className="relative min-h-screen bg-neutral-950 flex items-center justify-center p-4 overflow-hidden"
       style={{ "--cor-app": corPrincipal, "--cor-app-texto": corTexto } as React.CSSProperties}
     >
-      <OnboardingGate barbeariaSlug={barbearia.slug} telas={telasAbertura}>
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[32rem] h-[32rem] rounded-full bg-[var(--cor-app)]/15 blur-3xl"
+      />
+      <div className="relative z-10 w-full flex items-center justify-center">
+        <OnboardingGate barbeariaSlug={barbearia.slug} telas={telasAbertura}>
         {mostrarClube ? (
           <ClubGate
             titulo={configuracaoClube!.titulo}
@@ -116,7 +121,8 @@ export default async function AgendarPage({ params }: { params: Promise<{ barbea
         ) : (
           <AgendaWizard {...wizardProps} />
         )}
-      </OnboardingGate>
+        </OnboardingGate>
+      </div>
     </div>
   );
 }
