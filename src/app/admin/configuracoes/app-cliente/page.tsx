@@ -1,3 +1,4 @@
+import { Eye } from "lucide-react";
 import { requireSession } from "@/lib/session";
 import {
   obterConfiguracaoAppCliente,
@@ -66,9 +67,10 @@ export default async function AppClientePage() {
           href={`${linkPublico}?preview-boas-vindas=1`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-block text-sm text-orange-600 dark:text-orange-400 hover:underline mb-4"
+          className="inline-flex items-center gap-1 text-sm text-orange-600 dark:text-orange-400 hover:underline mb-4"
         >
-          👁 Pré-visualizar as telas de abertura (mostra de novo mesmo se seu navegador já tiver visto)
+          <Eye className="w-3.5 h-3.5" /> Pré-visualizar as telas de abertura (mostra de novo mesmo se seu navegador já
+          tiver visto)
         </a>
         <div className="space-y-4">
           <TelaAberturaForm

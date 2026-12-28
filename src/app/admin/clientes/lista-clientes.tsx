@@ -142,13 +142,13 @@ function BloqueioBarbeiros({ clienteId, barbeiros, bloqueadosIniciais }: {
               type="button"
               disabled={pendente}
               onClick={() => alternar(b.id)}
-              className={`rounded-lg border px-3 py-1.5 text-sm font-medium disabled:opacity-60 ${
+              className={`flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm font-medium disabled:opacity-60 ${
                 bloqueado
                   ? "bg-red-600 border-red-600 text-white"
                   : "border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200"
               }`}
             >
-              {bloqueado ? "🚫 " : ""}
+              {bloqueado && <Ban className="w-3.5 h-3.5" />}
               {b.nome}
             </button>
           );

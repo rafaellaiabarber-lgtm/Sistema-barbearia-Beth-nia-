@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
+import { Trophy, Lock } from "lucide-react";
 import type { Servico } from "@prisma/client";
 import {
   atualizarServico,
@@ -177,18 +178,20 @@ export function ServicoRow({ servico, comissoesPadrao }: { servico: Servico; com
               </form>
               <form action={alternarPontuaRanking.bind(null, servico.id, !servico.pontuaRanking)}>
                 <button
-                  className={`text-sm ${servico.pontuaRanking ? "text-orange-600 dark:text-orange-400 hover:text-orange-800" : "text-neutral-400 dark:text-neutral-500 hover:text-orange-600 dark:hover:text-orange-400"}`}
+                  className={`flex items-center gap-1 text-sm ${servico.pontuaRanking ? "text-orange-600 dark:text-orange-400 hover:text-orange-800" : "text-neutral-400 dark:text-neutral-500 hover:text-orange-600 dark:hover:text-orange-400"}`}
                   title="Se conta pontos no Ranking dos barbeiros quando esse serviço é feito"
                 >
-                  {servico.pontuaRanking ? "🏆 Conta no ranking" : "Não conta no ranking"}
+                  {servico.pontuaRanking && <Trophy className="w-3.5 h-3.5" />}
+                  {servico.pontuaRanking ? "Conta no ranking" : "Não conta no ranking"}
                 </button>
               </form>
               <form action={alternarOcultarValorCliente.bind(null, servico.id, !servico.ocultarValorCliente)}>
                 <button
-                  className={`text-sm ${servico.ocultarValorCliente ? "text-blue-600 dark:text-blue-400 hover:text-blue-800" : "text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-orange-400"}`}
+                  className={`flex items-center gap-1 text-sm ${servico.ocultarValorCliente ? "text-blue-600 dark:text-blue-400 hover:text-blue-800" : "text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-orange-400"}`}
                   title="No agendamento público o cliente vê R$ 0,00 pra esse serviço — pra equipe (admin, comissão, relatórios) o valor continua normal"
                 >
-                  {servico.ocultarValorCliente ? "🔒 Valor oculto pro cliente" : "Ocultar valor pro cliente"}
+                  {servico.ocultarValorCliente && <Lock className="w-3.5 h-3.5" />}
+                  {servico.ocultarValorCliente ? "Valor oculto pro cliente" : "Ocultar valor pro cliente"}
                 </button>
               </form>
               <form action={alternarAtivoServico.bind(null, servico.id, !servico.ativo)}>

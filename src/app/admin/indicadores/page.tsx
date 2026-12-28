@@ -1,3 +1,4 @@
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { formatarReais } from "@/lib/format";
@@ -216,14 +217,18 @@ export default async function IndicadoresPage({
           {alertas.map((a, i) => (
             <div
               key={i}
-              className={`rounded-xl p-4 shadow-sm border text-sm ${
+              className={`flex items-start gap-2 rounded-xl p-4 shadow-sm border text-sm ${
                 a.tipo === "atencao"
                   ? "bg-amber-50 dark:bg-amber-950 border-amber-200 text-amber-800 dark:text-amber-300"
                   : "bg-green-50 dark:bg-green-950 border-green-200 text-green-800 dark:text-green-300"
               }`}
             >
-              {a.tipo === "atencao" ? "⚠️ " : "✅ "}
-              {a.texto}
+              {a.tipo === "atencao" ? (
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+              )}
+              <span>{a.texto}</span>
             </div>
           ))}
         </div>

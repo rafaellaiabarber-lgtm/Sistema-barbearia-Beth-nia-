@@ -1,5 +1,6 @@
 "use client";
 
+import { PartyPopper } from "lucide-react";
 import { alternarAtivaCampanha, excluirCampanha } from "@/lib/actions/campanhas";
 import { itemCompleto, campanhaCompleta, type ItemProgresso } from "@/lib/campanhas";
 
@@ -31,7 +32,11 @@ export function CampanhaRow({
           <p className="font-semibold">
             {barbeiroNome}
             {titulo ? ` — ${titulo}` : ""}
-            {completa && ativa && <span className="ml-2 text-green-600 text-sm font-medium">🎉 Completa!</span>}
+            {completa && ativa && (
+              <span className="ml-2 inline-flex items-center gap-1 text-green-600 text-sm font-medium">
+                <PartyPopper className="w-3.5 h-3.5" /> Completa!
+              </span>
+            )}
           </p>
           <p className="text-neutral-500 dark:text-neutral-400 text-xs">
             criada em {criadoEm.toLocaleDateString("pt-BR")} {!ativa && "· encerrada"}

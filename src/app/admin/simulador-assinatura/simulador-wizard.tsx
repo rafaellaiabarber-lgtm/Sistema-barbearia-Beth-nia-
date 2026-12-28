@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import { Lock } from "lucide-react";
 import { formatarReais, reaisParaCentavos } from "@/lib/format";
 
 function paraNumero(valor: string): number {
@@ -316,8 +317,8 @@ export function SimuladorWizard({
               <div className="rounded-xl bg-neutral-50 dark:bg-neutral-800/60 p-4">
                 <div className="flex items-center justify-between mb-1">
                   <p className="text-sm text-neutral-500 dark:text-neutral-400">Faturamento do último mês</p>
-                  <span className="text-xs rounded-full bg-neutral-200 dark:bg-neutral-700 px-2 py-0.5 text-neutral-500 dark:text-neutral-400">
-                    🔒 calculado
+                  <span className="flex items-center gap-1 text-xs rounded-full bg-neutral-200 dark:bg-neutral-700 px-2 py-0.5 text-neutral-500 dark:text-neutral-400">
+                    <Lock className="w-3 h-3" /> calculado
                   </span>
                 </div>
                 <p className="text-neutral-400 dark:text-neutral-500 text-xs mb-2">

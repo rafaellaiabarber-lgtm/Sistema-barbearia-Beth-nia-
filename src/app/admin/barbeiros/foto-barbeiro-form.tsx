@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useEffect } from "react";
+import { Scissors } from "lucide-react";
 import { atualizarFotoBarbeiro, type BarbeiroState } from "@/lib/actions/barbeiros";
 
 const estadoInicial: BarbeiroState = {};
@@ -23,8 +24,8 @@ export function FotoBarbeiroForm({ barbeiroId, nome, fotoUrl }: { barbeiroId: st
         // eslint-disable-next-line @next/next/no-img-element
         <img src={fotoUrl} alt={nome} className="w-10 h-10 rounded-full object-cover" />
       ) : (
-        <div className="w-10 h-10 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-lg">
-          💈
+        <div className="w-10 h-10 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center">
+          <Scissors className="w-4 h-4 text-neutral-400" />
         </div>
       )}
       <form ref={formRef} action={formAction} className="flex items-center gap-2">
