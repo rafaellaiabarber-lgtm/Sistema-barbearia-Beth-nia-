@@ -5,17 +5,6 @@ import { atualizarLimiteDiasAgendamento, type LimiteDiasAgendamentoState } from 
 
 const estadoInicial: LimiteDiasAgendamentoState = {};
 
-const OPCOES_LIMITE = [
-  { valor: "3", label: "3 dias" },
-  { valor: "5", label: "5 dias" },
-  { valor: "7", label: "7 dias" },
-  { valor: "14", label: "14 dias (padrão)" },
-  { valor: "20", label: "20 dias" },
-  { valor: "30", label: "30 dias" },
-  { valor: "45", label: "45 dias" },
-  { valor: "60", label: "60 dias" },
-];
-
 export function LimiteDiasAgendamentoForm({ limiteDiasAgendamento }: { limiteDiasAgendamento: number | null }) {
   const [estado, formAction, pendente] = useActionState(atualizarLimiteDiasAgendamento, estadoInicial);
 
@@ -30,17 +19,16 @@ export function LimiteDiasAgendamentoForm({ limiteDiasAgendamento }: { limiteDia
         lançamentos manuais feitos por você na Agenda.
       </p>
 
-      <select
-        name="limiteDiasAgendamento"
-        defaultValue={limiteDiasAgendamento?.toString() ?? "14"}
-        className="w-full sm:w-64 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
-      >
-        {OPCOES_LIMITE.map((o) => (
-          <option key={o.valor} value={o.valor}>
-            {o.label}
-          </option>
-        ))}
-      </select>
+      <div className="flex items-center gap-2 w-full sm:w-64">
+        <input
+          type="number"
+          name="limiteDiasAgendamento"
+          min={1}
+          defaultValue={limiteDiasAgendamento ?? 14}
+          className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+        />
+        <span className="text-neutral-500 dark:text-neutral-400 text-sm shrink-0">dias</span>
+      </div>
 
       <button
         type="submit"
