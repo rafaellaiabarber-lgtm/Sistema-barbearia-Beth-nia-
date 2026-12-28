@@ -164,8 +164,11 @@ export async function corrigirComissaoAtendimentosCobertos(): Promise<CorrigirCo
 
 export type EditarComissaoServicoState = { erro?: string; sucesso?: boolean };
 
-// Deixa corrigir manualmente o valor base usado pra calcular a comissão de um serviço específico
-// dentro de um atendimento — útil pra ajustar casos que a correção automática não cobriu.
+// Corrige o valor de verdade cobrado por um serviço específico dentro de um atendimento já
+// concluído (ex: o barbeiro lançou errado ao fechar a comanda) — mexe no precoCentavos real (o
+// que aparece no financeiro/faturamento) e recalcula o total do atendimento, não só um número
+// escondido usado pra comissão. Como a comissão é calculada em cima desse mesmo preço quando não
+// há um precoComissaoCentavos manual, zera esse override pra ela seguir o valor corrigido.
 export async function editarComissaoServico(
   atendimentoServicoId: string,
   _prevState: EditarComissaoServicoState,
@@ -179,15 +182,34 @@ export async function editarComissaoServico(
     return { erro: "Informe um valor válido." };
   }
 
-  const atualizado = await prisma.atendimentoServico.updateMany({
+  const linha = await prisma.atendimentoServico.findFirst({
     where: { id: atendimentoServicoId, barbeariaId: session.barbeariaId },
-    data: { precoComissaoCentavos: valorCentavos },
+    include: { atendimento: { include: { servicos: true } } },
   });
-  if (atualizado.count === 0) return { erro: "Serviço não encontrado." };
+  if (!linha) return { erro: "Serviço não encontrado." };
+
+  const novoTotalCentavos = linha.atendimento.cobertoPorAssinatura
+    ? 0
+    : linha.atendimento.servicos.reduce(
+        (soma, s) => soma + (s.id === atendimentoServicoId ? valorCentavos : s.precoCentavos),
+        0
+      );
+
+  await prisma.$transaction([
+    prisma.atendimentoServico.update({
+      where: { id: atendimentoServicoId },
+      data: { precoCentavos: valorCentavos, precoComissaoCentavos: null },
+    }),
+    prisma.atendimento.update({
+      where: { id: linha.atendimentoId },
+      data: { precoTotalCentavos: novoTotalCentavos },
+    }),
+  ]);
 
   revalidarRelatorios();
   revalidatePath("/admin/metas");
   revalidatePath("/admin/gerente-virtual");
+  revalidatePath("/admin/comandas");
   return { sucesso: true };
 }
 
@@ -208,4 +230,51 @@ export async function buscarClientesPorNome(query: string): Promise<SugestaoClie
     take: 5,
   });
   return clientes.map((c) => ({ nome: c.nome, telefone: c.telefone as string }));
+}
+
+export type ComandaAtendimento = {
+  id: string;
+  concluidoEm: Date | null;
+  precoTotalCentavos: number;
+  cobertoPorAssinatura: boolean;
+  barbeiro: { nome: string; comissaoPercentual: number } | null;
+  servicos: {
+    id: string;
+    nomeSnapshot: string;
+    precoCentavos: number;
+    precoComissaoCentavos: number | null;
+    comissaoPercentual: number | null;
+  }[];
+};
+
+// Histórico de atendimentos concluídos de um cliente (buscado pelo telefone) — usado no módulo de
+// Comandas pra achar e corrigir o valor de um serviço lançado errado.
+export async function buscarAtendimentosDoCliente(telefone: string): Promise<ComandaAtendimento[]> {
+  const session = await requireSession(["ADMIN"]);
+
+  const cliente = await prisma.cliente.findUnique({
+    where: { barbeariaId_telefone: { barbeariaId: session.barbeariaId, telefone: normalizarTelefone(telefone) } },
+  });
+  if (!cliente) return [];
+
+  const atendimentos = await prisma.atendimento.findMany({
+    where: { barbeariaId: session.barbeariaId, clienteId: cliente.id, status: "CONCLUIDO" },
+    orderBy: { concluidoEm: "desc" },
+    include: { barbeiro: true, servicos: true },
+  });
+
+  return atendimentos.map((a) => ({
+    id: a.id,
+    concluidoEm: a.concluidoEm,
+    precoTotalCentavos: a.precoTotalCentavos,
+    cobertoPorAssinatura: a.cobertoPorAssinatura,
+    barbeiro: a.barbeiro ? { nome: a.barbeiro.nome, comissaoPercentual: a.barbeiro.comissaoPercentual } : null,
+    servicos: a.servicos.map((s) => ({
+      id: s.id,
+      nomeSnapshot: s.nomeSnapshot,
+      precoCentavos: s.precoCentavos,
+      precoComissaoCentavos: s.precoComissaoCentavos,
+      comissaoPercentual: s.comissaoPercentual,
+    })),
+  }));
 }

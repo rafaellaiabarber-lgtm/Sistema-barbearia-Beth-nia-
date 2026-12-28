@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { editarComissaoServico, type EditarComissaoServicoState } from "@/lib/actions/atendimentos";
 
 const estadoInicial: EditarComissaoServicoState = {};
@@ -8,13 +8,23 @@ const estadoInicial: EditarComissaoServicoState = {};
 export function EditarComissaoServico({
   atendimentoServicoId,
   valorAtualCentavos,
+  aoCorrigir,
 }: {
   atendimentoServicoId: string;
   valorAtualCentavos: number;
+  // Chamado quando a correção é salva com sucesso — usado por telas (ex. Comandas) que guardam os
+  // dados numa lista no estado do componente, e não seriam atualizadas sozinhas só pelo
+  // revalidatePath da Server Action.
+  aoCorrigir?: () => void;
 }) {
   const [aberto, setAberto] = useState(false);
   const acao = editarComissaoServico.bind(null, atendimentoServicoId);
   const [estado, formAction, pendente] = useActionState(acao, estadoInicial);
+
+  useEffect(() => {
+    if (estado.sucesso) aoCorrigir?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [estado]);
 
   if (estado.sucesso) {
     return <span className="text-green-600 dark:text-green-400 text-xs">Corrigido ✓</span>;
@@ -34,7 +44,7 @@ export function EditarComissaoServico({
 
   return (
     <form action={formAction} className="flex flex-wrap items-center gap-2">
-      <label className="text-xs text-neutral-500 dark:text-neutral-400">Valor base do serviço (R$)</label>
+      <label className="text-xs text-neutral-500 dark:text-neutral-400">Valor do serviço (R$)</label>
       <input
         name="valor"
         required

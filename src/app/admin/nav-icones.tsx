@@ -35,6 +35,7 @@ import {
   CalendarDays,
   Radar,
   Megaphone,
+  ScrollText,
   type LucideIcon,
 } from "lucide-react";
 
@@ -75,4 +76,5 @@ export const ICONES_NAV: Record<string, LucideIcon> = {
   agenda: CalendarDays,
   indicadores: Radar,
   marketing: Megaphone,
+  comandas: ScrollText,
 };
