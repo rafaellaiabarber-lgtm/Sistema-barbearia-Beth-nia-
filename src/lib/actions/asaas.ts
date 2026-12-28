@@ -24,12 +24,27 @@ function telefonesBatem(a: string | null, b: string | null): boolean {
 type AsaasCustomer = { id: string; name: string; phone: string | null; mobilePhone: string | null };
 type AsaasSubscription = { id: string; customer: string; value: number; status: string };
 
+// Traduz o código http (quando dá pra saber) numa dica mais específica do que só "deu erro" — pra
+// não precisar adivinhar o motivo sem acesso aos logs do servidor.
+function mensagemErroAsaas(e: unknown): string {
+  const match = e instanceof Error ? e.message.match(/^asaas_http_(\d+)$/) : null;
+  const status = match ? match[1] : null;
+  if (status === "401" || status === "403") return "código 401/403 — a chave de API não foi aceita";
+  if (status === "404") return "código 404 — endereço não encontrado";
+  if (status) return `código ${status}`;
+  return "falha de conexão";
+}
+
 async function chamarAsaas<T>(apiKey: string, ambiente: string | null, path: string): Promise<T> {
   const resposta = await fetch(`${baseUrlAsaas(ambiente)}${path}`, {
     headers: { access_token: apiKey },
   });
   if (!resposta.ok) {
-    throw new Error(`Asaas respondeu ${resposta.status} em ${path}`);
+    const corpo = await resposta.text().catch(() => "");
+    // Mensagem detalhada (status + corpo da resposta do Asaas) pra conseguir diagnosticar sem
+    // precisar adivinhar — fica só no log do servidor, a tela mostra uma versão resumida.
+    console.error(`[asaas] ${resposta.status} em ${path}: ${corpo.slice(0, 500)}`);
+    throw new Error(`asaas_http_${resposta.status}`);
   }
   return resposta.json() as Promise<T>;
 }
@@ -99,8 +114,8 @@ export async function buscarCandidatosImportacaoAsaas(): Promise<BuscarCandidato
   let assinaturasAsaas: AsaasSubscription[];
   try {
     assinaturasAsaas = await listarAssinaturasAtivasAsaas(barbearia.asaasApiKey, barbearia.asaasAmbiente);
-  } catch {
-    return { erro: "Não consegui buscar as assinaturas no Asaas. Confira se a chave de API está certa e tente de novo." };
+  } catch (e) {
+    return { erro: `Não consegui buscar as assinaturas no Asaas (${mensagemErroAsaas(e)}). Confira a chave de API e tente de novo.` };
   }
 
   const jaVinculadosIds = new Set(
@@ -121,8 +136,8 @@ export async function buscarCandidatosImportacaoAsaas(): Promise<BuscarCandidato
       barbearia.asaasAmbiente,
       [...new Set(pendentes.map((a) => a.customer))]
     );
-  } catch {
-    return { erro: "Não consegui buscar os dados dos clientes no Asaas. Tenta de novo em alguns instantes." };
+  } catch (e) {
+    return { erro: `Não consegui buscar os dados dos clientes no Asaas (${mensagemErroAsaas(e)}). Tenta de novo em alguns instantes.` };
   }
 
   const [clientesLocais, assinaturasLocaisSemVinculo] = await Promise.all([
