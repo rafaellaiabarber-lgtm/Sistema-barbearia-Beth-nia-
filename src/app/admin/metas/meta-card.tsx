@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { PartyPopper } from "lucide-react";
 import type { Servico, Produto } from "@prisma/client";
 import { salvarMeta, excluirMeta, alternarAtivaMeta, type MetaState } from "@/lib/actions/metas";
 import {
@@ -231,10 +232,13 @@ export function MetaCard({
           style={{ width: `${percentualAteProximo}%` }}
         />
       </div>
-      <p className="text-xs text-neutral-500 dark:text-neutral-400">
-        Atual: {formatarValorMeta(tipo, valorAtual)}
-        {proximo && ` · faltam ${formatarValorMeta(tipo, Math.max(proximo.valorAlvo - valorAtual, 0))} para ${proximo.nome}`}
-        {!proximo && atual && " · todos os níveis atingidos! 🎉"}
+      <p className="text-xs text-neutral-500 dark:text-neutral-400 flex items-center gap-1 flex-wrap">
+        <span>
+          Atual: {formatarValorMeta(tipo, valorAtual)}
+          {proximo && ` · faltam ${formatarValorMeta(tipo, Math.max(proximo.valorAlvo - valorAtual, 0))} para ${proximo.nome}`}
+          {!proximo && atual && " · todos os níveis atingidos!"}
+        </span>
+        {!proximo && atual && <PartyPopper className="w-3.5 h-3.5 shrink-0" />}
       </p>
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, MessageCircle, ChevronDown, ChevronRight } from "lucide-react";
+import { Search, MessageCircle, ChevronDown, ChevronRight, AlertTriangle } from "lucide-react";
 import { formatarReais, linkWhatsApp } from "@/lib/format";
 import { formatarCompetencia } from "@/lib/assinaturas";
 import {
@@ -215,8 +215,8 @@ export function ListaAssinaturas({
                     <EditarVencimento assinaturaId={a.id} diaAtual={a.diaVencimento} />
                     {a.situacaoAcesso !== "LIBERADO" ? (
                       <form action={liberarAcessoAssinatura.bind(null, a.id)}>
-                        <button className="rounded-lg bg-red-50 dark:bg-red-950 text-red-700 border border-red-200 px-3 py-1.5 text-sm font-medium">
-                          ⚠ {a.situacaoAcesso === "BLOQUEADO" ? "Bloqueado" : "Suspenso"} — liberar
+                        <button className="flex items-center gap-1.5 rounded-lg bg-red-50 dark:bg-red-950 text-red-700 border border-red-200 px-3 py-1.5 text-sm font-medium">
+                          <AlertTriangle className="w-3.5 h-3.5" /> {a.situacaoAcesso === "BLOQUEADO" ? "Bloqueado" : "Suspenso"} — liberar
                         </button>
                       </form>
                     ) : (

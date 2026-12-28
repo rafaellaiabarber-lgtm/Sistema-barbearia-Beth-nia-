@@ -1,3 +1,4 @@
+import { PartyPopper } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { formatarReais } from "@/lib/format";
@@ -542,8 +543,9 @@ export default async function ComissoesPage({
         vendidos nenhuma vez — bom parâmetro pra ver onde a equipe pode oferecer mais.
       </p>
       {servicosSemVenda.length === 0 && produtosSemVenda.length === 0 ? (
-        <p className="text-neutral-400 dark:text-neutral-500 text-sm">
-          Todos os serviços e produtos ativos tiveram pelo menos uma venda no período. 🎉
+        <p className="text-neutral-400 dark:text-neutral-500 text-sm flex items-center gap-1.5">
+          <PartyPopper className="w-4 h-4 shrink-0" /> Todos os serviços e produtos ativos tiveram pelo menos uma venda
+          no período.
         </p>
       ) : (
         <div className="flex flex-wrap gap-2">

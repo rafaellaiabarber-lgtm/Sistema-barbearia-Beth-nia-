@@ -1,3 +1,4 @@
+import { X, Trash2, Ban } from "lucide-react";
 import { iniciarAgendamento, excluirBloqueioAgenda, apagarAgendamento, alterarDuracaoAgendamento } from "@/lib/actions/agenda";
 import { cancelarAtendimento } from "@/lib/actions/fila";
 
@@ -88,9 +89,9 @@ function BlocoAgendamentoView({ bloco, readOnly }: { bloco: BlocoAgendamento; re
               <button
                 type="submit"
                 title="Cancelar"
-                className="w-4 h-4 flex items-center justify-center rounded bg-neutral-300 hover:bg-red-500 hover:text-white text-neutral-600 dark:bg-neutral-700 text-[9px] leading-none"
+                className="w-4 h-4 flex items-center justify-center rounded bg-neutral-300 hover:bg-red-500 hover:text-white text-neutral-600 dark:bg-neutral-700"
               >
-                ✕
+                <X className="w-2.5 h-2.5" strokeWidth={3} />
               </button>
             </form>
           </span>
@@ -136,9 +137,9 @@ function BlocoAgendamentoView({ bloco, readOnly }: { bloco: BlocoAgendamento; re
               <form action={apagarAgendamento.bind(null, bloco.id)}>
                 <button
                   type="submit"
-                  className="w-full rounded border border-red-300 dark:border-red-800 text-red-600 dark:text-red-400 text-[10px] font-medium py-1 hover:bg-red-50 dark:hover:bg-red-950"
+                  className="w-full flex items-center justify-center gap-1 rounded border border-red-300 dark:border-red-800 text-red-600 dark:text-red-400 text-[10px] font-medium py-1 hover:bg-red-50 dark:hover:bg-red-950"
                 >
-                  🗑 Apagar
+                  <Trash2 className="w-3 h-3" /> Apagar
                 </button>
               </form>
             )}
@@ -162,17 +163,17 @@ function BlocoBloqueioView({ bloco, readOnly }: { bloco: BlocoBloqueio; readOnly
       title={`Bloqueado${bloco.motivo ? " — " + bloco.motivo : ""}`}
     >
       <div className="flex items-center justify-between gap-1">
-        <span className="text-[10px] font-semibold text-neutral-500 dark:text-neutral-400 truncate">
-          🚫 {bloco.motivo || "Bloqueado"}
+        <span className="flex items-center gap-1 text-[10px] font-semibold text-neutral-500 dark:text-neutral-400 truncate">
+          <Ban className="w-2.5 h-2.5 shrink-0" /> {bloco.motivo || "Bloqueado"}
         </span>
         {!readOnly && (
           <form action={excluirBloqueioAgenda.bind(null, bloco.id)}>
             <button
               type="submit"
               title="Remover bloqueio"
-              className="w-4 h-4 flex items-center justify-center rounded bg-neutral-300 hover:bg-red-500 hover:text-white text-neutral-600 dark:bg-neutral-700 text-[9px] leading-none shrink-0"
+              className="w-4 h-4 flex items-center justify-center rounded bg-neutral-300 hover:bg-red-500 hover:text-white text-neutral-600 dark:bg-neutral-700 shrink-0"
             >
-              ✕
+              <X className="w-2.5 h-2.5" strokeWidth={3} />
             </button>
           </form>
         )}

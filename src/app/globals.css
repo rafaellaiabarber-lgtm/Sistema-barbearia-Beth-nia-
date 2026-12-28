@@ -34,6 +34,42 @@ body {
 }
 
 /*
+ * Acabamento visual consistente no sistema inteiro: resposta tátil ao clicar (em vez de clique
+ * "seco", sem feedback) e foco de campo na cor de destaque do tema, em vez do contorno azul padrão
+ * do navegador. Aplicado globalmente pra não precisar repetir classe por classe em cada tela.
+ */
+button:not(:disabled),
+a {
+  transition:
+    transform 0.12s ease,
+    filter 0.12s ease,
+    opacity 0.12s ease,
+    border-color 0.12s ease,
+    background-color 0.12s ease;
+}
+
+button:not(:disabled):active,
+a:active {
+  transform: scale(0.97);
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  transition:
+    border-color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--color-orange-500);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-orange-500) 25%, transparent);
+}
+
+/*
  * Tema de cor — troca só a cor de destaque (hoje laranja em tudo: botões, ícones, links, cards
  * ativos), mantendo o resto do visual igual. Laranja é o padrão, sem precisar de override. Os
  * outros dois sobrescrevem as variáveis que o Tailwind já usa pra gerar as classes orange-*, então

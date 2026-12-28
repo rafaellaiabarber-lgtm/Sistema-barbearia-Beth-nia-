@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FileBarChart2 } from "lucide-react";
 import { formatarReais } from "@/lib/format";
 
 type ItemComparativo = {
@@ -180,9 +181,15 @@ export function ExportarRelatorioDetalhadoButton({
       type="button"
       onClick={exportarPdf}
       disabled={gerandoPdf}
-      className="rounded-lg bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-60 border border-neutral-300 dark:border-neutral-600 text-sm font-medium px-4 py-2"
+      className="flex items-center gap-1.5 rounded-lg bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-60 border border-neutral-300 dark:border-neutral-600 text-sm font-medium px-4 py-2"
     >
-      {gerandoPdf ? "Gerando..." : "📊 Baixar relatório detalhado por barbeiro"}
+      {gerandoPdf ? (
+        "Gerando..."
+      ) : (
+        <>
+          <FileBarChart2 className="w-4 h-4" /> Baixar relatório detalhado por barbeiro
+        </>
+      )}
     </button>
   );
 }
