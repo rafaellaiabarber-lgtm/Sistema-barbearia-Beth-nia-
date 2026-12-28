@@ -109,32 +109,37 @@ enum CategoriaServico {
 
 // Cada barbearia é um tenant isolado do sistema.
 model Barbearia {
-  id                            String    @id @default(cuid())
-  slug                          String    @unique
-  nome                          String
-  cnpj                          String?
-  endereco                      String?
-  ativa                         Boolean   @default(true)
+  id                             String    @id @default(cuid())
+  slug                           String    @unique
+  nome                           String
+  cnpj                           String?
+  endereco                       String?
+  ativa                          Boolean   @default(true)
   // Integração com o Asaas: o sistema só ESCUTA os avisos de pagamento (o admin continua criando
   // a cobrança direto no Asaas) — por isso só guarda a chave (pra validar/consultar, se precisar
   // no futuro) e o token do webhook (pra confirmar que quem chamou o endpoint foi o Asaas mesmo).
-  asaasAmbiente                 String? // "SANDBOX" ou "PRODUCAO"
-  asaasApiKey                   String?
-  asaasWebhookToken             String?
+  asaasAmbiente                  String? // "SANDBOX" ou "PRODUCAO"
+  asaasApiKey                    String?
+  asaasWebhookToken              String?
   // Penalidade por cancelar em cima da hora (ou não aparecer) — ver cancelarAtendimento. Null em
   // qualquer um dos dois = recurso desligado (comportamento de hoje, sem penalidade nenhuma).
-  toleranciaCancelamentoMinutos Int?
-  duracaoPenalidadeHoras        Int?
+  toleranciaCancelamentoMinutos  Int?
+  duracaoPenalidadeHoras         Int?
   // Até quantos dias no futuro o cliente avulso (pelo link público) pode marcar horário. Null =
   // usa o padrão de 14 dias (ver proximosDias em agenda-wizard.tsx e criarAgendamento em agenda.ts).
-  limiteDiasAgendamento         Int?
+  limiteDiasAgendamento          Int?
+  // Impede o cliente avulso de empilhar vários agendamentos de uma vez (pelo link público): com
+  // isso configurado, ele só consegue marcar um novo horário depois que o atendimento agendado
+  // anterior for concluído, e só depois de passar esse tanto de dias desde essa conclusão. Null =
+  // recurso desligado (comportamento de hoje, sem restrição nenhuma). Ver criarAgendamento.
+  intervaloMinimoAgendamentoDias Int?
   // Data de vencimento do acesso (cadastro pago fora do sistema). Nula pra
   // barbearias sem vencimento (a própria barbearia do dono da plataforma).
   // Passada essa data, o acesso é desativado automaticamente.
-  validaAte                     DateTime?
+  validaAte                      DateTime?
   // Quando o responsável aceitou os Termos de Uso e a Política de Privacidade no cadastro.
-  termosAceitosEm               DateTime?
-  criadoEm                      DateTime  @default(now())
+  termosAceitosEm                DateTime?
+  criadoEm                       DateTime  @default(now())
 
   usuarios                    Usuario[]
   barbeiros                   Barbeiro[]
