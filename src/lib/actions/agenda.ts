@@ -35,6 +35,41 @@ async function assinaturaBloqueiaAutoagendamento(barbeariaId: string, clienteId:
   return null;
 }
 
+// Impede o cliente avulso de empilhar vários agendamentos de uma vez (pelo link público): só
+// libera marcar um novo depois que o agendamento pendente anterior for concluído, e só depois de
+// passar intervaloMinimoAgendamentoDias desde essa conclusão. Configurado em Barbearia (ver
+// agenda-configuracoes). Só vale pro autoagendamento — o admin ainda pode lançar manualmente.
+async function intervaloBloqueiaAutoagendamento(
+  barbeariaId: string,
+  clienteId: string,
+  intervaloMinimoAgendamentoDias: number
+): Promise<string | null> {
+  const pendente = await prisma.atendimento.findFirst({
+    where: {
+      barbeariaId,
+      clienteId,
+      status: { in: ["AGUARDANDO", "EM_ATENDIMENTO"] },
+      horarioAgendado: { not: null },
+    },
+  });
+  if (pendente) {
+    return "Você já tem um agendamento marcado — espere ele acontecer antes de marcar outro, ou fale com a barbearia.";
+  }
+
+  const ultimoConcluido = await prisma.atendimento.findFirst({
+    where: { barbeariaId, clienteId, status: "CONCLUIDO", concluidoEm: { not: null } },
+    orderBy: { concluidoEm: "desc" },
+  });
+  if (ultimoConcluido?.concluidoEm) {
+    const liberadoEm = ultimoConcluido.concluidoEm.getTime() + intervaloMinimoAgendamentoDias * 24 * 60 * 60 * 1000;
+    if (Date.now() < liberadoEm) {
+      return `Só é possível marcar um novo agendamento ${intervaloMinimoAgendamentoDias} dia(s) depois do seu último atendimento.`;
+    }
+  }
+
+  return null;
+}
+
 function parseDataLocal(dataISO: string): Date | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dataISO)) return null;
   const [ano, mes, dia] = dataISO.split("-").map(Number);
@@ -320,6 +355,15 @@ export async function criarAgendamento(_prevState: AgendarState, formData: FormD
     });
     if (bloqueadoComEsseBarbeiro) {
       return { erro: "Não é possível agendar com esse profissional — escolha outro, por favor." };
+    }
+
+    if (barbearia.intervaloMinimoAgendamentoDias !== null) {
+      const motivoIntervalo = await intervaloBloqueiaAutoagendamento(
+        barbearia.id,
+        clienteExistente.id,
+        barbearia.intervaloMinimoAgendamentoDias
+      );
+      if (motivoIntervalo) return { erro: motivoIntervalo };
     }
   }
 

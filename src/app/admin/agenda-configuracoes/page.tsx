@@ -8,6 +8,7 @@ import { BloqueioRow } from "../../(barbeiro)/meus-horarios-bloqueados/bloqueio-
 import { EnderecoBarbeariaForm } from "./endereco-barbearia-form";
 import { ToleranciaPenalidadeForm } from "./tolerancia-penalidade-form";
 import { LimiteDiasAgendamentoForm } from "./limite-dias-agendamento-form";
+import { IntervaloMinimoAgendamentoForm } from "./intervalo-minimo-agendamento-form";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,7 @@ export default async function AgendaConfiguracoesPage() {
         toleranciaCancelamentoMinutos: true,
         duracaoPenalidadeHoras: true,
         limiteDiasAgendamento: true,
+        intervaloMinimoAgendamentoDias: true,
       },
     }),
   ]);
@@ -61,6 +63,10 @@ export default async function AgendaConfiguracoesPage() {
       />
 
       <LimiteDiasAgendamentoForm limiteDiasAgendamento={barbearia?.limiteDiasAgendamento ?? null} />
+
+      <IntervaloMinimoAgendamentoForm
+        intervaloMinimoAgendamentoDias={barbearia?.intervaloMinimoAgendamentoDias ?? null}
+      />
 
       <h2 className="text-lg font-semibold mb-1">Duração de cada serviço</h2>
       <p className="text-neutral-400 dark:text-neutral-500 text-xs mb-3">

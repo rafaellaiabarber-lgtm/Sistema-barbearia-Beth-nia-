@@ -66,3 +66,29 @@ export async function atualizarLimiteDiasAgendamento(
   revalidatePath("/admin/agenda-configuracoes");
   return { sucesso: true };
 }
+
+export type IntervaloMinimoAgendamentoState = { erro?: string; sucesso?: boolean };
+
+export async function atualizarIntervaloMinimoAgendamento(
+  _prevState: IntervaloMinimoAgendamentoState,
+  formData: FormData
+): Promise<IntervaloMinimoAgendamentoState> {
+  const session = await requireSession(["ADMIN"]);
+
+  const intervaloRaw = String(formData.get("intervaloMinimoAgendamentoDias") ?? "").trim();
+  const intervaloMinimoAgendamentoDias = intervaloRaw ? Math.round(Number(intervaloRaw)) : null;
+  if (
+    intervaloMinimoAgendamentoDias !== null &&
+    (!Number.isFinite(intervaloMinimoAgendamentoDias) || intervaloMinimoAgendamentoDias < 0)
+  ) {
+    return { erro: "Informe um número de dias válido (0 ou mais)." };
+  }
+
+  await prisma.barbearia.update({
+    where: { id: session.barbeariaId },
+    data: { intervaloMinimoAgendamentoDias },
+  });
+
+  revalidatePath("/admin/agenda-configuracoes");
+  return { sucesso: true };
+}
