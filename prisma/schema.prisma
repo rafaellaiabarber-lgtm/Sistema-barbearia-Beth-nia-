@@ -125,6 +125,9 @@ model Barbearia {
   // qualquer um dos dois = recurso desligado (comportamento de hoje, sem penalidade nenhuma).
   toleranciaCancelamentoMinutos Int?
   duracaoPenalidadeHoras        Int?
+  // Até quantos dias no futuro o cliente avulso (pelo link público) pode marcar horário. Null =
+  // usa o padrão de 14 dias (ver proximosDias em agenda-wizard.tsx e criarAgendamento em agenda.ts).
+  limiteDiasAgendamento         Int?
   // Data de vencimento do acesso (cadastro pago fora do sistema). Nula pra
   // barbearias sem vencimento (a própria barbearia do dono da plataforma).
   // Passada essa data, o acesso é desativado automaticamente.

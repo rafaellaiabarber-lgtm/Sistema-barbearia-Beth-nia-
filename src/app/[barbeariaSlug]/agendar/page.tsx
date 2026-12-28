@@ -77,6 +77,7 @@ export default async function AgendarPage({ params }: { params: Promise<{ barbea
           : "ADICIONAL") as "TRADICIONAL" | "ADICIONAL" | "CLUBE",
     })),
     vapidPublicKey: process.env.VAPID_PUBLIC_KEY ?? null,
+    limiteDiasAgendamento: barbearia.limiteDiasAgendamento,
   };
 
   const mostrarClube = configuracaoClube?.ativo && planosAtivos.length > 0;

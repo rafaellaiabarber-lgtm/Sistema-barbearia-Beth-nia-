@@ -101,6 +101,7 @@ export type AgendaWizardProps = {
   telefoneInicial?: string;
   nomeInicial?: string | null;
   assinaturaInfo?: InfoAssinaturaCliente | null;
+  limiteDiasAgendamento?: number | null;
 };
 
 export function AgendaWizard({
@@ -114,6 +115,7 @@ export function AgendaWizard({
   telefoneInicial,
   nomeInicial,
   assinaturaInfo,
+  limiteDiasAgendamento,
 }: AgendaWizardProps) {
   // Pergunta o telefone já no começo (antes de escolher o barbeiro) sempre que ele ainda não veio
   // pronto por fora (ex. o ClubGate, quando o clube tá ativo, já pergunta antes de montar o wizard)
@@ -199,7 +201,7 @@ export function AgendaWizard({
   const duracaoTotalMinutos = servicosSelecionados.reduce((s, srv) => s + srv.duracaoMinutos, 0);
   const nomesServicosSelecionados = servicosSelecionados.map((s) => s.nome).join(" + ");
   const barbeiro = barbeiros.find((b) => b.id === barbeiroId) ?? null;
-  const dias = proximosDias(14);
+  const dias = proximosDias(limiteDiasAgendamento ?? 14);
 
   type Etapa = "telefone" | "servico" | "data" | "dados";
   const todasEtapas: Etapa[] = mostrarEtapaTelefone

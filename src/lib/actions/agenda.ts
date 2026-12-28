@@ -294,6 +294,14 @@ export async function criarAgendamento(_prevState: AgendarState, formData: FormD
   if (!barbearia || !(await barbeariaEstaAtiva(barbearia))) return { erro: "Barbearia não encontrada." };
   setCurrentBarbearia(barbearia.id);
 
+  // Defesa em profundidade do limite de dias mostrado no "Qual dia?" do wizard — rejeita aqui
+  // também, caso alguém monte a requisição direto pulando a tela.
+  const limiteDias = barbearia.limiteDiasAgendamento ?? 14;
+  const fimJanela = new Date(fimDoDiaBrasilia(new Date()).getTime() + (limiteDias - 1) * 24 * 60 * 60 * 1000);
+  if (horario.getTime() > fimJanela.getTime()) {
+    return { erro: `Só é possível agendar com até ${limiteDias} dia(s) de antecedência — escolha uma data mais próxima.` };
+  }
+
   const clienteExistente = await prisma.cliente.findUnique({
     where: { barbeariaId_telefone: { barbeariaId: barbearia.id, telefone } },
   });

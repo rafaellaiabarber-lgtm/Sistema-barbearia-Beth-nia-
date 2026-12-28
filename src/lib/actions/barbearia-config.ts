@@ -43,3 +43,23 @@ export async function atualizarToleranciaPenalidade(
   revalidatePath("/admin/agenda-configuracoes");
   return { sucesso: true };
 }
+
+export type LimiteDiasAgendamentoState = { erro?: string; sucesso?: boolean };
+
+export async function atualizarLimiteDiasAgendamento(
+  _prevState: LimiteDiasAgendamentoState,
+  formData: FormData
+): Promise<LimiteDiasAgendamentoState> {
+  const session = await requireSession(["ADMIN"]);
+
+  const limiteRaw = String(formData.get("limiteDiasAgendamento") ?? "");
+  const limiteDiasAgendamento = limiteRaw ? Number(limiteRaw) : null;
+
+  await prisma.barbearia.update({
+    where: { id: session.barbeariaId },
+    data: { limiteDiasAgendamento },
+  });
+
+  revalidatePath("/admin/agenda-configuracoes");
+  return { sucesso: true };
+}
