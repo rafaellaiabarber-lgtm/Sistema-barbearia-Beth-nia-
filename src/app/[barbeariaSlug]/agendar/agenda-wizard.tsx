@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { Zap, Scissors, Check, CalendarPlus, Bell, PartyPopper, MapPin } from "lucide-react";
 import { buscarSlotsTodosBarbeiros, criarAgendamento, type AgendarState, type SlotsBarbeiro } from "@/lib/actions/agenda";
 import { enviarConfirmacaoAgendamentoPush } from "@/lib/actions/push";
 import { formatarReais, aplicarMascaraTelefone } from "@/lib/format";
@@ -256,8 +257,9 @@ export function AgendaWizard({
     const dataHoraAgendada = slotSelecionado ? new Date(slotSelecionado) : null;
     return (
       <div className="w-full max-w-sm text-center">
-        <div className="bg-[var(--cor-app)] rounded-2xl p-6">
-          <p className="text-[var(--cor-app-texto)] font-bold text-xl mb-3">Agendamento realizado com sucesso! 🎉</p>
+        <div className="bg-[var(--cor-app)] rounded-2xl p-6 shadow-xl shadow-[var(--cor-app)]/20">
+          <PartyPopper className="w-9 h-9 text-[var(--cor-app-texto)] mx-auto mb-2" />
+          <p className="text-[var(--cor-app-texto)] font-bold text-xl mb-3">Agendamento realizado com sucesso!</p>
           <div className="bg-[var(--cor-app-texto)]/10 rounded-xl p-3 text-left space-y-1 mb-3">
             <p className="text-[var(--cor-app-texto)] text-sm">
               <span className="font-semibold">Profissional:</span> {barbeiro?.nome}
@@ -276,7 +278,11 @@ export function AgendaWizard({
                 })}
               </p>
             )}
-            {barbeariaEndereco && <p className="text-[var(--cor-app-texto)]/70 text-xs">📍 {barbeariaEndereco}</p>}
+            {barbeariaEndereco && (
+              <p className="text-[var(--cor-app-texto)]/70 text-xs flex items-center gap-1">
+                <MapPin className="w-3.5 h-3.5 shrink-0" /> {barbeariaEndereco}
+              </p>
+            )}
           </div>
           <p className="text-[var(--cor-app-texto)]/70 text-xs">Chegue uns minutinhos antes do horário. Até lá!</p>
         </div>
@@ -292,9 +298,9 @@ export function AgendaWizard({
                 local: barbeariaEndereco,
               })
             }
-            className="w-full mt-4 rounded-xl bg-neutral-900 border border-neutral-700 hover:border-[var(--cor-app)] text-white font-semibold px-4 py-3"
+            className="w-full mt-4 flex items-center justify-center gap-2 rounded-xl bg-neutral-900 border border-neutral-700 hover:border-neutral-500 text-white font-semibold px-4 py-3 transition-all active:scale-[0.98]"
           >
-            📅 Adicionar ao calendário
+            <CalendarPlus className="w-4 h-4" /> Adicionar ao calendário
           </button>
         )}
 
@@ -304,13 +310,17 @@ export function AgendaWizard({
               <button
                 type="button"
                 onClick={ativarNotificacao}
-                className="w-full rounded-xl bg-neutral-900 border border-neutral-700 hover:border-[var(--cor-app)] text-white font-semibold px-4 py-3"
+                className="w-full flex items-center justify-center gap-2 rounded-xl bg-neutral-900 border border-neutral-700 hover:border-neutral-500 text-white font-semibold px-4 py-3 transition-all active:scale-[0.98]"
               >
-                🔔 Avisar desse agendamento no navegador
+                <Bell className="w-4 h-4" /> Avisar desse agendamento no navegador
               </button>
             )}
             {statusNotificacao === "pedindo" && <p className="text-neutral-400 text-sm">Pedindo permissão...</p>}
-            {statusNotificacao === "ativada" && <p className="text-[var(--cor-app)] text-sm font-medium">Notificação enviada! 🔔</p>}
+            {statusNotificacao === "ativada" && (
+              <p className="text-[var(--cor-app)] text-sm font-medium flex items-center justify-center gap-1.5">
+                <Bell className="w-4 h-4" /> Notificação enviada!
+              </p>
+            )}
             {statusNotificacao === "negada" && (
               <p className="text-neutral-400 text-xs">
                 Notificação bloqueada pelo navegador — pode ativar depois nas configurações do site, se quiser.
@@ -332,13 +342,15 @@ export function AgendaWizard({
         <img src={logoUrl} alt={barbeariaNome} className="h-16 object-contain mb-2" />
       )}
       <p className="text-neutral-400 text-sm mb-1">Agendar horário em</p>
-      <h1 className="text-white text-2xl font-bold mb-6">{barbeariaNome}</h1>
+      <h1 className="text-white text-2xl font-extrabold tracking-tight mb-6">{barbeariaNome}</h1>
 
       <div className="flex items-center gap-1.5 mb-6">
         {todasEtapas.map((e, i) => (
           <div
             key={e}
-            className={`h-1.5 rounded-full ${i <= todasEtapas.indexOf(etapa) ? "bg-[var(--cor-app)]" : "bg-neutral-700"} w-8`}
+            className={`h-1.5 rounded-full transition-colors duration-300 ${
+              i <= todasEtapas.indexOf(etapa) ? "bg-[var(--cor-app)]" : "bg-neutral-800"
+            } w-8`}
           />
         ))}
       </div>
@@ -352,12 +364,12 @@ export function AgendaWizard({
               onChange={(e) => setTelefoneGateValor(aplicarMascaraTelefone(e.target.value))}
               inputMode="numeric"
               placeholder="Seu telefone (WhatsApp)"
-              className="w-full rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder:text-neutral-500 px-4 py-3 text-center"
+              className="w-full rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder:text-neutral-500 px-4 py-3 text-center transition-colors focus:border-[var(--cor-app)] focus:outline-none"
             />
             <button
               type="submit"
               disabled={telefoneGateVerificando}
-              className="w-full rounded-xl bg-[var(--cor-app)] hover:brightness-110 disabled:opacity-60 text-[var(--cor-app-texto)] font-bold py-3"
+              className="w-full rounded-xl bg-[var(--cor-app)] hover:brightness-110 disabled:opacity-60 text-[var(--cor-app-texto)] font-bold py-3 shadow-lg shadow-[var(--cor-app)]/20 transition-all active:scale-[0.97]"
             >
               {telefoneGateVerificando ? "Verificando..." : "Continuar"}
             </button>
@@ -396,19 +408,19 @@ export function AgendaWizard({
                       <button
                         key={s.id}
                         onClick={() => alternarServico(s.id)}
-                        className={`w-full flex items-center justify-between rounded-xl border px-4 py-3 text-left ${
+                        className={`w-full flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-all active:scale-[0.98] ${
                           selecionado
-                            ? "bg-[var(--cor-app)]/10 border-[var(--cor-app)] text-white"
-                            : "bg-neutral-900 border-neutral-700 hover:border-[var(--cor-app)] text-white"
+                            ? "bg-[var(--cor-app)]/10 border-[var(--cor-app)] text-white shadow-sm shadow-[var(--cor-app)]/10"
+                            : "bg-neutral-900 border-neutral-700 hover:border-neutral-500 text-white"
                         }`}
                       >
                         <span className="flex items-center gap-2">
                           <span
-                            className={`w-5 h-5 rounded-md border flex items-center justify-center text-xs shrink-0 ${
+                            className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
                               selecionado ? "bg-[var(--cor-app)] border-[var(--cor-app)] text-[var(--cor-app-texto)]" : "border-neutral-600"
                             }`}
                           >
-                            {selecionado && "✓"}
+                            {selecionado && <Check className="w-3.5 h-3.5" strokeWidth={3} />}
                           </span>
                           {s.nome}
                         </span>
@@ -434,7 +446,7 @@ export function AgendaWizard({
               type="button"
               onClick={() => setEtapa("data")}
               disabled={servicoIds.length === 0}
-              className="w-full rounded-xl bg-[var(--cor-app)] hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed text-[var(--cor-app-texto)] font-bold py-3 mt-3"
+              className="w-full rounded-xl bg-[var(--cor-app)] hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed text-[var(--cor-app-texto)] font-bold py-3 mt-3 shadow-lg shadow-[var(--cor-app)]/20 transition-all active:scale-[0.97]"
             >
               {servicoIds.length === 0
                 ? "Escolha pelo menos 1 serviço"
@@ -452,8 +464,10 @@ export function AgendaWizard({
               <button
                 key={d.chave}
                 onClick={() => setDiaSelecionado(d.chave)}
-                className={`shrink-0 rounded-lg px-3 py-2 text-xs font-medium whitespace-nowrap ${
-                  diaSelecionado === d.chave ? "bg-[var(--cor-app)] text-[var(--cor-app-texto)]" : "bg-neutral-900 border border-neutral-700 text-white"
+                className={`shrink-0 rounded-lg px-3 py-2 text-xs font-medium whitespace-nowrap transition-all active:scale-[0.96] ${
+                  diaSelecionado === d.chave
+                    ? "bg-[var(--cor-app)] text-[var(--cor-app-texto)] shadow-sm shadow-[var(--cor-app)]/20"
+                    : "bg-neutral-900 border border-neutral-700 hover:border-neutral-500 text-white"
                 }`}
               >
                 {d.label}
@@ -469,12 +483,14 @@ export function AgendaWizard({
                 setBarbeiroId(null);
                 setSlotSelecionado(null);
               }}
-              className={`shrink-0 w-24 flex flex-col items-center gap-1.5 rounded-xl px-2 py-3 ${
-                semPreferencia ? "bg-[var(--cor-app)] text-[var(--cor-app-texto)]" : "bg-neutral-900 border border-neutral-700 text-white"
+              className={`shrink-0 w-24 flex flex-col items-center gap-1.5 rounded-xl px-2 py-3 transition-all active:scale-[0.97] ${
+                semPreferencia
+                  ? "bg-[var(--cor-app)] text-[var(--cor-app-texto)] shadow-sm shadow-[var(--cor-app)]/20"
+                  : "bg-neutral-900 border border-neutral-700 hover:border-neutral-500 text-white"
               }`}
             >
-              <span className="w-20 h-20 rounded-lg bg-neutral-800 flex items-center justify-center text-3xl shrink-0">
-                ⚡
+              <span className="w-20 h-20 rounded-lg bg-neutral-800 flex items-center justify-center shrink-0">
+                <Zap className="w-8 h-8" />
               </span>
               <span className="text-xs font-medium text-center leading-tight">Sem preferência</span>
             </button>
@@ -486,18 +502,18 @@ export function AgendaWizard({
                   setBarbeiroId(b.id);
                   setSlotSelecionado(null);
                 }}
-                className={`shrink-0 w-24 flex flex-col items-center gap-1.5 rounded-xl px-2 py-3 ${
+                className={`shrink-0 w-24 flex flex-col items-center gap-1.5 rounded-xl px-2 py-3 transition-all active:scale-[0.97] ${
                   !semPreferencia && barbeiroId === b.id
-                    ? "bg-[var(--cor-app)] text-[var(--cor-app-texto)]"
-                    : "bg-neutral-900 border border-neutral-700 text-white"
+                    ? "bg-[var(--cor-app)] text-[var(--cor-app-texto)] shadow-sm shadow-[var(--cor-app)]/20"
+                    : "bg-neutral-900 border border-neutral-700 hover:border-neutral-500 text-white"
                 }`}
               >
                 {b.fotoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={b.fotoUrl} alt={b.nome} className="w-20 h-20 rounded-lg object-cover shrink-0" />
                 ) : (
-                  <span className="w-20 h-20 rounded-lg bg-neutral-800 flex items-center justify-center text-3xl shrink-0">
-                    💈
+                  <span className="w-20 h-20 rounded-lg bg-neutral-800 flex items-center justify-center shrink-0">
+                    <Scissors className="w-8 h-8" />
                   </span>
                 )}
                 <span className="text-xs font-medium text-center leading-tight">{b.nome}</span>
@@ -523,7 +539,7 @@ export function AgendaWizard({
                       setSlotSelecionado(horario);
                       setEtapa("dados");
                     }}
-                    className="rounded-lg bg-neutral-900 border border-neutral-700 hover:border-[var(--cor-app)] text-white text-sm py-2 px-1"
+                    className="rounded-lg bg-neutral-900 border border-neutral-700 hover:border-neutral-500 text-white text-sm py-2 px-1 transition-all active:scale-[0.96]"
                   >
                     {hora}
                     {semPreferencia && nomeBarbeiroDoSlot && (
@@ -549,7 +565,7 @@ export function AgendaWizard({
           ))}
           <input type="hidden" name="horario" value={slotSelecionado ?? ""} />
 
-          <div className="bg-neutral-900 border border-neutral-700 rounded-xl p-4 text-left text-sm text-neutral-300 mb-1 space-y-1.5">
+          <div className="bg-neutral-900 border border-neutral-700 rounded-xl p-4 text-left text-sm text-neutral-300 mb-1 space-y-1.5 shadow-lg shadow-black/30">
             {slotSelecionado && (
               <p className="text-[var(--cor-app)] font-bold text-base mb-1">
                 {new Date(slotSelecionado).toLocaleString("pt-BR", {
@@ -584,7 +600,7 @@ export function AgendaWizard({
             value={nomeForm}
             onChange={(e) => setNomeForm(e.target.value)}
             placeholder="Seu nome"
-            className="w-full rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder:text-neutral-500 px-4 py-3 text-center"
+            className="w-full rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder:text-neutral-500 px-4 py-3 text-center transition-colors focus:border-[var(--cor-app)] focus:outline-none"
           />
           <input
             name="telefone"
@@ -593,14 +609,14 @@ export function AgendaWizard({
             onChange={(e) => setTelefoneForm(aplicarMascaraTelefone(e.target.value))}
             inputMode="numeric"
             placeholder="Seu telefone (WhatsApp)"
-            className="w-full rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder:text-neutral-500 px-4 py-3 text-center"
+            className="w-full rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder:text-neutral-500 px-4 py-3 text-center transition-colors focus:border-[var(--cor-app)] focus:outline-none"
           />
           {estado.erro && <p className="text-red-400 text-sm">{estado.erro}</p>}
           <p className="text-neutral-400 text-xs">Confira seus dados antes de confirmar.</p>
           <button
             type="submit"
             disabled={pendente}
-            className="w-full rounded-xl bg-[var(--cor-app)] hover:brightness-110 disabled:opacity-60 text-[var(--cor-app-texto)] font-bold text-lg py-4"
+            className="w-full rounded-xl bg-[var(--cor-app)] hover:brightness-110 disabled:opacity-60 text-[var(--cor-app-texto)] font-bold text-lg py-4 shadow-lg shadow-[var(--cor-app)]/20 transition-all active:scale-[0.98]"
           >
             {pendente ? "Confirmando..." : "Confirmar agendamento"}
           </button>
