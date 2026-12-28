@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { gerarNovoTokenWebhookAsaas } from "@/lib/actions/asaas";
@@ -74,6 +75,13 @@ export default async function IntegracaoAsaasPage() {
           nome do cliente pra abrir o histórico — lá tem um campo &quot;ID da assinatura no Asaas&quot; pra colar esse
           código (você encontra ele na tela da assinatura, lá no Asaas). Só depois de vinculado é que a
           liberação/suspensão automática passa a valer pra aquele cliente — sem isso, nada muda no fluxo de hoje.
+        </p>
+        <p className="text-neutral-600 dark:text-neutral-300 text-sm mt-3">
+          Se forem muitos clientes, dá pra fazer isso de um jeito mais rápido:{" "}
+          <Link href="/admin/integracoes/asaas/importar" className="text-orange-600 dark:text-orange-400 font-medium hover:underline">
+            Importar assinaturas do Asaas
+          </Link>{" "}
+          busca lá no Asaas e tenta achar cada cliente pelo telefone — você só confirma.
         </p>
       </div>
     </div>
