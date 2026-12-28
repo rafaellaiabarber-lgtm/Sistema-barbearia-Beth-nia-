@@ -52,8 +52,11 @@ export async function atualizarLimiteDiasAgendamento(
 ): Promise<LimiteDiasAgendamentoState> {
   const session = await requireSession(["ADMIN"]);
 
-  const limiteRaw = String(formData.get("limiteDiasAgendamento") ?? "");
-  const limiteDiasAgendamento = limiteRaw ? Number(limiteRaw) : null;
+  const limiteRaw = String(formData.get("limiteDiasAgendamento") ?? "").trim();
+  const limiteDiasAgendamento = limiteRaw ? Math.round(Number(limiteRaw)) : null;
+  if (limiteDiasAgendamento !== null && (!Number.isFinite(limiteDiasAgendamento) || limiteDiasAgendamento < 1)) {
+    return { erro: "Informe um número de dias válido (1 ou mais)." };
+  }
 
   await prisma.barbearia.update({
     where: { id: session.barbeariaId },
