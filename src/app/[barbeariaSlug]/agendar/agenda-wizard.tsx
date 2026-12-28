@@ -240,14 +240,11 @@ export function AgendaWizard({
   );
 
   // Lista de horários da etapa "Quando?": do barbeiro escolhido, ou de todo mundo (ordenados,
-  // cada um marcando de qual barbeiro é, limitado aos primeiros) quando o cliente não tem
-  // preferência — junta tudo daria uma lista enorme, então mostra só as primeiras opções.
-  const LIMITE_SLOTS_SEM_PREFERENCIA = 12;
+  // cada um marcando de qual barbeiro é) quando o cliente não tem preferência.
   const slotsParaExibir: { horario: string; barbeiroId: string }[] = semPreferencia
     ? slotsPorBarbeiroPermitidos
         .flatMap((x) => x.slots.map((horario) => ({ horario, barbeiroId: x.barbeiroId })))
         .sort((a, b) => a.horario.localeCompare(b.horario))
-        .slice(0, LIMITE_SLOTS_SEM_PREFERENCIA)
     : (slotsPorBarbeiroPermitidos.find((x) => x.barbeiroId === barbeiroId)?.slots ?? []).map((horario) => ({
         horario,
         barbeiroId: barbeiroId ?? "",
