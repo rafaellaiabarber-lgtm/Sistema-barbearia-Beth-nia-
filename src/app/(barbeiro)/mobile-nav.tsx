@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { logout } from "@/lib/actions/auth";
 import type { BarbeiroNavLink } from "./nav-links";
@@ -23,6 +24,7 @@ export function BarbeiroMobileNav({
   logoUrl: string | null;
 }) {
   const [aberto, setAberto] = useState(false);
+  const pathname = usePathname();
 
   return (
     <div className="md:hidden border-b border-orange-500/10 bg-neutral-950 relative">
@@ -76,12 +78,17 @@ export function BarbeiroMobileNav({
           </div>
           {links.map((l) => {
             const Icone = ICONES_NAV_BARBEIRO[l.icone];
+            const ativo = pathname === l.href;
             return (
               <Link
                 key={l.href}
                 href={l.href}
                 onClick={() => setAberto(false)}
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-orange-100/80 hover:bg-orange-500/10 hover:text-white"
+                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm border transition-colors ${
+                  ativo
+                    ? "border-[var(--dourado)]/30 bg-[var(--dourado)]/10 text-white"
+                    : "border-transparent text-orange-100/80 hover:bg-orange-500/10 hover:text-white"
+                }`}
               >
                 <Icone className="w-4 h-4 shrink-0" />
                 {l.label}
