@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState, useRef, useEffect } from "react";
-import { Scissors } from "lucide-react";
 import { atualizarFotoBarbeiro, type BarbeiroState } from "@/lib/actions/barbeiros";
+import { AvatarPessoa } from "../ui/avatar";
 
 const estadoInicial: BarbeiroState = {};
 
@@ -20,14 +20,7 @@ export function FotoBarbeiroForm({ barbeiroId, nome, fotoUrl }: { barbeiroId: st
 
   return (
     <div className="flex items-center gap-2">
-      {fotoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={fotoUrl} alt={nome} className="w-10 h-10 rounded-full object-cover" />
-      ) : (
-        <div className="w-10 h-10 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center">
-          <Scissors className="w-4 h-4 text-neutral-400" />
-        </div>
-      )}
+      <AvatarPessoa nome={nome} fotoUrl={fotoUrl} tamanho={44} />
       <form ref={formRef} action={formAction} className="flex items-center gap-2">
         <input
           ref={inputRef}
@@ -41,7 +34,7 @@ export function FotoBarbeiroForm({ barbeiroId, nome, fotoUrl }: { barbeiroId: st
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={pendente}
-          className="text-xs text-neutral-500 dark:text-neutral-400 hover:text-orange-600 dark:hover:text-orange-400 disabled:opacity-60"
+          className="text-xs text-neutral-500 dark:text-neutral-400 hover:text-orange-600 dark:hover:text-[var(--dourado)] disabled:opacity-60"
         >
           {pendente ? "Enviando..." : fotoUrl ? "Trocar foto" : "Adicionar foto"}
         </button>

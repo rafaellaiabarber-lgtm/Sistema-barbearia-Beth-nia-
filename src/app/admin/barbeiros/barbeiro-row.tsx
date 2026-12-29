@@ -27,7 +27,7 @@ export function BarbeiroRow({ barbeiro }: { barbeiro: Barbeiro & { usuario: Usua
   return (
     <div
       ref={rowRef}
-      className={`flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm scroll-mt-20 ${
+      className={`cartao-painel flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm scroll-mt-20 ${
         !barbeiro.ativo ? "opacity-50" : ""
       }`}
     >
@@ -39,7 +39,7 @@ export function BarbeiroRow({ barbeiro }: { barbeiro: Barbeiro & { usuario: Usua
               name="nome"
               required
               defaultValue={barbeiro.nome}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full sm:w-40"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 w-full sm:w-40"
             />
           </div>
           <div>
@@ -47,7 +47,7 @@ export function BarbeiroRow({ barbeiro }: { barbeiro: Barbeiro & { usuario: Usua
             <input
               name="telefone"
               defaultValue={barbeiro.telefone ?? ""}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-36"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 w-36"
             />
           </div>
           <div>
@@ -59,7 +59,7 @@ export function BarbeiroRow({ barbeiro }: { barbeiro: Barbeiro & { usuario: Usua
               max={100}
               required
               defaultValue={barbeiro.comissaoPercentual}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-20"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 w-20"
             />
           </div>
           <div>
@@ -71,7 +71,7 @@ export function BarbeiroRow({ barbeiro }: { barbeiro: Barbeiro & { usuario: Usua
               defaultValue={
                 barbeiro.metaFaturamentoCentavos != null ? (barbeiro.metaFaturamentoCentavos / 100).toFixed(2).replace(".", ",") : ""
               }
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-28"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 w-28"
             />
             <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1 w-40">
               Quanto ele deve receber de comissão no mês — não o preço cheio cobrado do cliente.
@@ -85,7 +85,7 @@ export function BarbeiroRow({ barbeiro }: { barbeiro: Barbeiro & { usuario: Usua
                   name="login"
                   required
                   defaultValue={barbeiro.usuario.login}
-                  className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-32"
+                  className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 w-32"
                 />
               </div>
               <div>
@@ -95,7 +95,7 @@ export function BarbeiroRow({ barbeiro }: { barbeiro: Barbeiro & { usuario: Usua
                   type="password"
                   placeholder="deixe em branco pra manter"
                   autoComplete="new-password"
-                  className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-44"
+                  className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 w-44"
                 />
               </div>
             </>
@@ -103,14 +103,15 @@ export function BarbeiroRow({ barbeiro }: { barbeiro: Barbeiro & { usuario: Usua
           <button
             type="submit"
             disabled={pendente}
-            className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white text-sm font-semibold px-3 py-2"
+            style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+            className="rounded-lg text-neutral-900 text-sm font-semibold px-3 py-2 disabled:opacity-60"
           >
             {pendente ? "Salvando..." : "Salvar"}
           </button>
           <button
             type="button"
             onClick={() => setEditando(false)}
-            className="text-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 px-2 py-2"
+            className="text-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-white px-2 py-2"
           >
             Cancelar
           </button>
@@ -135,12 +136,12 @@ export function BarbeiroRow({ barbeiro }: { barbeiro: Barbeiro & { usuario: Usua
             <button
               type="button"
               onClick={() => setEditando(true)}
-              className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-orange-400"
+              className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-[var(--dourado)]"
             >
               Editar
             </button>
             <form action={alternarAtivoBarbeiro.bind(null, barbeiro.id, !barbeiro.ativo)}>
-              <button className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-orange-400">
+              <button className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-[var(--dourado)]">
                 {barbeiro.ativo ? "Desativar" : "Ativar"}
               </button>
             </form>

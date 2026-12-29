@@ -17,7 +17,7 @@ export function JornadaForm({ barbeiroId, jornadas }: { barbeiroId: string; jorn
 
   return (
     <details className="mt-4">
-      <summary className="cursor-pointer text-sm text-orange-600 dark:text-orange-400 hover:underline select-none">
+      <summary className="cursor-pointer text-sm text-orange-600 dark:text-[var(--dourado)] hover:underline select-none">
         Horário de trabalho — {formatarJornada(jornadas)}
       </summary>
       <form action={formAction} className="mt-3 space-y-2">
@@ -31,7 +31,7 @@ export function JornadaForm({ barbeiroId, jornadas }: { barbeiroId: string; jorn
                   name={`ativo-${dia}`}
                   defaultChecked={ativos[dia]}
                   onChange={(e) => setAtivos((atual) => ({ ...atual, [dia]: e.target.checked }))}
-                  className="accent-orange-600"
+                  className="accent-[var(--dourado)]"
                 />
                 {NOMES_DIAS_SEMANA[dia]}
               </label>
@@ -40,7 +40,7 @@ export function JornadaForm({ barbeiroId, jornadas }: { barbeiroId: string; jorn
                 name={`inicio-${dia}`}
                 defaultValue={jornada?.horaInicio ?? "09:00"}
                 disabled={!ativos[dia]}
-                className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-2 py-1 text-sm disabled:opacity-40"
+                className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 disabled:opacity-40"
               />
               <span className="text-neutral-400">até</span>
               <input
@@ -48,7 +48,7 @@ export function JornadaForm({ barbeiroId, jornadas }: { barbeiroId: string; jorn
                 name={`fim-${dia}`}
                 defaultValue={jornada?.horaFim ?? "18:00"}
                 disabled={!ativos[dia]}
-                className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-2 py-1 text-sm disabled:opacity-40"
+                className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 disabled:opacity-40"
               />
               <span className="text-neutral-400 text-xs ml-2">almoço</span>
               <input
@@ -56,7 +56,7 @@ export function JornadaForm({ barbeiroId, jornadas }: { barbeiroId: string; jorn
                 name={`almoco-inicio-${dia}`}
                 defaultValue={jornada?.almocoInicio ?? ""}
                 disabled={!ativos[dia]}
-                className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-2 py-1 text-sm disabled:opacity-40"
+                className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 disabled:opacity-40"
               />
               <span className="text-neutral-400">até</span>
               <input
@@ -64,7 +64,7 @@ export function JornadaForm({ barbeiroId, jornadas }: { barbeiroId: string; jorn
                 name={`almoco-fim-${dia}`}
                 defaultValue={jornada?.almocoFim ?? ""}
                 disabled={!ativos[dia]}
-                className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-2 py-1 text-sm disabled:opacity-40"
+                className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 disabled:opacity-40"
               />
             </div>
           );
@@ -81,7 +81,8 @@ export function JornadaForm({ barbeiroId, jornadas }: { barbeiroId: string; jorn
           <button
             type="submit"
             disabled={pendente}
-            className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white text-sm font-semibold px-3 py-1.5"
+            style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+            className="rounded-lg text-neutral-900 text-sm font-semibold px-3 py-1.5 disabled:opacity-60"
           >
             {pendente ? "Salvando..." : "Salvar horário"}
           </button>
