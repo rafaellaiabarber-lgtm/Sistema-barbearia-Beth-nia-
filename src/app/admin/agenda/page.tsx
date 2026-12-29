@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import Link from "next/link";
+import { Calendar, Settings } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { AgendaQr } from "./agenda-qr";
@@ -9,6 +10,7 @@ import { ContadoresAgenda } from "./contadores-agenda";
 import { nomeServicosAgendados } from "@/lib/agenda";
 import { meiaNoiteBrasilia, inicioDoDiaBrasilia, fimDoDiaBrasilia, diaDaSemanaBrasilia, formatarDataISOBrasilia } from "@/lib/fuso";
 import { NovoAgendamentoForm } from "./novo-agendamento-form";
+import { TituloSecao } from "../ui/section-heading";
 
 export const dynamic = "force-dynamic";
 
@@ -202,16 +204,21 @@ export default async function AgendaPage({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
-        <h1 className="text-2xl font-bold">Agenda</h1>
-        <Link href="/admin/agenda-configuracoes" className="text-sm text-orange-600 dark:text-orange-400 hover:underline">
-          ⚙️ Configurações do agendamento
-        </Link>
-      </div>
-      <p className="text-neutral-400 dark:text-neutral-500 text-sm mb-4">
-        Horários marcados pelo link de agendamento, por barbeiro. Horário de cada um e duração de cada serviço ficam
-        em <strong>Configurações do agendamento</strong>.
-      </p>
+      <TituloSecao
+        icon={Calendar}
+        titulo="Agenda"
+        subtitulo="Horários marcados pelo link de agendamento, por barbeiro."
+        brilho
+        acao={
+          <Link
+            href="/admin/agenda-configuracoes"
+            className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 dark:border-white/15 bg-white dark:bg-white/[0.06] dark:backdrop-blur-sm px-3 py-1.5 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-semibold text-neutral-600 dark:text-neutral-200 shadow-sm dark:shadow-[0_4px_16px_-6px_rgba(0,0,0,0.5)] hover:text-orange-600 dark:hover:text-[var(--dourado)]"
+          >
+            <Settings className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-500 dark:text-orange-400" />
+            Configurações do agendamento
+          </Link>
+        }
+      />
 
       <DateNav dataISO={dataISO} hojeISO={hojeISO} />
 

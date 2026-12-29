@@ -27,23 +27,24 @@ export function DateNav({
     <div className="flex flex-wrap items-center gap-2 mb-4">
       <Link
         href={`${basePath}?data=${anterior}`}
-        className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-1.5 text-sm hover:bg-neutral-50 dark:hover:bg-neutral-800"
+        className="rounded-lg border border-neutral-300 dark:border-white/10 bg-white dark:bg-black/25 px-3 py-1.5 text-sm hover:bg-neutral-50 dark:hover:bg-white/[0.06] transition-colors"
       >
         ← Anterior
       </Link>
       <Link
         href={`${basePath}?data=${hojeISO}`}
-        className={`rounded-lg border px-3 py-1.5 text-sm ${
+        style={dataISO === hojeISO ? { backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" } : undefined}
+        className={`rounded-lg border px-3 py-1.5 text-sm transition-colors ${
           dataISO === hojeISO
-            ? "border-orange-600 bg-orange-50 dark:bg-orange-950 text-orange-600 dark:text-orange-400 font-semibold"
-            : "border-neutral-300 dark:border-neutral-600 hover:bg-neutral-50 dark:hover:bg-neutral-800"
+            ? "border-transparent text-neutral-900 font-semibold shadow-[0_6px_16px_-6px_rgba(255,185,40,0.5)]"
+            : "border-neutral-300 dark:border-white/10 bg-white dark:bg-black/25 hover:bg-neutral-50 dark:hover:bg-white/[0.06]"
         }`}
       >
         Hoje
       </Link>
       <Link
         href={`${basePath}?data=${proximo}`}
-        className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-1.5 text-sm hover:bg-neutral-50 dark:hover:bg-neutral-800"
+        className="rounded-lg border border-neutral-300 dark:border-white/10 bg-white dark:bg-black/25 px-3 py-1.5 text-sm hover:bg-neutral-50 dark:hover:bg-white/[0.06] transition-colors"
       >
         Próximo →
       </Link>
@@ -52,11 +53,12 @@ export function DateNav({
           type="date"
           name="data"
           defaultValue={dataISO}
-          className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-1.5 text-sm bg-white dark:bg-neutral-900"
+          className="rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-1.5 text-sm bg-white dark:bg-black/30 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60"
         />
         <button
           type="submit"
-          className="rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-semibold px-3 py-1.5 text-sm"
+          style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+          className="rounded-lg text-neutral-900 font-semibold px-3 py-1.5 text-sm"
         >
           Ir
         </button>

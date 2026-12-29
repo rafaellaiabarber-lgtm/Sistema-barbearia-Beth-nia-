@@ -125,8 +125,8 @@ function NovoAgendamentoFormInner({
 
   if (estado.sucesso) {
     return (
-      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm mb-4">
-        <p className="text-green-600 dark:text-green-400 font-semibold mb-1">Agendado! ✓</p>
+      <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-[var(--verde-esmeralda)]/30 rounded-2xl p-4 shadow-sm mb-4">
+        <p className="text-green-600 dark:text-[var(--verde-esmeralda)] font-semibold mb-1">Agendado! ✓</p>
         <p className="text-neutral-600 dark:text-neutral-300 text-sm mb-3">
           {servico?.nome} com {barbeiro?.nome} —{" "}
           {slotSelecionado &&
@@ -142,7 +142,8 @@ function NovoAgendamentoFormInner({
           <button
             type="button"
             onClick={aoAgendarDeNovo}
-            className="rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-semibold text-sm px-3 py-1.5"
+            style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+            className="rounded-lg text-neutral-900 font-semibold text-sm px-3 py-1.5"
           >
             + Marcar outro
           </button>
@@ -157,7 +158,7 @@ function NovoAgendamentoFormInner({
   return (
     <form
       action={formAction}
-      className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm mb-4"
+      className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm mb-4"
     >
       <div className="flex items-center justify-between mb-3">
         <p className="font-semibold text-neutral-800 dark:text-neutral-100">Novo agendamento</p>
@@ -176,7 +177,7 @@ function NovoAgendamentoFormInner({
           <select
             value={barbeiroId}
             onChange={(e) => setBarbeiroId(e.target.value)}
-            className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+            className="rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm bg-white dark:bg-black/30 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60"
           >
             {barbeiros.map((b) => (
               <option key={b.id} value={b.id}>
@@ -190,7 +191,7 @@ function NovoAgendamentoFormInner({
           <select
             value={servicoId}
             onChange={(e) => setServicoId(e.target.value)}
-            className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+            className="rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm bg-white dark:bg-black/30 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60"
           >
             {servicos.map((s) => (
               <option key={s.id} value={s.id}>
@@ -205,7 +206,7 @@ function NovoAgendamentoFormInner({
             type="date"
             value={data}
             onChange={(e) => setData(e.target.value)}
-            className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+            className="rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm bg-white dark:bg-black/30 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60"
           />
         </div>
       </div>
@@ -224,10 +225,11 @@ function NovoAgendamentoFormInner({
                 key={s}
                 type="button"
                 onClick={() => setSlotSelecionado(s)}
+                style={slotSelecionado === s ? { backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" } : undefined}
                 className={`rounded-lg px-3 py-1.5 text-sm font-medium border ${
                   slotSelecionado === s
-                    ? "bg-orange-600 border-orange-600 text-white"
-                    : "bg-white dark:bg-neutral-900 border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:border-orange-400"
+                    ? "border-transparent text-neutral-900"
+                    : "bg-white dark:bg-black/25 border-neutral-300 dark:border-white/10 text-neutral-700 dark:text-neutral-200 hover:border-orange-400 dark:hover:border-[var(--dourado)]/50"
                 }`}
               >
                 {hora}
@@ -246,7 +248,7 @@ function NovoAgendamentoFormInner({
             placeholder="11999999999"
             value={telefone}
             onChange={(e) => setTelefone(e.target.value)}
-            className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+            className="rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm bg-white dark:bg-black/30 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60"
           />
         </div>
         <div className="relative">
@@ -263,17 +265,17 @@ function NovoAgendamentoFormInner({
             }}
             onFocus={() => setSugestoesAbertas(true)}
             onBlur={() => setTimeout(() => setSugestoesAbertas(false), 150)}
-            className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+            className="rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm bg-white dark:bg-black/30 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60"
           />
           {buscaSugestoesAtiva && sugestoes.length > 0 && (
-            <div className="absolute z-10 mt-1 w-56 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-lg overflow-hidden">
+            <div className="absolute z-10 mt-1 w-56 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 rounded-lg shadow-lg dark:shadow-black/50 overflow-hidden">
               {sugestoes.map((s) => (
                 <button
                   type="button"
                   key={s.telefone}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => selecionarSugestao(s)}
-                  className="block w-full text-left px-3 py-2 text-sm hover:bg-orange-50 dark:hover:bg-orange-950"
+                  className="block w-full text-left px-3 py-2 text-sm hover:bg-orange-50 dark:hover:bg-white/[0.06]"
                 >
                   <span className="block text-neutral-900 dark:text-white font-medium">{s.nome}</span>
                   <span className="block text-neutral-400 dark:text-neutral-500 text-xs">{s.telefone}</span>
@@ -293,7 +295,8 @@ function NovoAgendamentoFormInner({
       <button
         type="submit"
         disabled={pendente || !slotSelecionado}
-        className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-4 py-2 text-sm"
+        style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+        className="rounded-lg disabled:opacity-60 text-neutral-900 font-semibold px-4 py-2 text-sm"
       >
         {pendente ? "Agendando..." : "Confirmar agendamento"}
       </button>
@@ -321,7 +324,8 @@ export function NovoAgendamentoForm({
         type="button"
         onClick={() => setAberto(true)}
         disabled={barbeiros.length === 0 || servicos.length === 0}
-        className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold text-sm px-3 py-1.5 mb-4"
+        style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+        className="rounded-lg disabled:opacity-60 text-neutral-900 font-semibold text-sm px-3 py-1.5 mb-4"
       >
         + Novo agendamento
       </button>

@@ -55,10 +55,10 @@ function Faixa({ topMin, durMin, label }: { topMin: number; durMin: number; labe
 
 function BlocoAgendamentoView({ bloco, readOnly }: { bloco: BlocoAgendamento; readOnly?: boolean }) {
   const estilos: Record<BlocoAgendamento["status"], string> = {
-    AGUARDANDO: "border-orange-400 bg-orange-50 dark:bg-orange-950 dark:border-orange-700",
-    EM_ATENDIMENTO: "border-green-400 bg-green-50 dark:bg-green-950 dark:border-green-700",
-    CONCLUIDO: "border-neutral-300 bg-neutral-50 dark:bg-neutral-800 dark:border-neutral-600 opacity-80",
-    CANCELADO: "border-dashed border-neutral-300 bg-neutral-50 dark:bg-neutral-900 dark:border-neutral-700 opacity-50",
+    AGUARDANDO: "border-orange-400 bg-orange-50 dark:bg-[var(--dourado)]/10 dark:border-[var(--dourado)]/50",
+    EM_ATENDIMENTO: "border-green-400 bg-green-50 dark:bg-[var(--verde-esmeralda)]/10 dark:border-[var(--verde-esmeralda)]/50",
+    CONCLUIDO: "border-neutral-300 bg-neutral-50 dark:bg-white/[0.04] dark:border-white/10 opacity-80",
+    CANCELADO: "border-dashed border-neutral-300 bg-neutral-50 dark:bg-white/[0.02] dark:border-white/10 opacity-50",
   };
   const titulo = `${bloco.horarioLabel} · ${bloco.clienteNome}${bloco.clienteTelefone ? " · " + bloco.clienteTelefone : ""} · ${bloco.servicoNome}`;
   const podeEditarDuracao = !readOnly && (bloco.status === "AGUARDANDO" || bloco.status === "EM_ATENDIMENTO");
@@ -80,7 +80,8 @@ function BlocoAgendamentoView({ bloco, readOnly }: { bloco: BlocoAgendamento; re
               <button
                 type="submit"
                 title="Iniciar atendimento"
-                className="w-4 h-4 flex items-center justify-center rounded bg-orange-600 hover:bg-orange-700 text-white text-[9px] leading-none"
+                style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+                className="w-4 h-4 flex items-center justify-center rounded text-neutral-900 text-[9px] leading-none"
               >
                 ▶
               </button>
@@ -108,7 +109,7 @@ function BlocoAgendamentoView({ bloco, readOnly }: { bloco: BlocoAgendamento; re
           <summary className="list-none cursor-pointer text-[9px] text-neutral-500 dark:text-neutral-400 hover:underline select-none">
             editar ⋯
           </summary>
-          <div className="absolute left-0 top-full mt-1 w-40 bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 rounded-lg shadow-lg p-2 space-y-2">
+          <div className="absolute left-0 top-full mt-1 w-40 bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-white/10 rounded-lg shadow-lg dark:shadow-black/50 p-2 space-y-2">
             {podeEditarDuracao && (
               <div>
                 <p className="text-[9px] text-neutral-400 dark:text-neutral-500 mb-1">Duração: {bloco.durMin} min</p>
@@ -116,7 +117,7 @@ function BlocoAgendamentoView({ bloco, readOnly }: { bloco: BlocoAgendamento; re
                   <form action={alterarDuracaoAgendamento.bind(null, bloco.id, duracaoMenor)}>
                     <button
                       type="submit"
-                      className="w-6 h-6 flex items-center justify-center rounded border border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-300 font-bold text-xs"
+                      className="w-6 h-6 flex items-center justify-center rounded border border-neutral-300 dark:border-white/10 text-neutral-600 dark:text-neutral-300 font-bold text-xs"
                     >
                       −
                     </button>
@@ -124,7 +125,7 @@ function BlocoAgendamentoView({ bloco, readOnly }: { bloco: BlocoAgendamento; re
                   <form action={alterarDuracaoAgendamento.bind(null, bloco.id, duracaoMaior)}>
                     <button
                       type="submit"
-                      className="w-6 h-6 flex items-center justify-center rounded border border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-300 font-bold text-xs"
+                      className="w-6 h-6 flex items-center justify-center rounded border border-neutral-300 dark:border-white/10 text-neutral-600 dark:text-neutral-300 font-bold text-xs"
                     >
                       +
                     </button>
@@ -201,14 +202,14 @@ export function AgendaGrid({
   for (let h = Math.floor(globalStartMin / 60); h <= Math.ceil(globalEndMin / 60); h++) horas.push(h);
 
   return (
-    <div className="overflow-x-auto overscroll-x-contain bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-sm [contain:layout_paint]">
+    <div className="cartao-painel overflow-x-auto overscroll-x-contain bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl shadow-sm dark:shadow-[0_20px_40px_-12px_rgba(0,0,0,0.55)] [contain:layout_paint]">
       <div className="min-w-fit">
         <div className="grid" style={{ gridTemplateColumns: `56px repeat(${colunas.length}, minmax(140px, 1fr))` }}>
           <div />
           {colunas.map((c) => (
             <div
               key={c.barbeiroId}
-              className="px-2 py-2 text-center font-semibold text-sm text-neutral-900 dark:text-white border-l border-neutral-200 dark:border-neutral-800"
+              className="px-2 py-2 text-center font-semibold text-sm text-neutral-900 dark:text-white border-l border-neutral-200 dark:border-white/10"
             >
               {c.nome}
               {c.trabalhaHoje ? (
@@ -236,16 +237,16 @@ export function AgendaGrid({
               ))}
             </div>
             {colunas.map((c) => (
-              <div key={c.barbeiroId} className="relative border-l border-neutral-200 dark:border-neutral-800">
+              <div key={c.barbeiroId} className="relative border-l border-neutral-200 dark:border-white/10">
                 {horas.map((h) => (
                   <div
                     key={h}
-                    className="absolute left-0 right-0 border-t border-neutral-200/70 dark:border-neutral-800/70"
+                    className="absolute left-0 right-0 border-t border-neutral-200/70 dark:border-white/[0.06]"
                     style={{ top: (h * 60 - globalStartMin) * PX_POR_MINUTO }}
                   />
                 ))}
                 {!c.trabalhaHoje && (
-                  <div className="absolute inset-0 bg-neutral-50 dark:bg-neutral-800/40" />
+                  <div className="absolute inset-0 bg-neutral-50 dark:bg-white/[0.03]" />
                 )}
                 {c.faixaAntes && <Faixa {...c.faixaAntes} label="fora do expediente" />}
                 {c.faixaDepois && <Faixa {...c.faixaDepois} label="fora do expediente" />}

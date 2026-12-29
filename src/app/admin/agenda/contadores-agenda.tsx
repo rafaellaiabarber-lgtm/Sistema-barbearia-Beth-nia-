@@ -1,3 +1,5 @@
+import { CartaoVidro } from "../ui/glass-card";
+
 export function ContadoresAgenda({
   contadores,
 }: {
@@ -11,24 +13,31 @@ export function ContadoresAgenda({
   };
 }) {
   const itens = [
-    { label: "Agendamentos", valor: contadores.total, cor: "text-neutral-900 dark:text-white" },
-    { label: "Com clube", valor: contadores.comClube, cor: "text-orange-600 dark:text-orange-400" },
-    { label: "Sem clube", valor: contadores.semClube, cor: "text-neutral-900 dark:text-white" },
-    { label: "Chegaram", valor: contadores.chegaram, cor: "text-green-600" },
-    { label: "Faltaram", valor: contadores.faltaram, cor: contadores.faltaram > 0 ? "text-red-600" : "text-neutral-900 dark:text-white" },
-    { label: "Comandas abertas", valor: contadores.comandasAbertas, cor: "text-purple-600 dark:text-purple-400" },
+    { label: "Agendamentos", valor: contadores.total, cor: "var(--dourado)", tint: "var(--dourado)" },
+    { label: "Com clube", valor: contadores.comClube, cor: "var(--roxo-premium)", tint: "var(--roxo-premium)" },
+    { label: "Sem clube", valor: contadores.semClube, cor: "var(--azul-eletrico)", tint: "var(--azul-eletrico)" },
+    { label: "Chegaram", valor: contadores.chegaram, cor: "var(--verde-esmeralda)", tint: "var(--verde-esmeralda)" },
+    {
+      label: "Faltaram",
+      valor: contadores.faltaram,
+      cor: contadores.faltaram > 0 ? "var(--vermelho-premium)" : undefined,
+      tint: contadores.faltaram > 0 ? "var(--vermelho-premium)" : undefined,
+    },
+    { label: "Comandas abertas", valor: contadores.comandasAbertas, cor: "var(--roxo-premium)", tint: "var(--roxo-premium)" },
   ];
 
   return (
     <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-4">
       {itens.map((item) => (
-        <div
-          key={item.label}
-          className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-3 shadow-sm"
-        >
-          <p className={`text-xl font-bold ${item.cor}`}>{item.valor}</p>
+        <CartaoVidro key={item.label} tintColor={item.tint}>
+          <p
+            className={`text-xl font-bold ${item.cor ? "" : "text-neutral-900 dark:text-white"}`}
+            style={item.cor ? { color: item.cor } : undefined}
+          >
+            {item.valor}
+          </p>
           <p className="text-neutral-500 dark:text-neutral-400 text-[11px] leading-tight">{item.label}</p>
-        </div>
+        </CartaoVidro>
       ))}
     </div>
   );
