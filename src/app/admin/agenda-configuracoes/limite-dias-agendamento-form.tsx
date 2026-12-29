@@ -11,7 +11,7 @@ export function LimiteDiasAgendamentoForm({ limiteDiasAgendamento }: { limiteDia
   return (
     <form
       action={formAction}
-      className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm mb-10"
+      className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm mb-10"
     >
       <h2 className="font-semibold mb-1">Janela de agendamento</h2>
       <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-4">
@@ -25,7 +25,7 @@ export function LimiteDiasAgendamentoForm({ limiteDiasAgendamento }: { limiteDia
           name="limiteDiasAgendamento"
           min={1}
           defaultValue={limiteDiasAgendamento ?? 14}
-          className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+          className="w-full rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
         />
         <span className="text-neutral-500 dark:text-neutral-400 text-sm shrink-0">dias</span>
       </div>
@@ -33,7 +33,8 @@ export function LimiteDiasAgendamentoForm({ limiteDiasAgendamento }: { limiteDia
       <button
         type="submit"
         disabled={pendente}
-        className="block mt-4 rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-4 py-2 text-sm"
+        style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+        className="block mt-4 rounded-lg disabled:opacity-60 text-neutral-900 font-semibold px-4 py-2 text-sm"
       >
         {pendente ? "Salvando..." : "Salvar"}
       </button>

@@ -33,7 +33,7 @@ export function ImagemTotemForm({
   }, [estado, pendente]);
 
   return (
-    <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+    <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
       <h2 className="font-semibold mb-1">{label}</h2>
       <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-4">{descricao}</p>
 
@@ -44,12 +44,12 @@ export function ImagemTotemForm({
           alt={label}
           className={
             aspecto === "logo"
-              ? "h-24 object-contain bg-neutral-50 dark:bg-black rounded-lg border border-neutral-200 dark:border-neutral-800 p-2 mb-4"
-              : "w-full h-40 object-cover rounded-lg border border-neutral-200 dark:border-neutral-800 mb-4"
+              ? "h-24 object-contain bg-neutral-50 dark:bg-black rounded-lg border border-black/5 dark:border-white/10 p-2 mb-4"
+              : "w-full h-40 object-cover rounded-lg border border-black/5 dark:border-white/10 mb-4"
           }
         />
       ) : (
-        <div className="w-full h-24 rounded-lg border border-dashed border-neutral-300 dark:border-neutral-600 flex items-center justify-center text-neutral-400 dark:text-neutral-500 text-sm mb-4">
+        <div className="w-full h-24 rounded-lg border border-dashed border-neutral-300 dark:border-white/10 flex items-center justify-center text-neutral-400 dark:text-neutral-500 text-sm mb-4">
           Nenhuma imagem definida
         </div>
       )}
@@ -60,7 +60,8 @@ export function ImagemTotemForm({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={pendente}
-          className="text-sm rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-3 py-2"
+          style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+          className="text-sm rounded-lg disabled:opacity-60 text-neutral-900 font-semibold px-3 py-2"
         >
           {pendente ? "Enviando..." : imagemUrl ? "Trocar imagem" : "Enviar imagem"}
         </button>

@@ -35,7 +35,7 @@ export function TelaAberturaForm({
   }, [estadoImagem, pendenteImagem]);
 
   return (
-    <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+    <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
       <h2 className="font-semibold mb-3">Tela {slot}</h2>
 
       <div className="flex flex-col sm:flex-row gap-4">
@@ -45,10 +45,10 @@ export function TelaAberturaForm({
             <img
               src={imagemUrl}
               alt={`Tela ${slot}`}
-              className="w-28 h-36 object-cover rounded-lg border border-neutral-200 dark:border-neutral-800"
+              className="w-28 h-36 object-cover rounded-lg border border-black/5 dark:border-white/10"
             />
           ) : (
-            <div className="w-28 h-36 rounded-lg border border-dashed border-neutral-300 dark:border-neutral-600 flex items-center justify-center text-neutral-400 dark:text-neutral-500 text-xs text-center p-2">
+            <div className="w-28 h-36 rounded-lg border border-dashed border-neutral-300 dark:border-white/10 flex items-center justify-center text-neutral-400 dark:text-neutral-500 text-xs text-center p-2">
               Sem imagem
             </div>
           )}
@@ -68,7 +68,7 @@ export function TelaAberturaForm({
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={pendenteImagem}
-              className="text-xs text-orange-600 dark:text-orange-400 hover:underline disabled:opacity-60 block"
+              className="text-xs text-orange-600 dark:text-[var(--dourado)] hover:underline disabled:opacity-60 block"
             >
               {pendenteImagem ? "Enviando..." : imagemUrl ? "Trocar imagem" : "Enviar imagem"}
             </button>
@@ -95,7 +95,7 @@ export function TelaAberturaForm({
               name="titulo"
               defaultValue={titulo}
               placeholder="Ex.: Seu próximo corte começa aqui!"
-              className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+              className="w-full rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
             />
           </div>
           <div>
@@ -108,13 +108,14 @@ export function TelaAberturaForm({
               defaultValue={frase}
               rows={3}
               placeholder="Ex.: Escolha seu barbeiro, encontre o melhor horário..."
-              className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+              className="w-full rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
             />
           </div>
           <button
             type="submit"
             disabled={pendenteTexto}
-            className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-3 py-1.5 text-sm"
+            style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+            className="rounded-lg disabled:opacity-60 text-neutral-900 font-semibold px-3 py-1.5 text-sm"
           >
             {pendenteTexto ? "Salvando..." : "Salvar"}
           </button>

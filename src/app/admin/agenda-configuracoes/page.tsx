@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { SlidersHorizontal } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
+import { TituloSecao } from "../ui/section-heading";
 import { JornadaForm } from "../barbeiros/jornada-form";
 import { DuracaoServicoForm } from "./duracao-servico-form";
 import { BloqueioAdminForm } from "./bloqueio-admin-form";
@@ -44,16 +46,17 @@ export default async function AgendaConfiguracoesPage() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
-        <h1 className="text-2xl font-bold">Configurações do agendamento</h1>
-        <Link href="/admin/agenda" className="text-sm text-orange-600 dark:text-orange-400 hover:underline">
-          ← Voltar pra Agenda
-        </Link>
-      </div>
-      <p className="text-neutral-400 dark:text-neutral-500 text-sm mb-8">
-        Tudo que a Agenda usa pra calcular os horários disponíveis, num lugar só: quanto tempo cada serviço demora e
-        em quais dias/horas cada barbeiro atende.
-      </p>
+      <TituloSecao
+        icon={SlidersHorizontal}
+        titulo="Configurações do agendamento"
+        subtitulo="Tudo que a Agenda usa pra calcular os horários disponíveis, num lugar só: quanto tempo cada serviço demora e em quais dias/horas cada barbeiro atende."
+        brilho
+        acao={
+          <Link href="/admin/agenda" className="text-sm text-orange-600 dark:text-[var(--dourado)] hover:underline">
+            ← Voltar pra Agenda
+          </Link>
+        }
+      />
 
       <EnderecoBarbeariaForm enderecoAtual={barbearia?.endereco ?? null} />
 
@@ -77,7 +80,7 @@ export default async function AgendaConfiguracoesPage() {
         {servicos.map((s) => (
           <div
             key={s.id}
-            className="flex items-center justify-between bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-3 shadow-sm"
+            className="flex items-center justify-between cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-3 shadow-sm"
           >
             <p className="font-medium text-sm">{s.nome}</p>
             <DuracaoServicoForm servicoId={s.id} duracaoMinutos={s.duracaoMinutos} />
@@ -86,7 +89,7 @@ export default async function AgendaConfiguracoesPage() {
         {servicos.length === 0 && (
           <p className="text-neutral-400 dark:text-neutral-500 text-sm">
             Nenhum serviço ativo ainda — cadastre em{" "}
-            <Link href="/admin/servicos" className="text-orange-600 dark:text-orange-400 hover:underline">
+            <Link href="/admin/servicos" className="text-orange-600 dark:text-[var(--dourado)] hover:underline">
               Serviços
             </Link>
             .
@@ -103,7 +106,7 @@ export default async function AgendaConfiguracoesPage() {
         {barbeiros.map((b) => (
           <div
             key={b.id}
-            className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm"
+            className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm"
           >
             <p className="font-semibold mb-1">{b.nome}</p>
             <JornadaForm barbeiroId={b.id} jornadas={b.jornadas} />
@@ -112,7 +115,7 @@ export default async function AgendaConfiguracoesPage() {
         {barbeiros.length === 0 && (
           <p className="text-neutral-400 dark:text-neutral-500 text-sm">
             Nenhum barbeiro ativo ainda — cadastre em{" "}
-            <Link href="/admin/barbeiros" className="text-orange-600 dark:text-orange-400 hover:underline">
+            <Link href="/admin/barbeiros" className="text-orange-600 dark:text-[var(--dourado)] hover:underline">
               Barbeiros
             </Link>
             .

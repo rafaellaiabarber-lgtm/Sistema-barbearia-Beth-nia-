@@ -16,13 +16,13 @@ export function DuracaoServicoForm({ servicoId, duracaoMinutos }: { servicoId: s
         type="number"
         min={1}
         defaultValue={duracaoMinutos}
-        className="w-16 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-2 py-1 text-xs"
+        className="w-16 rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-2 py-1 text-xs"
       />
       <span className="text-xs text-neutral-400 dark:text-neutral-500">min</span>
       <button
         type="submit"
         disabled={pendente}
-        className="text-xs text-orange-600 dark:text-orange-400 hover:underline disabled:opacity-60"
+        className="text-xs text-orange-600 dark:text-[var(--dourado)] hover:underline disabled:opacity-60"
       >
         {pendente ? "..." : "Salvar"}
       </button>

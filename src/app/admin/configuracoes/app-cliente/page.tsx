@@ -1,5 +1,6 @@
-import { Eye } from "lucide-react";
+import { Eye, Smartphone } from "lucide-react";
 import { requireSession } from "@/lib/session";
+import { TituloSecao } from "../../ui/section-heading";
 import {
   obterConfiguracaoAppCliente,
   atualizarLogoAppCliente,
@@ -20,12 +21,12 @@ export default async function AppClientePage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">App do cliente</h1>
-      <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-6 max-w-2xl">
-        Personalize a tela que o cliente abre pra marcar horário ({linkPublico}): logo, ícone, cor de destaque dos
-        botões e as telas de boas-vindas mostradas na primeira vez que ele acessa. Tudo opcional — o que não for
-        preenchido fica no visual padrão.
-      </p>
+      <TituloSecao
+        icon={Smartphone}
+        titulo="App do cliente"
+        subtitulo={`Personalize a tela que o cliente abre pra marcar horário (${linkPublico}): logo, ícone, cor de destaque dos botões e as telas de boas-vindas mostradas na primeira vez que ele acessa. Tudo opcional — o que não for preenchido fica no visual padrão.`}
+        brilho
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
         <ImagemAppClienteForm
@@ -48,7 +49,7 @@ export default async function AppClientePage() {
         />
       </div>
 
-      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm mb-6">
+      <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm mb-6">
         <h2 className="font-semibold mb-1">Cor principal</h2>
         <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-4">
           Vai pros botões e destaques da tela de agendamento do cliente (hoje é o verde-limão padrão).
@@ -67,7 +68,7 @@ export default async function AppClientePage() {
           href={`${linkPublico}?preview-boas-vindas=1`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-sm text-orange-600 dark:text-orange-400 hover:underline mb-4"
+          className="inline-flex items-center gap-1 text-sm text-orange-600 dark:text-[var(--dourado)] hover:underline mb-4"
         >
           <Eye className="w-3.5 h-3.5" /> Pré-visualizar as telas de abertura (mostra de novo mesmo se seu navegador já
           tiver visto)

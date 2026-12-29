@@ -10,7 +10,7 @@ export function EnderecoBarbeariaForm({ enderecoAtual }: { enderecoAtual: string
   const [aberto, setAberto] = useState(!enderecoAtual);
 
   return (
-    <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm mb-10">
+    <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm mb-10">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="font-semibold mb-1">Endereço da barbearia</h2>
@@ -23,7 +23,7 @@ export function EnderecoBarbeariaForm({ enderecoAtual }: { enderecoAtual: string
         <button
           type="button"
           onClick={() => setAberto((a) => !a)}
-          className="text-orange-600 dark:text-orange-400 text-sm hover:underline shrink-0"
+          className="text-orange-600 dark:text-[var(--dourado)] text-sm hover:underline shrink-0"
         >
           {aberto ? "Fechar" : enderecoAtual ? "Editar" : "Configurar"}
         </button>
@@ -37,13 +37,14 @@ export function EnderecoBarbeariaForm({ enderecoAtual }: { enderecoAtual: string
               name="endereco"
               defaultValue={enderecoAtual ?? ""}
               placeholder="Rua Exemplo, 123 - Centro"
-              className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+              className="w-full rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
             />
           </div>
           <button
             type="submit"
             disabled={pendente}
-            className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-4 py-2 text-sm"
+            style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+            className="rounded-lg disabled:opacity-60 text-neutral-900 font-semibold px-4 py-2 text-sm"
           >
             {pendente ? "Salvando..." : "Salvar"}
           </button>

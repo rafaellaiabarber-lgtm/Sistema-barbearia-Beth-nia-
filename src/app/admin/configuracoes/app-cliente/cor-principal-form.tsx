@@ -20,12 +20,12 @@ export function CorPrincipalForm({ corAtual }: { corAtual: string | null }) {
           name="corPrincipal"
           value={cor}
           onChange={(e) => setCor(e.target.value)}
-          className="w-12 h-12 rounded-lg border border-neutral-300 dark:border-neutral-600 cursor-pointer bg-transparent"
+          className="w-12 h-12 rounded-lg border border-neutral-300 dark:border-white/10 cursor-pointer bg-transparent"
         />
         <input
           value={cor}
           onChange={(e) => setCor(e.target.value)}
-          className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-32 font-mono"
+          className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-32 font-mono"
         />
       </div>
 
@@ -46,7 +46,8 @@ export function CorPrincipalForm({ corAtual }: { corAtual: string | null }) {
         <button
           type="submit"
           disabled={pendente}
-          className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-4 py-2 text-sm"
+          style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+          className="rounded-lg disabled:opacity-60 text-neutral-900 font-semibold px-4 py-2 text-sm"
         >
           {pendente ? "Salvando..." : "Salvar"}
         </button>

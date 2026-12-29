@@ -37,7 +37,7 @@ export function ToleranciaPenalidadeForm({
   const [estado, formAction, pendente] = useActionState(atualizarToleranciaPenalidade, estadoInicial);
 
   return (
-    <form action={formAction} className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm mb-10">
+    <form action={formAction} className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm mb-10">
       <h2 className="font-semibold mb-1">Tolerância e penalidade</h2>
       <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-4">
         O que acontece quando o cliente cancela em cima da hora (ou não aparece e você fecha o cancelamento depois).
@@ -51,7 +51,7 @@ export function ToleranciaPenalidadeForm({
           <select
             name="toleranciaCancelamentoMinutos"
             defaultValue={toleranciaCancelamentoMinutos?.toString() ?? ""}
-            className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+            className="w-full rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
           >
             {OPCOES_TOLERANCIA.map((o) => (
               <option key={o.valor} value={o.valor}>
@@ -71,7 +71,7 @@ export function ToleranciaPenalidadeForm({
           <select
             name="duracaoPenalidadeHoras"
             defaultValue={duracaoPenalidadeHoras?.toString() ?? ""}
-            className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+            className="w-full rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
           >
             {OPCOES_PENALIDADE.map((o) => (
               <option key={o.valor} value={o.valor}>
@@ -88,7 +88,8 @@ export function ToleranciaPenalidadeForm({
       <button
         type="submit"
         disabled={pendente}
-        className="mt-4 rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-4 py-2 text-sm"
+        style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+        className="mt-4 rounded-lg disabled:opacity-60 text-neutral-900 font-semibold px-4 py-2 text-sm"
       >
         {pendente ? "Salvando..." : "Salvar"}
       </button>

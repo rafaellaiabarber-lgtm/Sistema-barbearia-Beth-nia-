@@ -25,7 +25,7 @@ export function BloqueioAdminForm({ barbeiros }: { barbeiros: { id: string; nome
   });
 
   return (
-    <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 mb-4 shadow-sm">
+    <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 mb-4 shadow-sm">
       <p className="font-semibold text-neutral-800 dark:text-neutral-100 mb-3">Novo bloqueio</p>
       <form ref={formRef} action={formAction} className="flex flex-wrap items-end gap-3">
         <div>
@@ -33,7 +33,7 @@ export function BloqueioAdminForm({ barbeiros }: { barbeiros: { id: string; nome
           <select
             name="barbeiroId"
             required
-            className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+            className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
           >
             {barbeiros.map((b) => (
               <option key={b.id} value={b.id}>
@@ -50,7 +50,7 @@ export function BloqueioAdminForm({ barbeiros }: { barbeiros: { id: string; nome
             type="date"
             required
             defaultValue={hoje()}
-            className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+            className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
           />
         </div>
         <label className="flex items-center gap-2 text-sm pb-2">
@@ -59,7 +59,7 @@ export function BloqueioAdminForm({ barbeiros }: { barbeiros: { id: string; nome
             name="diaTodo"
             checked={diaTodo}
             onChange={(e) => setDiaTodo(e.target.checked)}
-            className="accent-orange-600"
+            className="accent-[var(--dourado)]"
           />
           Dia todo
         </label>
@@ -71,7 +71,7 @@ export function BloqueioAdminForm({ barbeiros }: { barbeiros: { id: string; nome
                 name="horaInicio"
                 type="time"
                 required={!diaTodo}
-                className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+                className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -80,7 +80,7 @@ export function BloqueioAdminForm({ barbeiros }: { barbeiros: { id: string; nome
                 name="horaFim"
                 type="time"
                 required={!diaTodo}
-                className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+                className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
               />
             </div>
           </>
@@ -90,13 +90,14 @@ export function BloqueioAdminForm({ barbeiros }: { barbeiros: { id: string; nome
           <input
             name="motivo"
             placeholder="Consulta, viagem..."
-            className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-44"
+            className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-44"
           />
         </div>
         <button
           type="submit"
           disabled={pendente || barbeiros.length === 0}
-          className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-4 py-2 text-sm"
+          style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+          className="rounded-lg disabled:opacity-60 text-neutral-900 font-semibold px-4 py-2 text-sm"
         >
           {pendente ? "Salvando..." : "Bloquear"}
         </button>
