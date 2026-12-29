@@ -38,16 +38,18 @@ export function AtendendoAgora({
   barbeiros?: { id: string; nome: string }[];
   barbeiroIdAtual?: string | null;
 }) {
-  const [agora, setAgora] = useState(() => Date.now());
+  // Começa igual ao horário do servidor (0s decorridos) pra não divergir na hidratação —
+  // Date.now() direto no primeiro render ficaria diferente entre servidor e cliente.
+  const [agora, setAgora] = useState(() => chamadoEm.getTime());
   const [finalizando, setFinalizando] = useState(false);
 
   useEffect(() => {
     const intervalo = setInterval(() => setAgora(Date.now()), 1000);
     return () => clearInterval(intervalo);
-  }, []);
+  }, [chamadoEm]);
 
   const segundos = Math.max(0, Math.floor((agora - chamadoEm.getTime()) / 1000));
-  const horaInicio = chamadoEm.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  const horaInicio = chamadoEm.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
 
   if (finalizando) {
     return (
@@ -90,7 +92,7 @@ export function AtendendoAgora({
               </form>
             </div>
           ))}
-          <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-5 shadow-sm">
+          <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
             <ConcluirForm
               atendimentoId={atendimentoId}
               servicos={servicos}
@@ -132,7 +134,12 @@ export function AtendendoAgora({
         </p>
       )}
       <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-1">Iniciado às {horaInicio}</p>
-      <p className="text-3xl font-bold text-orange-600 dark:text-orange-400 mb-8 tabular-nums">{formatarDuracao(segundos)}</p>
+      <p
+        className="text-3xl font-bold mb-8 tabular-nums text-orange-600 dark:text-[var(--dourado)]"
+        style={{ textShadow: "0 0 24px color-mix(in srgb, var(--dourado) 50%, transparent)" }}
+      >
+        {formatarDuracao(segundos)}
+      </p>
 
       {campanhas.map((c) => (
         <div
@@ -164,7 +171,8 @@ export function AtendendoAgora({
       <button
         type="button"
         onClick={() => setFinalizando(true)}
-        className="w-full max-w-sm rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-lg py-4 mb-3 transition-colors"
+        style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+        className="w-full max-w-sm rounded-xl text-neutral-900 font-bold text-lg py-4 mb-3 transition-all hover:brightness-[1.06] shadow-[0_10px_25px_-6px_rgba(255,185,40,0.45)]"
       >
         Finalizar atendimento
       </button>

@@ -66,7 +66,7 @@ export function ConcluirForm({
           <select
             name="barbeiroId"
             defaultValue={barbeiroIdAtual ?? ""}
-            className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+            className="w-full rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60"
           >
             {barbeiros.map((b) => (
               <option key={b.id} value={b.id}>
@@ -101,14 +101,15 @@ export function ConcluirForm({
               type="button"
               key={s.id}
               onClick={() => alternarServico(s.id)}
+              style={ativo ? { borderColor: "var(--dourado)" } : undefined}
               className={`rounded-lg border-2 px-3 py-2 text-left text-sm transition-colors ${
                 ativo
-                  ? "border-orange-600 bg-orange-50 dark:bg-orange-950"
-                  : "border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-neutral-300"
+                  ? "bg-orange-50 dark:bg-[var(--dourado)]/10"
+                  : "border-neutral-200 dark:border-white/10 bg-white dark:bg-black/25 hover:border-neutral-300 dark:hover:border-white/20"
               }`}
             >
               <span className="block text-neutral-900 dark:text-white font-medium">{s.nome}</span>
-              <span className="block text-orange-600 dark:text-orange-400 text-xs">
+              <span className="block text-orange-600 dark:text-[var(--dourado)] text-xs">
                 {cobertoPorAssinatura ? "coberto pela assinatura" : <Valor>{formatarReais(s.precoCentavos)}</Valor>}
               </span>
             </button>
@@ -128,22 +129,23 @@ export function ConcluirForm({
               return (
                 <div
                   key={p.id}
+                  style={quantidade > 0 ? { borderColor: "var(--dourado)" } : undefined}
                   className={`flex items-center justify-between gap-3 rounded-lg border-2 px-3 py-2 text-sm transition-colors ${
                     quantidade > 0
-                      ? "border-orange-600 bg-orange-50 dark:bg-orange-950"
-                      : "border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900"
+                      ? "bg-orange-50 dark:bg-[var(--dourado)]/10"
+                      : "border-neutral-200 dark:border-white/10 bg-white dark:bg-black/25"
                   }`}
                 >
                   <div>
                     <span className="block text-neutral-900 dark:text-white font-medium">{p.nome}</span>
-                    <span className="block text-orange-600 dark:text-orange-400 text-xs"><Valor>{formatarReais(p.precoCentavos)}</Valor></span>
+                    <span className="block text-orange-600 dark:text-[var(--dourado)] text-xs"><Valor>{formatarReais(p.precoCentavos)}</Valor></span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => ajustarQuantidadeProduto(p.id, -1)}
                       disabled={quantidade === 0}
-                      className="w-8 h-8 rounded-lg border border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-300 disabled:opacity-40 font-bold"
+                      className="w-8 h-8 rounded-lg border border-neutral-300 dark:border-white/10 text-neutral-600 dark:text-neutral-300 disabled:opacity-40 font-bold"
                     >
                       −
                     </button>
@@ -151,7 +153,7 @@ export function ConcluirForm({
                     <button
                       type="button"
                       onClick={() => ajustarQuantidadeProduto(p.id, 1)}
-                      className="w-8 h-8 rounded-lg border border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-300 font-bold"
+                      className="w-8 h-8 rounded-lg border border-neutral-300 dark:border-white/10 text-neutral-600 dark:text-neutral-300 font-bold"
                     >
                       +
                     </button>
@@ -170,7 +172,7 @@ export function ConcluirForm({
       )}
 
       {totalCentavos > 0 && (
-        <p className="text-orange-600 dark:text-orange-400 font-semibold mb-3">Total: <Valor>{formatarReais(totalCentavos)}</Valor></p>
+        <p className="text-orange-600 dark:text-[var(--dourado)] font-semibold mb-3">Total: <Valor>{formatarReais(totalCentavos)}</Valor></p>
       )}
 
       {precisaFormaPagamento && (
@@ -187,7 +189,8 @@ export function ConcluirForm({
       <button
         type="submit"
         disabled={pendente}
-        className="rounded-lg bg-green-600 hover:bg-green-700 text-white disabled:opacity-60 px-4 py-2 font-semibold"
+        style={{ backgroundImage: "linear-gradient(to right, var(--verde-esmeralda), var(--color-emerald-600))" }}
+        className="rounded-lg text-white disabled:opacity-60 px-4 py-2 font-semibold shadow-[0_10px_25px_-6px_rgba(0,214,143,0.4)]"
       >
         {pendente ? "Concluindo..." : "Concluir atendimento"}
       </button>

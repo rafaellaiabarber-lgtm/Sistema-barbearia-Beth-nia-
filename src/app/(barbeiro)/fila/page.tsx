@@ -23,6 +23,8 @@ import { AtendendoAgora } from "./atendendo-agora";
 import { ConcluirForm } from "./concluir-form";
 import { FilaStatusQr } from "./fila-status-qr";
 import { Valor } from "../../valor";
+import { TituloSecao } from "../../admin/ui/section-heading";
+import { CartaoVidro } from "../../admin/ui/glass-card";
 
 function tempoEspera(desde: Date) {
   const minutos = Math.max(0, Math.floor((Date.now() - desde.getTime()) / 60000));
@@ -322,57 +324,61 @@ export default async function FilaPage({
   const versiculo = versiculoDoDia();
 
   return (
-    <div className={`p-6 ${mostrarAvisoCampanha ? "pb-28" : ""}`}>
+    <div className={`p-4 md:p-8 ${mostrarAvisoCampanha ? "pb-28" : ""}`}>
       <AutoRefresh />
-      <header className="mb-8">
-        <h1 className="text-2xl font-bold">Fila de atendimento</h1>
-      </header>
+      <TituloSecao icon={ListChecks} titulo="Fila de" destaque="atendimento" brilho />
 
       {session.role === "ADMIN" && (
-        <div className="mb-8">
+        <div className="mb-6">
           <FilaStatusQr baseUrl={baseUrl} barbeariaSlug={session.barbeariaSlug} />
         </div>
       )}
 
       {session.barbeiroId && (
-        <div className="mb-8 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 shadow-sm flex items-start gap-3">
-          <Quote className="w-5 h-5 text-orange-600 dark:text-orange-400 shrink-0 mt-0.5" />
-          <p className="text-sm text-neutral-600 dark:text-neutral-300 italic">{fraseDoDia()}</p>
-        </div>
+        <CartaoVidro tintColor="var(--dourado)" className="mb-4">
+          <div className="flex items-start gap-3">
+            <Quote className="w-5 h-5 shrink-0 mt-0.5" style={{ color: "var(--dourado)" }} />
+            <p className="text-sm text-neutral-600 dark:text-neutral-300 italic">{fraseDoDia()}</p>
+          </div>
+        </CartaoVidro>
       )}
 
       {session.barbeiroId && (
-        <div className="mb-8 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 shadow-sm flex items-start gap-3">
-          <ListChecks className="w-5 h-5 text-orange-600 dark:text-orange-400 shrink-0 mt-0.5" />
-          <div>
-            <p className="text-xs font-semibold text-neutral-400 dark:text-neutral-500 uppercase mb-0.5">
-              Atividade do dia
-            </p>
-            <p className="text-sm text-neutral-600 dark:text-neutral-300">{atividadeDoDia()}</p>
+        <CartaoVidro tintColor="var(--azul-eletrico)" className="mb-4">
+          <div className="flex items-start gap-3">
+            <ListChecks className="w-5 h-5 shrink-0 mt-0.5" style={{ color: "var(--azul-eletrico)" }} />
+            <div>
+              <p className="text-xs font-semibold text-neutral-400 dark:text-neutral-500 uppercase mb-0.5">
+                Atividade do dia
+              </p>
+              <p className="text-sm text-neutral-600 dark:text-neutral-300">{atividadeDoDia()}</p>
+            </div>
           </div>
-        </div>
+        </CartaoVidro>
       )}
 
       {session.barbeiroId && (
-        <div className="mb-8 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 shadow-sm flex items-start gap-3">
-          <BookOpen className="w-5 h-5 text-orange-600 dark:text-orange-400 shrink-0 mt-0.5" />
-          <div>
-            <p className="text-xs font-semibold text-neutral-400 dark:text-neutral-500 uppercase mb-0.5">
-              Versículo do dia
-            </p>
-            <p className="text-sm text-neutral-600 dark:text-neutral-300 italic">
-              &ldquo;{versiculo.texto}&rdquo; — {versiculo.referencia}
-            </p>
+        <CartaoVidro tintColor="var(--roxo-premium)" className="mb-6">
+          <div className="flex items-start gap-3">
+            <BookOpen className="w-5 h-5 shrink-0 mt-0.5" style={{ color: "var(--roxo-premium)" }} />
+            <div>
+              <p className="text-xs font-semibold text-neutral-400 dark:text-neutral-500 uppercase mb-0.5">
+                Versículo do dia
+              </p>
+              <p className="text-sm text-neutral-600 dark:text-neutral-300 italic">
+                &ldquo;{versiculo.texto}&rdquo; — {versiculo.referencia}
+              </p>
+            </div>
           </div>
-        </div>
+        </CartaoVidro>
       )}
 
       {session.barbeiroId && (
         <div
-          className={`mb-8 rounded-xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 ${
+          className={`cartao-painel mb-6 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 ${
             pausadoHoje
               ? "bg-amber-100 dark:bg-amber-950 border border-amber-300 dark:border-amber-800"
-              : "border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900"
+              : "border border-black/5 dark:border-white/10 bg-white dark:bg-black/25"
           }`}
         >
           <p className={`text-sm ${pausadoHoje ? "text-amber-800 dark:text-amber-300 font-medium" : "text-neutral-500 dark:text-neutral-400"}`}>
@@ -385,7 +391,7 @@ export default async function FilaPage({
               className={`rounded-lg font-semibold text-sm px-3 py-1.5 ${
                 pausadoHoje
                   ? "bg-green-600 hover:bg-green-700 text-white"
-                  : "bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 border border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-300"
+                  : "bg-white dark:bg-white/[0.06] hover:bg-neutral-100 dark:hover:bg-white/10 border border-neutral-300 dark:border-white/15 text-neutral-600 dark:text-neutral-300"
               }`}
             >
               {pausadoHoje ? "Voltar a atender hoje" : "Não vou atender hoje"}
@@ -395,18 +401,18 @@ export default async function FilaPage({
       )}
 
       {session.barbeiroId && dicasPessoais.length > 0 && (
-        <section className="mb-8">
+        <section className="mb-6">
           <h2 className="text-lg font-semibold mb-3">Dicas pra você</h2>
-          <div className="bg-orange-600 text-white rounded-xl p-5 shadow-sm">
+          <CartaoVidro tintColor="var(--dourado)">
             <ul className="space-y-2">
               {dicasPessoais.map((texto, i) => (
-                <li key={i} className="flex items-start gap-2 text-sm">
+                <li key={i} className="flex items-start gap-2 text-sm text-neutral-700 dark:text-neutral-200">
                   <span className="shrink-0">💡</span>
                   <span>{texto}</span>
                 </li>
               ))}
             </ul>
-          </div>
+          </CartaoVidro>
         </section>
       )}
 
@@ -428,15 +434,20 @@ export default async function FilaPage({
         <>
           {session.barbeiroId && (comissaoPeriodo || minhasMetas.length > 0) && (
             <div className="mb-6">
-              <div className="flex flex-wrap items-center gap-2 mb-3">
+              <div className="inline-flex flex-wrap rounded-full bg-neutral-100 dark:bg-white/[0.06] border border-neutral-200 dark:border-white/10 p-1 gap-1 mb-3 text-sm font-semibold shadow-sm dark:shadow-[0_4px_14px_-6px_rgba(0,0,0,0.5)]">
                 {(["hoje", "ontem", "semana", "mes"] as const).map((p) => (
                   <Link
                     key={p}
                     href={`/fila?periodo=${p}`}
-                    className={`rounded-lg px-3 py-1.5 text-sm font-medium border ${
+                    style={
                       !personalizado && periodoFila === p
-                        ? "bg-orange-600 border-orange-600 text-white"
-                        : "bg-white dark:bg-neutral-900 border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-300 hover:border-neutral-400"
+                        ? { backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }
+                        : undefined
+                    }
+                    className={`rounded-full px-3 py-1.5 transition-colors ${
+                      !personalizado && periodoFila === p
+                        ? "text-neutral-900 shadow-sm font-bold"
+                        : "text-neutral-500 dark:text-neutral-300 hover:text-neutral-700 dark:hover:text-white"
                     }`}
                   >
                     {p === "hoje" ? "Hoje" : p === "ontem" ? "Ontem" : p === "semana" ? "Esta semana" : "Este mês"}
@@ -445,12 +456,12 @@ export default async function FilaPage({
               </div>
 
               <details className="mb-4" open={!!personalizado}>
-                <summary className="cursor-pointer text-sm text-orange-600 dark:text-orange-400 hover:underline select-none">
+                <summary className="cursor-pointer text-sm text-orange-600 dark:text-[var(--dourado)] hover:underline select-none">
                   Personalizar por data
                 </summary>
                 <form
                   method="get"
-                  className="flex flex-wrap items-end gap-3 mt-2 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-3"
+                  className="cartao-painel flex flex-wrap items-end gap-3 mt-2 bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-3"
                 >
                   <div>
                     <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">De</label>
@@ -459,7 +470,7 @@ export default async function FilaPage({
                       name="dataInicio"
                       defaultValue={dataInicio}
                       required
-                      className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+                      className="rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm bg-white dark:bg-black/30 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60"
                     />
                   </div>
                   <div>
@@ -468,14 +479,18 @@ export default async function FilaPage({
                       type="date"
                       name="dataFim"
                       defaultValue={dataFim}
-                      className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+                      className="rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm bg-white dark:bg-black/30 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60"
                     />
                   </div>
-                  <button type="submit" className="rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-semibold px-4 py-2 text-sm">
+                  <button
+                    type="submit"
+                    style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+                    className="rounded-lg text-neutral-900 font-semibold px-4 py-2 text-sm"
+                  >
                     Ver por data
                   </button>
                   {personalizado && (
-                    <Link href="/fila" className="text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 text-sm">
+                    <Link href="/fila" className="text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 dark:hover:text-white text-sm">
                       Limpar
                     </Link>
                   )}
@@ -484,36 +499,66 @@ export default async function FilaPage({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {comissaoPeriodo && (
-                  <details className="rounded-xl p-5 shadow-sm bg-green-600 text-white">
-                    <summary className="cursor-pointer flex items-start justify-between select-none">
-                      <div>
-                        <p className="text-3xl font-bold mb-1"><Valor>{formatarReais(comissaoPeriodo.comissaoCentavos)}</Valor></p>
-                        <p className="text-green-100 text-sm">Sua comissão líquida ({labelPeriodoFila})</p>
-                        <p className="text-green-100 text-xs mt-1">{comissaoPeriodo.qtd} atendimento(s)</p>
+                  <div className="relative">
+                    <div
+                      className="hidden dark:block absolute -inset-x-3 -inset-y-4 rounded-[2rem] blur-2xl pointer-events-none opacity-[0.4]"
+                      style={{ backgroundColor: "var(--color-orange-700)" }}
+                    />
+                    <div
+                      className="hidden dark:block absolute left-1/2 -translate-x-1/2 bottom-0 translate-y-1/2 w-[85%] h-10 rounded-full blur-xl pointer-events-none opacity-75"
+                      style={{ backgroundColor: "var(--color-orange-700)" }}
+                    />
+                    <details
+                      className="anim-entrada group relative z-10 overflow-hidden rounded-2xl p-5 text-white transition-all duration-300 hover:brightness-[1.06] border border-white/35"
+                      style={{
+                        backgroundImage:
+                          "linear-gradient(150deg, color-mix(in srgb, var(--dourado-claro) 100%, white 22%) 0%, var(--dourado-claro) 20%, var(--dourado) 52%, var(--color-orange-700) 80%, color-mix(in srgb, var(--color-orange-700) 100%, black 35%) 100%)",
+                        boxShadow:
+                          "0 0 0 1px color-mix(in srgb, var(--dourado-claro) 60%, white 25%) inset, 0 0 0 1.5px color-mix(in srgb, var(--color-orange-700) 55%, black 25%), 0 1px 0 0 rgba(255,255,255,0.5) inset, 1px 0 0 0 rgba(255,255,255,0.16) inset, 0 -22px 40px -18px rgba(0,0,0,0.45) inset, 0 24px 55px -12px color-mix(in srgb, var(--color-orange-700) 80%, transparent), 0 -8px 40px -14px color-mix(in srgb, var(--dourado-claro) 60%, transparent)",
+                      }}
+                    >
+                      <div className="absolute -right-10 -top-14 w-48 h-48 rounded-full bg-white/30 blur-3xl pointer-events-none transition-opacity duration-300 group-hover:opacity-90" />
+                      <div className="absolute -left-10 -bottom-12 w-32 h-32 rounded-full bg-black/25 blur-2xl pointer-events-none" />
+                      <div className="absolute top-0 left-[6%] right-[6%] h-px bg-white/60 pointer-events-none" />
+                      <div className="absolute top-0 left-[8%] right-[8%] h-5 rounded-b-full bg-white/30 blur-sm pointer-events-none" />
+
+                      <summary className="relative flex items-start justify-between gap-2 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
+                        <div>
+                          <p className="text-[13px] font-medium text-white/85 mb-1">Sua comissão líquida ({labelPeriodoFila})</p>
+                          <p
+                            className="text-[32px] leading-none font-extrabold tracking-tight tabular-nums"
+                            style={{ textShadow: "0 1px 0 rgba(0,0,0,0.2)" }}
+                          >
+                            <Valor>{formatarReais(comissaoPeriodo.comissaoCentavos)}</Valor>
+                          </p>
+                          <p className="text-white/70 text-xs mt-2">{comissaoPeriodo.qtd} atendimento(s)</p>
+                        </div>
+                        <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/15 ring-1 ring-white/20 shrink-0">
+                          <Wallet className="w-4 h-4 text-white" />
+                        </span>
+                      </summary>
+                      <div className="relative mt-3 pt-3 border-t border-white/25 space-y-1.5">
+                        {comissaoPeriodo.clientes.length === 0 ? (
+                          <p className="text-white/80 text-sm">Nenhum atendimento nesse período.</p>
+                        ) : (
+                          comissaoPeriodo.clientes.map((c, i) => (
+                            <div key={i} className="text-sm flex items-center justify-between gap-2">
+                              <span>{c.nome}</span>
+                              <span className="text-white/75 text-xs text-right">
+                                {c.servicos.join(", ")} · <Valor>{formatarReais(c.comissaoAtendimentoCentavos)}</Valor>
+                              </span>
+                            </div>
+                          ))
+                        )}
                       </div>
-                      <Wallet className="w-8 h-8 text-green-200 shrink-0" />
-                    </summary>
-                    <div className="mt-3 pt-3 border-t border-green-500/50 space-y-1.5">
-                      {comissaoPeriodo.clientes.length === 0 ? (
-                        <p className="text-green-100 text-sm">Nenhum atendimento nesse período.</p>
-                      ) : (
-                        comissaoPeriodo.clientes.map((c, i) => (
-                          <div key={i} className="text-sm flex items-center justify-between gap-2">
-                            <span>{c.nome}</span>
-                            <span className="text-green-200 text-xs text-right">
-                              {c.servicos.join(", ")} · <Valor>{formatarReais(c.comissaoAtendimentoCentavos)}</Valor>
-                            </span>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </details>
+                    </details>
+                  </div>
                 )}
 
                 {minhasMetas.map((m) => (
-                  <div key={m.id} className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+                  <CartaoVidro key={m.id} tintColor="var(--dourado)">
                     <div className="flex items-center gap-2 mb-3">
-                      <Target className="w-4 h-4 text-orange-600 dark:text-orange-400" />
+                      <Target className="w-4 h-4" style={{ color: "var(--dourado)" }} />
                       <p className="text-sm font-semibold text-neutral-700 dark:text-neutral-200">
                         {LABEL_TIPO_META[m.tipo]}
                         {m.escopoTexto ? ` — ${m.escopoTexto}` : ""}
@@ -525,8 +570,8 @@ export default async function FilaPage({
                           key={n.ordem}
                           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
                             n.atingido
-                              ? "bg-green-100 dark:bg-green-900 text-green-700"
-                              : "bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400"
+                              ? "bg-green-100 dark:bg-green-400/10 text-green-700 dark:text-green-300"
+                              : "bg-neutral-100 dark:bg-white/[0.06] text-neutral-500 dark:text-neutral-400"
                           }`}
                         >
                           {n.atingido ? "✓" : "○"} {n.nome} — {formatarValorMeta(m.tipo, n.valorAlvo)}
@@ -534,10 +579,15 @@ export default async function FilaPage({
                         </span>
                       ))}
                     </div>
-                    <div className="w-full h-2 bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden mb-1">
+                    <div className="w-full h-2 bg-neutral-100 dark:bg-white/10 rounded-full overflow-hidden mb-1">
                       <div
-                        className={`h-full rounded-full ${m.atual ? "bg-green-500" : "bg-orange-500"}`}
-                        style={{ width: `${m.percentualAteProximo}%` }}
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${m.percentualAteProximo}%`,
+                          backgroundImage: m.atual
+                            ? "linear-gradient(to right, var(--verde-esmeralda), var(--color-emerald-400))"
+                            : "linear-gradient(to right, var(--dourado), var(--dourado-claro))",
+                        }}
                       />
                     </div>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -546,7 +596,7 @@ export default async function FilaPage({
                         ` · faltam ${formatarValorMeta(m.tipo, Math.max(m.proximo.valorAlvo - m.valorAtual, 0))} para ${m.proximo.nome}`}
                       {!m.proximo && m.atual && " · todos os níveis atingidos! 🎉"}
                     </p>
-                  </div>
+                  </CartaoVidro>
                 ))}
               </div>
             </div>
@@ -558,7 +608,8 @@ export default async function FilaPage({
               <form action={chamarProximo.bind(null, undefined)}>
                 <button
                   disabled={aguardando.length === 0}
-                  className="rounded-xl bg-orange-600 hover:bg-orange-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold px-6 py-4 text-lg"
+                  style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+                  className="rounded-xl disabled:opacity-40 disabled:cursor-not-allowed text-neutral-900 font-bold px-6 py-4 text-lg shadow-[0_10px_25px_-6px_rgba(255,185,40,0.45)]"
                 >
                   Chamar próximo cliente
                 </button>
@@ -574,7 +625,7 @@ export default async function FilaPage({
               ) : (
                 <div className="grid gap-3 md:grid-cols-2">
                   {emAtendimento.map((a) => (
-                    <div key={a.id} className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+                    <CartaoVidro key={a.id} tintColor="var(--azul-eletrico)">
                       <div className="flex items-start justify-between gap-2">
                         <p className="font-semibold">
                           {a.cliente.nome}
@@ -588,9 +639,9 @@ export default async function FilaPage({
                           </button>
                         </form>
                       </div>
-                      <p className="text-orange-600 dark:text-orange-400 text-sm mb-2"><Valor>{formatarReais(a.precoTotalCentavos)}</Valor></p>
+                      <p className="text-orange-600 dark:text-[var(--dourado)] text-sm mb-2"><Valor>{formatarReais(a.precoTotalCentavos)}</Valor></p>
                       <details>
-                        <summary className="cursor-pointer text-sm text-orange-600 dark:text-orange-400 hover:underline select-none">
+                        <summary className="cursor-pointer text-sm text-orange-600 dark:text-[var(--dourado)] hover:underline select-none">
                           Fechar comanda
                         </summary>
                         <div className="mt-3">
@@ -604,7 +655,7 @@ export default async function FilaPage({
                           />
                         </div>
                       </details>
-                    </div>
+                    </CartaoVidro>
                   ))}
                 </div>
               )}
@@ -618,7 +669,7 @@ export default async function FilaPage({
                         <button
                           disabled={aguardando.length === 0 || ocupado}
                           title={ocupado ? `${b.nome} já está atendendo alguém` : undefined}
-                          className="rounded-lg bg-white dark:bg-neutral-900 hover:bg-neutral-100 disabled:opacity-40 border border-neutral-300 dark:border-neutral-600 px-4 py-2 text-sm"
+                          className="rounded-lg bg-white dark:bg-white/[0.06] hover:bg-neutral-100 dark:hover:bg-white/10 disabled:opacity-40 border border-neutral-300 dark:border-white/15 px-4 py-2 text-sm"
                         >
                           {b.nome}
                           {ocupado && " (ocupado)"}
@@ -640,10 +691,10 @@ export default async function FilaPage({
                 {aguardando.map((a, i) => (
                   <li
                     key={a.id}
-                    className="flex items-center justify-between bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm"
+                    className="cartao-painel flex items-center justify-between bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm"
                   >
                     <div className="flex items-center gap-4">
-                      <span className="text-2xl font-black text-orange-600 dark:text-orange-400 w-10 text-center">{i + 1}º</span>
+                      <span className="text-2xl font-black w-10 text-center" style={{ color: "var(--dourado)" }}>{i + 1}º</span>
                       <div>
                         <p className="font-semibold">
                           {a.cliente.nome}
@@ -665,7 +716,10 @@ export default async function FilaPage({
                     <div className="flex items-center gap-3">
                       {session.barbeiroId && !meuAtendimento && (
                         <form action={chamarCliente.bind(null, a.id)}>
-                          <button className="rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-semibold text-sm px-3 py-1.5">
+                          <button
+                            style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+                            className="rounded-lg text-neutral-900 font-semibold text-sm px-3 py-1.5"
+                          >
                             Atender
                           </button>
                         </form>

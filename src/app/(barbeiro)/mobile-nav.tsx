@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { logout } from "@/lib/actions/auth";
 import type { BarbeiroNavLink } from "./nav-links";
 import { ICONES_NAV_BARBEIRO } from "./nav-icones";
@@ -26,8 +26,8 @@ export function BarbeiroMobileNav({
 
   return (
     <div className="md:hidden border-b border-orange-500/10 bg-neutral-950 relative">
-      <div className="flex items-center justify-between gap-3 p-4">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="flex items-center justify-between gap-2 p-3">
+        <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={() => setAberto((v) => !v)}
@@ -35,15 +35,15 @@ export function BarbeiroMobileNav({
             aria-expanded={aberto}
             className="text-orange-300 hover:text-white p-1 shrink-0"
           >
-            <Menu className="w-6 h-6" />
+            <Menu className="w-5 h-5" />
           </button>
           {logoUrl && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoUrl} alt="" className="h-9 w-auto max-w-9 rounded-md object-contain shrink-0" />
+            <img src={logoUrl} alt="" className="h-8 w-auto max-w-8 rounded-md object-contain shrink-0" />
           )}
           <div className="min-w-0">
-            <p className="font-bold text-lg text-white truncate">{nomeBarbearia}</p>
-            <p className="text-orange-400 text-sm">Olá, {nome}</p>
+            <p className="font-bold text-base text-white truncate leading-tight">{nomeBarbearia}</p>
+            <p className="text-orange-400 text-xs leading-tight">Olá, {nome}</p>
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
@@ -53,7 +53,27 @@ export function BarbeiroMobileNav({
       </div>
 
       {aberto && (
-        <nav className="absolute left-0 top-full z-10 w-64 max-h-[80vh] overflow-y-auto bg-neutral-950 border border-orange-500/10 rounded-br-xl shadow-xl flex flex-col gap-1 p-3">
+        <button
+          type="button"
+          aria-label="Fechar menu"
+          onClick={() => setAberto(false)}
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-[2px]"
+        />
+      )}
+
+      {aberto && (
+        <nav className="fixed left-0 top-0 bottom-0 z-50 w-72 max-w-[85vw] overflow-y-auto bg-neutral-950 border-r border-orange-500/10 shadow-2xl flex flex-col gap-1 p-4">
+          <div className="flex items-center justify-between mb-2">
+            <p className="font-bold text-white">{nomeBarbearia}</p>
+            <button
+              type="button"
+              onClick={() => setAberto(false)}
+              aria-label="Fechar menu"
+              className="text-orange-300 hover:text-white p-1"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
           {links.map((l) => {
             const Icone = ICONES_NAV_BARBEIRO[l.icone];
             return (

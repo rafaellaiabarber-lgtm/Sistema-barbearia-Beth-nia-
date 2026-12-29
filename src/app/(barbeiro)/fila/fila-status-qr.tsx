@@ -1,11 +1,12 @@
 import QRCode from "qrcode";
+import { CartaoVidro } from "../../admin/ui/glass-card";
 
 export async function FilaStatusQr({ baseUrl, barbeariaSlug }: { baseUrl: string; barbeariaSlug: string }) {
   const url = `${baseUrl}/${barbeariaSlug}/fila-status`;
   const dataUrl = await QRCode.toDataURL(url, { margin: 1, width: 160 });
 
   return (
-    <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm flex items-center gap-4">
+    <CartaoVidro tintColor="var(--dourado)" className="flex items-center gap-4">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={dataUrl} alt="QR Code da fila ao vivo" className="w-24 h-24 shrink-0" />
       <div className="min-w-0">
@@ -16,6 +17,6 @@ export async function FilaStatusQr({ baseUrl, barbeariaSlug }: { baseUrl: string
         </p>
         <p className="text-neutral-400 dark:text-neutral-500 text-xs break-all">{url}</p>
       </div>
-    </div>
+    </CartaoVidro>
   );
 }
