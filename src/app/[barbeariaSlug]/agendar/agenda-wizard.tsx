@@ -6,6 +6,7 @@ import { buscarSlotsTodosBarbeiros, criarAgendamento, type AgendarState, type Sl
 import { enviarConfirmacaoAgendamentoPush } from "@/lib/actions/push";
 import { formatarReais, aplicarMascaraTelefone } from "@/lib/format";
 import { consultarClubeCliente, type InfoAssinaturaCliente } from "@/lib/actions/marketing";
+import { gradienteCorApp } from "./estilo-cor-app";
 
 function escaparTextoIcs(valor: string) {
   return valor.replace(/\\/g, "\\\\").replace(/,/g, "\\,").replace(/;/g, "\\;").replace(/\n/g, "\\n");
@@ -257,8 +258,18 @@ export function AgendaWizard({
     const dataHoraAgendada = slotSelecionado ? new Date(slotSelecionado) : null;
     return (
       <div className="w-full max-w-sm text-center">
-        <div className="bg-[var(--cor-app)] rounded-2xl p-6 shadow-xl shadow-[var(--cor-app)]/20">
-          <PartyPopper className="w-9 h-9 text-[var(--cor-app-texto)] mx-auto mb-2" />
+        <div
+          className="relative overflow-hidden rounded-2xl p-6 border border-white/20"
+          style={{
+            backgroundImage:
+              "linear-gradient(150deg, color-mix(in srgb, var(--cor-app) 100%, white 22%) 0%, var(--cor-app) 55%, color-mix(in srgb, var(--cor-app) 100%, black 25%) 100%)",
+            boxShadow:
+              "0 1px 0 0 rgba(255,255,255,0.4) inset, 0 24px 45px -16px color-mix(in srgb, var(--cor-app) 70%, transparent)",
+          }}
+        >
+          <div className="absolute -right-8 -top-10 w-36 h-36 rounded-full bg-white/25 blur-3xl pointer-events-none" />
+          <div className="absolute -left-8 -bottom-10 w-28 h-28 rounded-full bg-black/20 blur-2xl pointer-events-none" />
+          <PartyPopper className="relative w-9 h-9 text-[var(--cor-app-texto)] mx-auto mb-2" />
           <p className="text-[var(--cor-app-texto)] font-bold text-xl mb-3">Agendamento realizado com sucesso!</p>
           <div className="bg-[var(--cor-app-texto)]/10 rounded-xl p-3 text-left space-y-1 mb-3">
             <p className="text-[var(--cor-app-texto)] text-sm">
@@ -369,7 +380,8 @@ export function AgendaWizard({
             <button
               type="submit"
               disabled={telefoneGateVerificando}
-              className="w-full rounded-xl bg-[var(--cor-app)] hover:brightness-110 disabled:opacity-60 text-[var(--cor-app-texto)] font-bold py-3 shadow-lg shadow-[var(--cor-app)]/20 transition-all active:scale-[0.97]"
+              style={gradienteCorApp()}
+              className="w-full rounded-xl hover:brightness-110 disabled:opacity-60 text-[var(--cor-app-texto)] font-bold py-3 transition-all active:scale-[0.97]"
             >
               {telefoneGateVerificando ? "Verificando..." : "Continuar"}
             </button>
@@ -446,7 +458,8 @@ export function AgendaWizard({
               type="button"
               onClick={() => setEtapa("data")}
               disabled={servicoIds.length === 0}
-              className="w-full rounded-xl bg-[var(--cor-app)] hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed text-[var(--cor-app-texto)] font-bold py-3 mt-3 shadow-lg shadow-[var(--cor-app)]/20 transition-all active:scale-[0.97]"
+              style={gradienteCorApp()}
+              className="w-full rounded-xl hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed text-[var(--cor-app-texto)] font-bold py-3 mt-3 transition-all active:scale-[0.97]"
             >
               {servicoIds.length === 0
                 ? "Escolha pelo menos 1 serviço"
@@ -464,9 +477,10 @@ export function AgendaWizard({
               <button
                 key={d.chave}
                 onClick={() => setDiaSelecionado(d.chave)}
+                style={diaSelecionado === d.chave ? gradienteCorApp() : undefined}
                 className={`shrink-0 rounded-lg px-3 py-2 text-xs font-medium whitespace-nowrap transition-all active:scale-[0.96] ${
                   diaSelecionado === d.chave
-                    ? "bg-[var(--cor-app)] text-[var(--cor-app-texto)] shadow-sm shadow-[var(--cor-app)]/20"
+                    ? "text-[var(--cor-app-texto)]"
                     : "bg-neutral-900 border border-neutral-700 hover:border-neutral-500 text-white"
                 }`}
               >
@@ -483,9 +497,10 @@ export function AgendaWizard({
                 setBarbeiroId(null);
                 setSlotSelecionado(null);
               }}
+              style={semPreferencia ? gradienteCorApp() : undefined}
               className={`shrink-0 w-24 flex flex-col items-center gap-1.5 rounded-xl px-2 py-3 transition-all active:scale-[0.97] ${
                 semPreferencia
-                  ? "bg-[var(--cor-app)] text-[var(--cor-app-texto)] shadow-sm shadow-[var(--cor-app)]/20"
+                  ? "text-[var(--cor-app-texto)]"
                   : "bg-neutral-900 border border-neutral-700 hover:border-neutral-500 text-white"
               }`}
             >
@@ -502,9 +517,10 @@ export function AgendaWizard({
                   setBarbeiroId(b.id);
                   setSlotSelecionado(null);
                 }}
+                style={!semPreferencia && barbeiroId === b.id ? gradienteCorApp() : undefined}
                 className={`shrink-0 w-24 flex flex-col items-center gap-1.5 rounded-xl px-2 py-3 transition-all active:scale-[0.97] ${
                   !semPreferencia && barbeiroId === b.id
-                    ? "bg-[var(--cor-app)] text-[var(--cor-app-texto)] shadow-sm shadow-[var(--cor-app)]/20"
+                    ? "text-[var(--cor-app-texto)]"
                     : "bg-neutral-900 border border-neutral-700 hover:border-neutral-500 text-white"
                 }`}
               >
@@ -616,7 +632,8 @@ export function AgendaWizard({
           <button
             type="submit"
             disabled={pendente}
-            className="w-full rounded-xl bg-[var(--cor-app)] hover:brightness-110 disabled:opacity-60 text-[var(--cor-app-texto)] font-bold text-lg py-4 shadow-lg shadow-[var(--cor-app)]/20 transition-all active:scale-[0.98]"
+            style={gradienteCorApp()}
+            className="w-full rounded-xl hover:brightness-110 disabled:opacity-60 text-[var(--cor-app-texto)] font-bold text-lg py-4 transition-all active:scale-[0.98]"
           >
             {pendente ? "Confirmando..." : "Confirmar agendamento"}
           </button>

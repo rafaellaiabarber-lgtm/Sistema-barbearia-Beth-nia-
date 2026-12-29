@@ -5,6 +5,7 @@ import { consultarClubeCliente, solicitarAssinatura, type InfoAssinaturaCliente 
 import { formatarReais, aplicarMascaraTelefone } from "@/lib/format";
 import { formatarDiasSemana } from "@/lib/assinaturas";
 import { AgendaWizard, type AgendaWizardProps } from "./agenda-wizard";
+import { gradienteCorApp } from "./estilo-cor-app";
 
 type Plano = {
   id: string;
@@ -69,7 +70,8 @@ function JaPagueiForm({ barbeariaSlug, planoId }: { barbeariaSlug: string; plano
       <button
         type="submit"
         disabled={pendente}
-        className="w-full rounded-lg bg-[var(--cor-app)] text-[var(--cor-app-texto)] font-bold text-sm px-4 py-2 disabled:opacity-60"
+        style={gradienteCorApp()}
+        className="w-full rounded-lg text-[var(--cor-app-texto)] font-bold text-sm px-4 py-2 disabled:opacity-60"
       >
         {pendente ? "Enviando..." : "Confirmar que já paguei"}
       </button>
@@ -82,7 +84,7 @@ function CardPlano({ plano, onVerDetalhe }: { plano: Plano; onVerDetalhe: () => 
   const esgotado = plano.vagasLimite !== null && (plano.vagasRestantes ?? 0) <= 0;
 
   return (
-    <div className="border border-neutral-700 rounded-xl p-4 relative">
+    <div className="border border-neutral-700 rounded-xl p-4 relative bg-neutral-950/60 shadow-lg shadow-black/30">
       {plano.maisVendido && (
         <span className="absolute -top-2.5 left-4 bg-blue-600 text-white text-[10px] font-bold uppercase px-2 py-0.5 rounded">
           Mais vendido
@@ -213,7 +215,8 @@ function DetalhePlano({
             href={plano.linkExterno}
             target="_blank"
             rel="noopener noreferrer"
-            className="block text-center rounded-lg bg-[var(--cor-app)] text-[var(--cor-app-texto)] font-bold px-4 py-3"
+            style={gradienteCorApp()}
+            className="block text-center rounded-lg text-[var(--cor-app-texto)] font-bold px-4 py-3"
           >
             Contratar este plano
           </a>
@@ -277,7 +280,7 @@ export function ClubGate({
 
   if (etapa === "telefone") {
     return (
-      <div className="w-full max-w-sm bg-neutral-900 rounded-2xl p-6 text-white">
+      <div className="w-full max-w-sm bg-neutral-900 border border-white/10 shadow-xl shadow-black/40 rounded-2xl p-6 text-white">
         {wizardProps.logoUrl && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={wizardProps.logoUrl} alt="" className="h-12 object-contain mb-3 mx-auto" />
@@ -295,7 +298,8 @@ export function ClubGate({
           <button
             type="submit"
             disabled={verificando}
-            className="w-full rounded-lg bg-[var(--cor-app)] text-[var(--cor-app-texto)] font-bold px-4 py-2 disabled:opacity-60"
+            style={gradienteCorApp()}
+            className="w-full rounded-lg text-[var(--cor-app-texto)] font-bold px-4 py-2 disabled:opacity-60"
           >
             {verificando ? "..." : "Continuar"}
           </button>
@@ -308,14 +312,15 @@ export function ClubGate({
 
   if (etapa === "pergunta") {
     return (
-      <div className="w-full max-w-sm bg-neutral-900 rounded-2xl p-6 text-white text-center">
+      <div className="w-full max-w-sm bg-neutral-900 border border-white/10 shadow-xl shadow-black/40 rounded-2xl p-6 text-white text-center">
         <h1 className="text-xl font-bold mb-2">{titulo || "Conheça o nosso Clube"}</h1>
         <p className="text-neutral-400 text-sm mb-6">Você tem interesse em conhecer o nosso clube de assinatura?</p>
         <div className="flex gap-3">
           <button
             type="button"
             onClick={() => setEtapa("clube")}
-            className="flex-1 rounded-lg bg-[var(--cor-app)] text-[var(--cor-app-texto)] font-bold px-4 py-3"
+            style={gradienteCorApp()}
+            className="flex-1 rounded-lg text-[var(--cor-app-texto)] font-bold px-4 py-3"
           >
             Sim
           </button>
@@ -333,7 +338,7 @@ export function ClubGate({
 
   if (etapa === "detalhe" && planoSelecionado) {
     return (
-      <div className="w-full max-w-md bg-neutral-900 rounded-2xl p-6 text-white max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-md bg-neutral-900 border border-white/10 shadow-xl shadow-black/40 rounded-2xl p-6 text-white max-h-[90vh] overflow-y-auto">
         <DetalhePlano barbeariaSlug={barbeariaSlug} plano={planoSelecionado} onVoltar={() => setEtapa("clube")} />
       </div>
     );
@@ -341,7 +346,7 @@ export function ClubGate({
 
   // etapa === "clube"
   return (
-    <div className="w-full max-w-md bg-neutral-900 rounded-2xl p-6 text-white max-h-[90vh] overflow-y-auto">
+    <div className="w-full max-w-md bg-neutral-900 border border-white/10 shadow-xl shadow-black/40 rounded-2xl p-6 text-white max-h-[90vh] overflow-y-auto">
       <h1 className="text-xl font-bold mb-1">{titulo || "Conheça o nosso Clube"}</h1>
       {descricao && <p className="text-neutral-400 text-sm mb-4 whitespace-pre-wrap">{descricao}</p>}
 

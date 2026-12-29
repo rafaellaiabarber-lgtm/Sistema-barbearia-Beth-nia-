@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { gradienteCorApp } from "./estilo-cor-app";
 
 type Tela = { imagemUrl: string | null; titulo: string; frase: string };
 
@@ -51,7 +52,7 @@ export function OnboardingGate({
     <div className="w-full max-w-sm flex flex-col items-center text-center">
       {tela.imagemUrl && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={tela.imagemUrl} alt="" className="w-full h-56 object-cover rounded-2xl mb-5" />
+        <img src={tela.imagemUrl} alt="" className="w-full h-56 object-cover rounded-2xl mb-5 shadow-xl shadow-black/40 ring-1 ring-white/10" />
       )}
       <h1 className="text-white text-xl font-bold mb-2">{tela.titulo}</h1>
       <p className="text-neutral-400 text-sm mb-6 whitespace-pre-wrap">{tela.frase}</p>
@@ -68,7 +69,8 @@ export function OnboardingGate({
       <button
         type="button"
         onClick={() => (ultima ? fechar() : setIndice((i) => i + 1))}
-        className="w-full rounded-xl bg-[var(--cor-app)] hover:brightness-110 text-[var(--cor-app-texto)] font-bold py-3"
+        style={gradienteCorApp()}
+        className="w-full rounded-xl hover:brightness-110 text-[var(--cor-app-texto)] font-bold py-3"
       >
         {ultima ? "Começar agora" : "Próximo"}
       </button>

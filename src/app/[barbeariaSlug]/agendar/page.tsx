@@ -87,9 +87,26 @@ export default async function AgendarPage({ params }: { params: Promise<{ barbea
       className="relative min-h-screen bg-neutral-950 flex items-center justify-center p-4 overflow-hidden"
       style={{ "--cor-app": corPrincipal, "--cor-app-texto": corTexto } as React.CSSProperties}
     >
+      {/* Iluminação ambiente — camadas de luz da cor da própria barbearia, sem imagem estática */}
       <div
         aria-hidden
         className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[32rem] h-[32rem] rounded-full bg-[var(--cor-app)]/15 blur-3xl"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute top-0 inset-x-0 h-72"
+        style={{
+          backgroundImage:
+            "linear-gradient(120deg, transparent 0%, transparent 35%, color-mix(in srgb, var(--cor-app) 16%, transparent) 50%, color-mix(in srgb, var(--cor-app) 24%, transparent) 58%, color-mix(in srgb, var(--cor-app) 16%, transparent) 66%, transparent 80%, transparent 100%)",
+        }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute bottom-0 inset-x-0 h-64"
+        style={{
+          backgroundImage:
+            "radial-gradient(ellipse 60% 100% at 50% 100%, color-mix(in srgb, var(--cor-app) 14%, transparent), transparent 70%)",
+        }}
       />
       <div className="relative z-10 w-full flex items-center justify-center">
         <OnboardingGate barbeariaSlug={barbearia.slug} telas={telasAbertura}>
