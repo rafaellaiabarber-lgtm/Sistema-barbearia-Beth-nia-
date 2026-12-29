@@ -23,7 +23,7 @@ export function NovoMaterialForm() {
     <form
       ref={formRef}
       action={formAction}
-      className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 mb-6 space-y-3 shadow-sm"
+      className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 mb-6 space-y-3 shadow-sm"
     >
       <p className="font-semibold text-sm">Novo material</p>
       <div className="flex flex-wrap items-end gap-3">
@@ -33,7 +33,7 @@ export function NovoMaterialForm() {
             name="titulo"
             required
             placeholder="Ex.: Cronograma da primeira semana"
-            className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-64"
+            className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-64"
           />
         </div>
         <div>
@@ -42,7 +42,7 @@ export function NovoMaterialForm() {
             name="tipo"
             value={tipo}
             onChange={(e) => setTipo(e.target.value as TipoMaterial)}
-            className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+            className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
           >
             {Object.entries(LABEL_TIPO_MATERIAL).map(([valor, label]) => (
               <option key={valor} value={valor}>
@@ -61,7 +61,7 @@ export function NovoMaterialForm() {
             required
             rows={4}
             placeholder="Escreva o conteúdo aqui..."
-            className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+            className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-full"
           />
         </div>
       )}
@@ -74,7 +74,7 @@ export function NovoMaterialForm() {
             name="conteudo"
             required
             placeholder="https://..."
-            className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+            className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-full"
           />
         </div>
       )}
@@ -87,7 +87,7 @@ export function NovoMaterialForm() {
             name="arquivo"
             type="file"
             required
-            className="block text-sm text-neutral-600 dark:text-neutral-300 file:mr-3 file:rounded-lg file:border-0 file:bg-orange-600 file:text-white file:px-3 file:py-2 file:text-sm file:font-semibold hover:file:bg-orange-700"
+            className="block text-sm text-neutral-600 dark:text-neutral-300 file:mr-3 file:rounded-lg file:border-0 file:bg-orange-600 dark:file:bg-[var(--dourado)] file:text-white dark:file:text-neutral-900 file:px-3 file:py-2 file:text-sm file:font-semibold hover:file:bg-orange-700 dark:hover:file:bg-[var(--dourado-claro)]"
           />
         </div>
       )}
@@ -95,7 +95,8 @@ export function NovoMaterialForm() {
       <button
         type="submit"
         disabled={pendente}
-        className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-4 py-2 text-sm"
+        style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+        className="rounded-lg disabled:opacity-60 text-neutral-900 font-semibold px-4 py-2 text-sm"
       >
         {pendente ? "Adicionando..." : "Adicionar material"}
       </button>

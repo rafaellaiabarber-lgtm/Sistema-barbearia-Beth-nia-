@@ -1,7 +1,9 @@
+import { Megaphone } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { ConfiguracaoClubeForm } from "./configuracao-clube-form";
 import { BannerForm } from "./banner-form";
+import { TituloSecao } from "../ui/section-heading";
 
 export const dynamic = "force-dynamic";
 
@@ -17,12 +19,12 @@ export default async function MarketingPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Página do Clube</h1>
-      <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-6 max-w-2xl">
-        Antes de marcar um horário, quem ainda não é assinante vê um convite pra conhecer o clube: fotos, como
-        funciona e os planos disponíveis, com um botão pra comprar. Os preços e o link de pagamento de cada plano
-        vêm de <strong>Planos</strong> — configure o link externo lá.
-      </p>
+      <TituloSecao
+        icon={Megaphone}
+        titulo="Página do Clube"
+        subtitulo="Antes de marcar um horário, quem ainda não é assinante vê um convite pra conhecer o clube: fotos, como funciona e os planos disponíveis, com um botão pra comprar. Os preços e o link de pagamento de cada plano vêm de Planos — configure o link externo lá."
+        brilho
+      />
 
       {planosAtivos === 0 && (
         <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-xl p-4 mb-6 text-sm text-amber-800 dark:text-amber-200">
@@ -31,7 +33,7 @@ export default async function MarketingPage() {
         </div>
       )}
 
-      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm mb-6">
+      <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm mb-6">
         <ConfiguracaoClubeForm
           ativo={configuracao?.ativo ?? false}
           titulo={configuracao?.titulo ?? ""}
@@ -39,7 +41,7 @@ export default async function MarketingPage() {
         />
       </div>
 
-      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm mb-6">
+      <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm mb-6">
         <h2 className="font-semibold mb-1">Fotos do clube</h2>
         <p className="text-neutral-400 dark:text-neutral-500 text-xs mb-4">
           Até 3 fotos mostrando o clube (ambiente, resultado, bastidores). Não precisa preencher as 3.
@@ -51,13 +53,13 @@ export default async function MarketingPage() {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+      <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
         <h2 className="font-semibold mb-1">Link da página pública</h2>
         <p className="text-neutral-400 dark:text-neutral-500 text-xs mb-2">
           É o mesmo link de agendar de sempre — o convite do clube aparece automaticamente pra quem ainda não é
           assinante, antes da tela de escolher o serviço.
         </p>
-        <code className="text-sm text-orange-600 dark:text-orange-400 break-all">{linkPublico}</code>
+        <code className="text-sm text-orange-600 dark:text-[var(--dourado)] break-all">{linkPublico}</code>
       </div>
     </div>
   );

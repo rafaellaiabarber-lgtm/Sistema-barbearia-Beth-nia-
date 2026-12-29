@@ -33,7 +33,7 @@ function LinhaCandidato({ candidato }: { candidato: CandidatoImportacaoAsaas }) 
   }
 
   return (
-    <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-3 shadow-sm">
+    <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-3 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-medium text-sm">{candidato.asaasCustomerNome}</p>
@@ -69,7 +69,8 @@ function LinhaCandidato({ candidato }: { candidato: CandidatoImportacaoAsaas }) 
             type="button"
             onClick={confirmar}
             disabled={!podeConfirmar || pendente}
-            className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold px-3 py-1.5 text-sm shrink-0"
+            style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+            className="rounded-lg disabled:opacity-40 disabled:cursor-not-allowed text-neutral-900 font-semibold px-3 py-1.5 text-sm shrink-0"
           >
             {pendente ? "Vinculando..." : "Confirmar vínculo"}
           </button>
@@ -100,7 +101,8 @@ export function ImportarAssinaturas() {
         type="button"
         onClick={buscar}
         disabled={carregando}
-        className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-4 py-2 text-sm mb-4"
+        style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+        className="rounded-lg disabled:opacity-60 text-neutral-900 font-semibold px-4 py-2 text-sm mb-4"
       >
         {carregando ? "Buscando no Asaas..." : "Buscar assinaturas no Asaas"}
       </button>

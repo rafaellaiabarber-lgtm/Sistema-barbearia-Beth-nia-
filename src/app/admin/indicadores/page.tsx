@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Radar } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { formatarReais } from "@/lib/format";
@@ -8,6 +8,7 @@ import { media, classeComparativo, LIMIAR_ABAIXO_MEDIA } from "@/lib/indicadores
 import { calcularPrevisao } from "@/lib/gerente-virtual";
 import { FiltroRelatorio } from "../filtro-relatorio";
 import { Valor } from "../../valor";
+import { TituloSecao } from "../ui/section-heading";
 
 export default async function IndicadoresPage({
   searchParams,
@@ -158,11 +159,12 @@ export default async function IndicadoresPage({
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-2">Indicadores</h1>
-      <p className="text-neutral-400 dark:text-neutral-500 text-sm mb-6">
-        Ticket médio e taxa de conversão de produtos e extras, por barbeiro, comparados com a média da equipe — o
-        resumo pra levar numa reunião e saber exatamente com quem conversar sobre o quê.
-      </p>
+      <TituloSecao
+        icon={Radar}
+        titulo="Indicadores"
+        subtitulo="Ticket médio e taxa de conversão de produtos e extras, por barbeiro, comparados com a média da equipe — o resumo pra levar numa reunião e saber exatamente com quem conversar sobre o quê."
+        brilho
+      />
 
       <FiltroRelatorio
         basePath="/admin/indicadores"
@@ -176,7 +178,7 @@ export default async function IndicadoresPage({
       />
 
       {previsao && (
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm mb-6">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm mb-6">
           <p className="text-neutral-500 dark:text-neutral-400 text-xs uppercase tracking-wide mb-1">
             Projeção de fechamento do mês{barbeiroFiltrado ? ` — ${barbeiroFiltrado.nome}` : " — equipe toda"}
           </p>
@@ -192,24 +194,24 @@ export default async function IndicadoresPage({
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
           <p className="text-neutral-500 dark:text-neutral-400 text-xs uppercase tracking-wide">Ticket médio — equipe</p>
           <p className="text-2xl font-bold text-neutral-900 dark:text-white">
             <Valor>{formatarReais(Math.round(mediaTicket))}</Valor>
           </p>
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
           <p className="text-neutral-500 dark:text-neutral-400 text-xs uppercase tracking-wide">Conversão de produtos — equipe</p>
           <p className="text-2xl font-bold text-neutral-900 dark:text-white">{mediaTaxaProdutos.toFixed(0)}%</p>
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
           <p className="text-neutral-500 dark:text-neutral-400 text-xs uppercase tracking-wide">Conversão de extras — equipe</p>
           <p className="text-2xl font-bold text-neutral-900 dark:text-white">{mediaTaxaExtras.toFixed(0)}%</p>
         </div>
       </div>
 
       {alertas.length === 0 ? (
-        <p className="text-neutral-400 dark:text-neutral-500 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm mb-6">
+        <p className="text-neutral-400 dark:text-neutral-500 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm mb-6">
           Nada fora do padrão nesse período — equipe bem alinhada entre si.
         </p>
       ) : (
@@ -238,7 +240,7 @@ export default async function IndicadoresPage({
         {linhas.map((l) => (
           <div
             key={l.id}
-            className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm"
+            className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm"
           >
             <div className="flex items-center justify-between mb-3">
               <p className="font-semibold text-neutral-900 dark:text-white">{l.nome}</p>
@@ -253,7 +255,7 @@ export default async function IndicadoresPage({
               </div>
               <div>
                 <p className="text-neutral-400 dark:text-neutral-500 text-xs">Comissão</p>
-                <p className="font-semibold text-orange-600 dark:text-orange-400">
+                <p className="font-semibold text-orange-600 dark:text-[var(--dourado)]">
                   <Valor>{formatarReais(l.comissaoCentavos)}</Valor>
                 </p>
               </div>
@@ -273,7 +275,7 @@ export default async function IndicadoresPage({
           </div>
         ))}
         {linhas.length === 0 && (
-          <p className="text-neutral-400 dark:text-neutral-500 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+          <p className="text-neutral-400 dark:text-neutral-500 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
             Nenhum atendimento concluído no período.
           </p>
         )}

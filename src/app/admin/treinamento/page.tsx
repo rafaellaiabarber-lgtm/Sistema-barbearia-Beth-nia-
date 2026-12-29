@@ -1,7 +1,9 @@
+import { GraduationCap } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { NovoMaterialForm } from "./novo-material-form";
 import { MaterialRow } from "./material-row";
+import { TituloSecao } from "../ui/section-heading";
 
 export default async function TreinamentoAdminPage() {
   const session = await requireSession(["ADMIN"]);
@@ -12,11 +14,12 @@ export default async function TreinamentoAdminPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Treinamento</h1>
-      <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-6">
-        Cronograma, POP, planilhas e vídeo-aulas pra quem está entrando na equipe. Todo barbeiro vê o mesmo conteúdo,
-        na ordem que você configurar aqui.
-      </p>
+      <TituloSecao
+        icon={GraduationCap}
+        titulo="Treinamento"
+        subtitulo="Cronograma, POP, planilhas e vídeo-aulas pra quem está entrando na equipe. Todo barbeiro vê o mesmo conteúdo, na ordem que você configurar aqui."
+        brilho
+      />
 
       <NovoMaterialForm />
 

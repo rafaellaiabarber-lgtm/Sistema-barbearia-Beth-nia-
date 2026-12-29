@@ -12,7 +12,7 @@ function corNota(nota: number) {
 
 export function FeedbackRow({ feedback, mostrarBarbeiro }: { feedback: Feedback & { barbeiro: { nome: string } }; mostrarBarbeiro: boolean }) {
   return (
-    <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+    <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
       <div className="flex items-start justify-between gap-3 mb-1">
         <div>
           <p className="font-semibold text-neutral-900 dark:text-white">

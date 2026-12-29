@@ -18,12 +18,12 @@ export function BannerForm({ slot, url }: { slot: 1 | 2 | 3; url: string | null 
   }, [estado, pendente]);
 
   return (
-    <div className="border border-dashed border-neutral-300 dark:border-neutral-700 rounded-xl p-3 flex flex-col items-center gap-2">
+    <div className="border border-dashed border-neutral-300 dark:border-white/10 rounded-xl p-3 flex flex-col items-center gap-2">
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={url} alt={`Foto ${slot}`} className="w-full h-32 object-cover rounded-lg" />
       ) : (
-        <div className="w-full h-32 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-400 dark:text-neutral-600 text-xs">
+        <div className="w-full h-32 rounded-lg bg-neutral-100 dark:bg-white/5 flex items-center justify-center text-neutral-400 dark:text-neutral-600 text-xs">
           Foto {slot}
         </div>
       )}
@@ -40,7 +40,7 @@ export function BannerForm({ slot, url }: { slot: 1 | 2 | 3; url: string | null 
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={pendente}
-          className="text-xs text-orange-600 dark:text-orange-400 hover:underline disabled:opacity-60"
+          className="text-xs text-orange-600 dark:text-[var(--dourado)] hover:underline disabled:opacity-60"
         >
           {pendente ? "Enviando..." : url ? "Trocar foto" : "Adicionar foto"}
         </button>

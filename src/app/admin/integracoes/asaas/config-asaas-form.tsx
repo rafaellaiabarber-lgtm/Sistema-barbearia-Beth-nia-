@@ -18,7 +18,7 @@ export function ConfigAsaasForm({
   return (
     <form
       action={formAction}
-      className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm space-y-4"
+      className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm space-y-4"
     >
       <div>
         <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-2">Ambiente</label>
@@ -27,7 +27,7 @@ export function ConfigAsaasForm({
             className={`flex-1 text-center rounded-lg border px-3 py-2 text-sm cursor-pointer ${
               ambiente === "SANDBOX"
                 ? "border-orange-400 bg-orange-50 dark:bg-orange-950"
-                : "border-neutral-300 dark:border-neutral-600"
+                : "border-neutral-300 dark:border-white/10"
             }`}
           >
             <input
@@ -44,7 +44,7 @@ export function ConfigAsaasForm({
             className={`flex-1 text-center rounded-lg border px-3 py-2 text-sm cursor-pointer ${
               ambiente === "PRODUCAO"
                 ? "border-orange-400 bg-orange-50 dark:bg-orange-950"
-                : "border-neutral-300 dark:border-neutral-600"
+                : "border-neutral-300 dark:border-white/10"
             }`}
           >
             <input
@@ -68,7 +68,7 @@ export function ConfigAsaasForm({
           type="password"
           name="apiKey"
           placeholder={temChaveConfigurada ? "•••••••••••••••• (já configurada — deixe em branco pra manter)" : "Cole a chave de API aqui"}
-          className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+          className="w-full rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
         />
         <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">
           Fica em{" "}
@@ -80,7 +80,8 @@ export function ConfigAsaasForm({
       <button
         type="submit"
         disabled={pendente}
-        className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-4 py-2 text-sm"
+        style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+        className="rounded-lg disabled:opacity-60 text-neutral-900 font-semibold px-4 py-2 text-sm"
       >
         {pendente ? "Salvando..." : "Salvar"}
       </button>

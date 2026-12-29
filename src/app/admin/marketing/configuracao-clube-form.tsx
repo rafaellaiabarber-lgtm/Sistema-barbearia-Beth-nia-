@@ -19,7 +19,7 @@ export function ConfiguracaoClubeForm({
   return (
     <form action={formAction} className="space-y-4">
       <label className="flex items-center gap-2">
-        <input type="checkbox" name="ativo" defaultChecked={ativo} className="w-4 h-4" />
+        <input type="checkbox" name="ativo" defaultChecked={ativo} className="w-4 h-4 accent-[var(--dourado)]" />
         <span className="font-semibold">Mostrar o convite do clube pro cliente agendar</span>
       </label>
       <p className="text-neutral-400 dark:text-neutral-500 text-xs -mt-2">
@@ -32,7 +32,7 @@ export function ConfiguracaoClubeForm({
           name="titulo"
           defaultValue={titulo}
           placeholder="Conheça o nosso Clube"
-          className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+          className="w-full rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
         />
       </div>
 
@@ -43,14 +43,15 @@ export function ConfiguracaoClubeForm({
           defaultValue={descricao}
           rows={4}
           placeholder="Explique rapidinho o que o cliente ganha assinando o clube."
-          className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+          className="w-full rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
         />
       </div>
 
       <button
         type="submit"
         disabled={pendente}
-        className="rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-semibold px-4 py-2 text-sm disabled:opacity-60"
+        style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+        className="rounded-lg text-neutral-900 font-semibold px-4 py-2 text-sm disabled:opacity-60"
       >
         {pendente ? "Salvando..." : "Salvar"}
       </button>

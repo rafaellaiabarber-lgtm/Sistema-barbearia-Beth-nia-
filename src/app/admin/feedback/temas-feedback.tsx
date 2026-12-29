@@ -15,7 +15,7 @@ export function TemasFeedback({ temas }: { temas: TemaFeedback[] }) {
   }, [estado, pendente]);
 
   return (
-    <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 mb-6 shadow-sm">
+    <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 mb-6 shadow-sm">
       <h2 className="text-sm font-semibold text-neutral-700 dark:text-neutral-200 mb-3">Temas do feedback</h2>
       <div className="flex flex-wrap gap-2 mb-3">
         {temas.map((t) => (
@@ -42,13 +42,14 @@ export function TemasFeedback({ temas }: { temas: TemaFeedback[] }) {
             name="nome"
             required
             placeholder="Atendimento, Pontualidade, Cortes..."
-            className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-64"
+            className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-64"
           />
         </div>
         <button
           type="submit"
           disabled={pendente}
-          className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white text-sm font-semibold px-3 py-2"
+          style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+          className="rounded-lg disabled:opacity-60 text-neutral-900 text-sm font-semibold px-3 py-2"
         >
           {pendente ? "Adicionando..." : "Adicionar tema"}
         </button>

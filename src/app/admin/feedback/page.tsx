@@ -1,8 +1,10 @@
+import { MessageSquareText } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { TemasFeedback } from "./temas-feedback";
 import { NovoFeedbackForm } from "./novo-feedback-form";
 import { FeedbackRow } from "./feedback-row";
+import { TituloSecao } from "../ui/section-heading";
 
 export const dynamic = "force-dynamic";
 
@@ -45,11 +47,12 @@ export default async function FeedbackPage({
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-2">Feedback da equipe</h1>
-      <p className="text-neutral-400 dark:text-neutral-500 text-sm mb-6">
-        Registre aqui as conversas de devolutiva com cada barbeiro — semanal, mensal ou avulsa — com nota de 0 a 10
-        por tema e o que foi combinado.
-      </p>
+      <TituloSecao
+        icon={MessageSquareText}
+        titulo="Feedback da equipe"
+        subtitulo="Registre aqui as conversas de devolutiva com cada barbeiro — semanal, mensal ou avulsa — com nota de 0 a 10 por tema e o que foi combinado."
+        brilho
+      />
 
       <TemasFeedback temas={temas} />
       <NovoFeedbackForm barbeiros={barbeiros} temas={temasAtivos} />
@@ -61,7 +64,7 @@ export default async function FeedbackPage({
             {[...mediaPorBarbeiro.values()].map((m) => (
               <div
                 key={m.nome}
-                className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm"
+                className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm"
               >
                 <p className="text-neutral-500 dark:text-neutral-400 text-sm">{m.nome}</p>
                 <p className={`text-2xl font-bold ${corMedia(m.soma / m.qtd)}`}>{(m.soma / m.qtd).toFixed(1)}</p>
@@ -78,7 +81,7 @@ export default async function FeedbackPage({
           <select
             name="barbeiroId"
             defaultValue={barbeiroId ?? ""}
-            className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900 w-48"
+            className="rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm bg-white dark:bg-black/30 w-48"
           >
             <option value="">Todos</option>
             {barbeiros.map((b) => (
@@ -90,7 +93,7 @@ export default async function FeedbackPage({
         </div>
         <button
           type="submit"
-          className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm text-neutral-600 dark:text-neutral-300"
+          className="rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm text-neutral-600 dark:text-neutral-300"
         >
           Filtrar
         </button>

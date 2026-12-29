@@ -29,7 +29,7 @@ export function NovoFeedbackForm({ barbeiros, temas }: { barbeiros: Barbeiro[]; 
 
   if (temas.length === 0) {
     return (
-      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 mb-6 shadow-sm">
+      <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 mb-6 shadow-sm">
         <p className="text-neutral-400 dark:text-neutral-500 text-sm">Cadastre ao menos um tema acima pra poder registrar um feedback.</p>
       </div>
     );
@@ -39,7 +39,7 @@ export function NovoFeedbackForm({ barbeiros, temas }: { barbeiros: Barbeiro[]; 
     <form
       ref={formRef}
       action={formAction}
-      className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 mb-6 shadow-sm"
+      className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 mb-6 shadow-sm"
     >
       <h2 className="text-sm font-semibold text-neutral-700 dark:text-neutral-200 mb-3">Registrar feedback</h2>
       <div className="flex flex-wrap items-end gap-3 mb-3">
@@ -49,7 +49,7 @@ export function NovoFeedbackForm({ barbeiros, temas }: { barbeiros: Barbeiro[]; 
             name="barbeiroId"
             required
             defaultValue=""
-            className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900 w-48"
+            className="rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm bg-white dark:bg-black/30 w-48"
           >
             <option value="" disabled>
               Escolha...
@@ -67,7 +67,7 @@ export function NovoFeedbackForm({ barbeiros, temas }: { barbeiros: Barbeiro[]; 
             name="temaId"
             required
             defaultValue=""
-            className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900 w-48"
+            className="rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm bg-white dark:bg-black/30 w-48"
           >
             <option value="" disabled>
               Escolha...
@@ -85,7 +85,7 @@ export function NovoFeedbackForm({ barbeiros, temas }: { barbeiros: Barbeiro[]; 
             name="periodicidade"
             required
             defaultValue="SEMANAL"
-            className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900 w-40"
+            className="rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm bg-white dark:bg-black/30 w-40"
           >
             <option value="SEMANAL">Semanal</option>
             <option value="MENSAL">Mensal</option>
@@ -119,7 +119,7 @@ export function NovoFeedbackForm({ barbeiros, temas }: { barbeiros: Barbeiro[]; 
           name="observacoes"
           rows={3}
           placeholder="O que foi conversado, pontos de melhoria, combinados..."
-          className="w-full rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+          className="w-full rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm bg-white dark:bg-black/30"
         />
       </div>
 
@@ -128,7 +128,8 @@ export function NovoFeedbackForm({ barbeiros, temas }: { barbeiros: Barbeiro[]; 
       <button
         type="submit"
         disabled={pendente}
-        className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-4 py-2 text-sm"
+        style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+        className="rounded-lg disabled:opacity-60 text-neutral-900 font-semibold px-4 py-2 text-sm"
       >
         {pendente ? "Salvando..." : "Salvar feedback"}
       </button>
