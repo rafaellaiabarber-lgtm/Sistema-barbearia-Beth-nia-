@@ -39,7 +39,9 @@ export default async function AgendarPage({ params }: { params: Promise<{ barbea
     }),
     prisma.configuracaoClube.findUnique({ where: { barbeariaId: barbearia.id } }),
     prisma.plano.findMany({
-      where: { ativo: true, barbeariaId: barbearia.id },
+      // ocultoNaVitrine: plano continua valendo (dá assinatura, aparece no admin) mas não deve
+      // ser oferecido a quem ainda não é assinante nessa página pública.
+      where: { ativo: true, ocultoNaVitrine: false, barbeariaId: barbearia.id },
       orderBy: [{ maisVendido: "desc" }, { nome: "asc" }],
       include: { _count: { select: { assinaturas: { where: { status: "ATIVA" } } } } },
     }),

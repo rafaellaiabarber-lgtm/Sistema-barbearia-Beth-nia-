@@ -5,6 +5,7 @@ import type { Plano } from "@prisma/client";
 import {
   atualizarPlano,
   alternarAtivoPlano,
+  alternarOcultoNaVitrinePlano,
   excluirPlano,
   type PlanoState,
 } from "@/lib/actions/planos";
@@ -262,6 +263,11 @@ export function PlanoRow({
                   Mais vendido
                 </span>
               )}
+              {plano.ocultoNaVitrine && (
+                <span className="ml-2 align-middle text-[10px] font-bold uppercase bg-neutral-500 text-white px-1.5 py-0.5 rounded">
+                  Oculto da página
+                </span>
+              )}
             </p>
             <p className="text-neutral-500 dark:text-neutral-400 text-sm">
               <Valor>{formatarReais(plano.precoCentavos)}</Valor>/mês · {plano.servicosIncluidosPorMes} serviço(s)
@@ -290,6 +296,14 @@ export function PlanoRow({
             <form action={alternarAtivoPlano.bind(null, plano.id, !plano.ativo)}>
               <button className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-[var(--dourado)]">
                 {plano.ativo ? "Desativar" : "Ativar"}
+              </button>
+            </form>
+            <form action={alternarOcultoNaVitrinePlano.bind(null, plano.id, !plano.ocultoNaVitrine)}>
+              <button
+                title="Plano continua ativo, só não aparece na página pública do clube"
+                className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-[var(--dourado)]"
+              >
+                {plano.ocultoNaVitrine ? "Mostrar na página" : "Ocultar da página"}
               </button>
             </form>
             <form action={excluirPlano.bind(null, plano.id)}>

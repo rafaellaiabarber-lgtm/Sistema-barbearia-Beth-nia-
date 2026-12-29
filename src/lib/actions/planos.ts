@@ -202,6 +202,12 @@ export async function alternarAtivoPlano(id: string, ativo: boolean) {
   revalidarPaginas();
 }
 
+export async function alternarOcultoNaVitrinePlano(id: string, ocultoNaVitrine: boolean) {
+  const session = await requireSession(["ADMIN"]);
+  await prisma.plano.updateMany({ where: { id, barbeariaId: session.barbeariaId }, data: { ocultoNaVitrine } });
+  revalidarPaginas();
+}
+
 export async function excluirPlano(id: string) {
   const session = await requireSession(["ADMIN"]);
   const plano = await prisma.plano.findFirst({ where: { id, barbeariaId: session.barbeariaId } });

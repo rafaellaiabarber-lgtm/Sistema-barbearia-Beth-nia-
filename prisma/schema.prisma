@@ -540,6 +540,9 @@ model Plano {
   // Campos da página de vendas do clube (vitrine pública) — todos opcionais.
   vagasLimite                  Int? // null = sem limite de vagas
   maisVendido                  Boolean                 @default(false)
+  // Plano continua ativo (dá pra ter assinante, aparece pro admin em todo lugar), só não aparece
+  // na página pública do clube — pra um plano que existe mas não deve ser oferecido a quem chega.
+  ocultoNaVitrine              Boolean                 @default(false)
   descontoServicosExtraPercent Int? // desconto em serviços fora da cota do plano
   descontoProdutosPercent      Int? // desconto em produtos pra assinantes
   antecedenciaMinimaDias       Int? // com quantos dias de antecedência a agenda libera pro assinante
