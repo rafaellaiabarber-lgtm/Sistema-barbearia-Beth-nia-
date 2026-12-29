@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Image as ImageIcon } from "lucide-react";
 import { requireDonoPlataforma } from "@/lib/tenant";
 import {
   obterConfiguracaoPlataforma,
@@ -12,22 +13,24 @@ import {
   removerFotoGaleria3,
 } from "@/lib/actions/plataforma";
 import { ImagemTotemForm } from "../../admin/totem/imagem-totem-form";
+import { TituloSecao } from "../../admin/ui/section-heading";
 
 export default async function PaginaDeVendasConfigPage() {
   await requireDonoPlataforma();
   const configuracao = await obterConfiguracaoPlataforma();
 
   return (
-    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 p-6">
+    <div className="min-h-screen bg-neutral-50 dark:bg-[var(--bg-principal)] p-6">
       <div className="max-w-2xl mx-auto">
-        <Link href="/dono" className="text-sm text-neutral-500 hover:text-orange-600 mb-4 inline-block">
+        <Link href="/dono" className="text-sm text-neutral-500 hover:text-orange-600 dark:hover:text-[var(--dourado)] mb-4 inline-block">
           ← Voltar
         </Link>
-        <h1 className="text-2xl font-bold text-neutral-900 dark:text-white mb-1">Página de vendas</h1>
-        <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-6">
-          Fotos exibidas na página inicial pública (o link que você manda pra quem tem interesse em cadastrar a
-          barbearia). O texto e os recursos mostrados na página já estão prontos — aqui você só troca as fotos.
-        </p>
+        <TituloSecao
+          icon={ImageIcon}
+          titulo="Página de vendas"
+          subtitulo="Fotos exibidas na página inicial pública (o link que você manda pra quem tem interesse em cadastrar a barbearia). O texto e os recursos mostrados na página já estão prontos — aqui você só troca as fotos."
+          brilho
+        />
 
         <div className="grid gap-4 sm:grid-cols-2">
           <ImagemTotemForm

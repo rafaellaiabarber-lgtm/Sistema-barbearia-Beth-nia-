@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { Building2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireDonoPlataforma } from "@/lib/tenant";
 import { barbeariaEstaAtiva } from "@/lib/barbearia-status";
 import { alternarAtivaBarbearia, renovarBarbearia } from "@/lib/actions/dono";
+import { TituloSecao } from "../admin/ui/section-heading";
 
 export const dynamic = "force-dynamic";
 
@@ -22,29 +24,30 @@ export default async function DonoPage() {
   );
 
   return (
-    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 p-6">
+    <div className="min-h-screen bg-neutral-50 dark:bg-[var(--bg-principal)] p-6">
       <div className="max-w-4xl mx-auto">
-        <div className="flex items-start justify-between gap-4 mb-1 flex-wrap">
-          <h1 className="text-2xl font-bold text-neutral-900 dark:text-white">Barbearias cadastradas</h1>
-          <div className="flex items-center gap-4">
-            <Link
-              href="/dono/planos"
-              className="shrink-0 text-sm font-semibold text-orange-600 hover:text-orange-700 dark:text-orange-400"
-            >
-              Planos de assinatura →
-            </Link>
-            <Link
-              href="/dono/pagina-de-vendas"
-              className="shrink-0 text-sm font-semibold text-orange-600 hover:text-orange-700 dark:text-orange-400"
-            >
-              Editar página de vendas →
-            </Link>
-          </div>
-        </div>
-        <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-6">
-          Painel do dono da plataforma — ative, desative ou renove o acesso de qualquer barbearia cadastrada pelo
-          cadastro público. Sem renovar, o acesso vence sozinho 30 dias depois do cadastro (ou da última renovação).
-        </p>
+        <TituloSecao
+          icon={Building2}
+          titulo="Barbearias cadastradas"
+          subtitulo="Painel do dono da plataforma — ative, desative ou renove o acesso de qualquer barbearia cadastrada pelo cadastro público. Sem renovar, o acesso vence sozinho 30 dias depois do cadastro (ou da última renovação)."
+          brilho
+          acao={
+            <div className="flex items-center gap-4">
+              <Link
+                href="/dono/planos"
+                className="shrink-0 text-sm font-semibold text-orange-600 hover:text-orange-700 dark:text-[var(--dourado)]"
+              >
+                Planos de assinatura →
+              </Link>
+              <Link
+                href="/dono/pagina-de-vendas"
+                className="shrink-0 text-sm font-semibold text-orange-600 hover:text-orange-700 dark:text-[var(--dourado)]"
+              >
+                Editar página de vendas →
+              </Link>
+            </div>
+          }
+        />
 
         <div className="space-y-3">
           {statusAtualizado.map((b) => {
@@ -53,7 +56,7 @@ export default async function DonoPage() {
             return (
               <div
                 key={b.id}
-                className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 flex items-center justify-between gap-4"
+                className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4"
               >
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
@@ -89,7 +92,7 @@ export default async function DonoPage() {
                 {!ehMinhaPropria && (
                   <div className="flex items-center gap-2 shrink-0">
                     <form action={renovarBarbearia.bind(null, b.id)}>
-                      <button className="text-sm font-semibold px-3 py-2 rounded-lg bg-orange-50 text-orange-700 hover:bg-orange-100 dark:bg-orange-900/30 dark:text-orange-300 dark:hover:bg-orange-900/50 transition-colors">
+                      <button className="text-sm font-semibold px-3 py-2 rounded-lg bg-orange-50 text-orange-700 hover:bg-orange-100 dark:bg-[var(--dourado)]/15 dark:text-[var(--dourado)] dark:hover:bg-[var(--dourado)]/25 transition-colors">
                         Renovar +30 dias
                       </button>
                     </form>

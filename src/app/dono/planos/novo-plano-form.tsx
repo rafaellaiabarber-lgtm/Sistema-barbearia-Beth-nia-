@@ -19,7 +19,7 @@ export function NovoPlanoForm() {
     <form
       ref={formRef}
       action={formAction}
-      className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 mb-4 flex flex-wrap items-end gap-3"
+      className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 mb-4 flex flex-wrap items-end gap-3"
     >
       <div className="w-full sm:w-auto">
         <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">Nome do plano</label>
@@ -27,7 +27,7 @@ export function NovoPlanoForm() {
           name="nome"
           required
           placeholder="Ex: Plano Mensal"
-          className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full sm:w-44"
+          className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-full sm:w-44"
         />
       </div>
       <div>
@@ -36,7 +36,7 @@ export function NovoPlanoForm() {
           name="preco"
           required
           placeholder="99,90"
-          className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-24"
+          className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-24"
         />
       </div>
       <div>
@@ -45,7 +45,7 @@ export function NovoPlanoForm() {
           name="periodo"
           required
           placeholder="mês"
-          className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-24"
+          className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-24"
         />
       </div>
       <div className="w-full sm:w-auto sm:flex-1">
@@ -54,7 +54,7 @@ export function NovoPlanoForm() {
           name="linkPagamento"
           required
           placeholder="https://..."
-          className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+          className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-full"
         />
       </div>
       <div className="w-full">
@@ -62,13 +62,14 @@ export function NovoPlanoForm() {
         <input
           name="descricao"
           placeholder="Ex: acesso completo ao sistema"
-          className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+          className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-full"
         />
       </div>
       <button
         type="submit"
         disabled={pendente}
-        className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white text-sm font-semibold px-4 py-2"
+        style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+        className="rounded-lg disabled:opacity-60 text-neutral-900 text-sm font-semibold px-4 py-2"
       >
         {pendente ? "Adicionando..." : "Adicionar plano"}
       </button>

@@ -27,7 +27,7 @@ export function PlanoRow({ plano }: { plano: PlanoPlataforma }) {
 
   return (
     <div
-      className={`flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm ${
+      className={`flex flex-wrap items-center justify-between gap-3 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm ${
         !plano.ativo ? "opacity-50" : ""
       }`}
     >
@@ -39,7 +39,7 @@ export function PlanoRow({ plano }: { plano: PlanoPlataforma }) {
               name="nome"
               required
               defaultValue={plano.nome}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-44"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-44"
             />
           </div>
           <div>
@@ -48,7 +48,7 @@ export function PlanoRow({ plano }: { plano: PlanoPlataforma }) {
               name="preco"
               required
               defaultValue={(plano.precoCentavos / 100).toFixed(2).replace(".", ",")}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-24"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-24"
             />
           </div>
           <div>
@@ -57,7 +57,7 @@ export function PlanoRow({ plano }: { plano: PlanoPlataforma }) {
               name="periodo"
               required
               defaultValue={plano.periodo}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-24"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-24"
             />
           </div>
           <div className="flex-1 min-w-[12rem]">
@@ -66,7 +66,7 @@ export function PlanoRow({ plano }: { plano: PlanoPlataforma }) {
               name="linkPagamento"
               required
               defaultValue={plano.linkPagamento}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-full"
             />
           </div>
           <div className="w-full">
@@ -74,13 +74,14 @@ export function PlanoRow({ plano }: { plano: PlanoPlataforma }) {
             <input
               name="descricao"
               defaultValue={plano.descricao ?? ""}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-full"
             />
           </div>
           <button
             type="submit"
             disabled={pendente}
-            className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white text-sm font-semibold px-3 py-2"
+            style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+            className="rounded-lg disabled:opacity-60 text-neutral-900 text-sm font-semibold px-3 py-2"
           >
             {pendente ? "Salvando..." : "Salvar"}
           </button>
@@ -107,12 +108,12 @@ export function PlanoRow({ plano }: { plano: PlanoPlataforma }) {
             <button
               type="button"
               onClick={() => setEditando(true)}
-              className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-orange-400"
+              className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-[var(--dourado)]"
             >
               Editar
             </button>
             <form action={alternarAtivoPlanoPlataforma.bind(null, plano.id, !plano.ativo)}>
-              <button className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-orange-400">
+              <button className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-[var(--dourado)]">
                 {plano.ativo ? "Desativar" : "Ativar"}
               </button>
             </form>
