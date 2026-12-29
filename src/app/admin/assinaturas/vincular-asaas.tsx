@@ -25,13 +25,13 @@ export function VincularAsaas({
           name="asaasSubscriptionId"
           defaultValue={asaasSubscriptionIdAtual ?? ""}
           placeholder="sub_xxxxxxxxxxxx"
-          className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-1.5 text-sm w-56"
+          className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-1.5 text-sm w-56"
         />
       </div>
       <button
         type="submit"
         disabled={pendente}
-        className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-1.5 text-sm font-medium hover:border-orange-400 disabled:opacity-60"
+        className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-1.5 text-sm font-medium hover:border-orange-400 disabled:opacity-60"
       >
         {pendente ? "Salvando..." : "Vincular"}
       </button>

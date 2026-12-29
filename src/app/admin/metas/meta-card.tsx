@@ -87,7 +87,7 @@ export function MetaCard({
 
   if (editando) {
     return (
-      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+      <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
         <form action={formAction}>
           <input type="hidden" name="metaId" value={metaId} />
           <input type="hidden" name="barbeiroId" value={barbeiroId} />
@@ -101,7 +101,7 @@ export function MetaCard({
                 name="dataInicio"
                 type="date"
                 defaultValue={paraInputDate(dataInicio)}
-                className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+                className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -110,7 +110,7 @@ export function MetaCard({
                 name="dataFim"
                 type="date"
                 defaultValue={paraInputDate(dataFim)}
-                className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+                className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
               />
             </div>
             {ehVendaProduto ? (
@@ -119,7 +119,7 @@ export function MetaCard({
                 <select
                   name="produtoId"
                   defaultValue={produtoId ?? ""}
-                  className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+                  className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
                 >
                   <option value="">Todos os produtos</option>
                   {produtos.map((p) => (
@@ -135,7 +135,7 @@ export function MetaCard({
                 <select
                   name="servicoId"
                   defaultValue={servicoId ?? ""}
-                  className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+                  className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
                 >
                   <option value="">Todos os serviços</option>
                   {servicos.map((s) => (
@@ -162,7 +162,8 @@ export function MetaCard({
             <button
               type="submit"
               disabled={pendente}
-              className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white text-sm font-semibold px-4 py-2"
+              style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+              className="rounded-lg disabled:opacity-60 text-neutral-900 text-sm font-semibold px-4 py-2"
             >
               {pendente ? "Salvando..." : "Salvar"}
             </button>
@@ -180,15 +181,15 @@ export function MetaCard({
   }
 
   return (
-    <div className={`bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm ${!ativa ? "opacity-50" : ""}`}>
+    <div className={`cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm ${!ativa ? "opacity-50" : ""}`}>
       <div className="flex items-center justify-between mb-1">
         <p className="font-semibold">{LABEL_TIPO_META[tipo]}</p>
         <div className="flex items-center gap-3">
-          <button type="button" onClick={() => setEditando(true)} className="text-sm text-neutral-500 dark:text-neutral-400 hover:text-orange-600 dark:hover:text-orange-400">
+          <button type="button" onClick={() => setEditando(true)} className="text-sm text-neutral-500 dark:text-neutral-400 hover:text-orange-600 dark:hover:text-[var(--dourado)]">
             Editar
           </button>
           <form action={alternarAtivaMeta.bind(null, metaId, !ativa)}>
-            <button className="text-sm text-neutral-500 dark:text-neutral-400 hover:text-orange-600 dark:hover:text-orange-400">{ativa ? "Desativar" : "Ativar"}</button>
+            <button className="text-sm text-neutral-500 dark:text-neutral-400 hover:text-orange-600 dark:hover:text-[var(--dourado)]">{ativa ? "Desativar" : "Ativar"}</button>
           </form>
           <form
             action={excluirMeta.bind(null, metaId)}
@@ -228,8 +229,11 @@ export function MetaCard({
 
       <div className="w-full h-2 bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden mb-1">
         <div
-          className={`h-full rounded-full ${atual ? "bg-green-500" : "bg-orange-500"}`}
-          style={{ width: `${percentualAteProximo}%` }}
+          className={`h-full rounded-full ${atual ? "bg-green-500" : ""}`}
+          style={{
+            width: `${percentualAteProximo}%`,
+            ...(atual ? {} : { backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }),
+          }}
         />
       </div>
       <p className="text-xs text-neutral-500 dark:text-neutral-400 flex items-center gap-1 flex-wrap">

@@ -1,3 +1,4 @@
+import { Layers, TrendingUp, Users, AlertTriangle, PieChart } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { formatarReais } from "@/lib/format";
@@ -7,6 +8,8 @@ import { NovoPlanoForm } from "./novo-plano-form";
 import { PlanoRow } from "./plano-row";
 import { PlanoLink } from "./plano-link";
 import { Valor } from "../../valor";
+import { TituloSecao } from "../ui/section-heading";
+import { CartaoEstatistica } from "../ui/stat-card";
 
 function formatarPercentual(valor: number | null) {
   if (valor === null) return "—";
@@ -140,27 +143,37 @@ export default async function PlanosPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Planos de assinatura</h1>
+      <TituloSecao icon={Layers} titulo="Planos de assinatura" brilho />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
-          <p className="text-neutral-500 dark:text-neutral-400 text-sm">Receita recorrente (MRR)</p>
-          <p className="text-2xl font-bold text-orange-600 dark:text-orange-400"><Valor>{formatarReais(mrrTotalCentavos)}</Valor></p>
-        </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
-          <p className="text-neutral-500 dark:text-neutral-400 text-sm">Assinantes ativos</p>
-          <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{ativosTotal}</p>
-        </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
-          <p className="text-neutral-500 dark:text-neutral-400 text-sm">Inadimplentes</p>
-          <p className={`text-2xl font-bold ${inadimplentesTotal > 0 ? "text-red-600" : "text-green-600"}`}>
-            {inadimplentesTotal}
-          </p>
-        </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
-          <p className="text-neutral-500 dark:text-neutral-400 text-sm">Churn (mês)</p>
-          <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{formatarPercentual(churnGeral)}</p>
-        </div>
+        <CartaoEstatistica
+          icon={TrendingUp}
+          label="Receita recorrente (MRR)"
+          valor={<Valor>{formatarReais(mrrTotalCentavos)}</Valor>}
+          gradienteDe="var(--dourado)"
+          gradienteAte="var(--dourado-claro)"
+        />
+        <CartaoEstatistica
+          icon={Users}
+          label="Assinantes ativos"
+          valor={ativosTotal}
+          gradienteDe="var(--azul-eletrico)"
+          gradienteAte="var(--color-blue-700)"
+        />
+        <CartaoEstatistica
+          icon={AlertTriangle}
+          label="Inadimplentes"
+          valor={inadimplentesTotal}
+          gradienteDe={inadimplentesTotal > 0 ? "var(--vermelho-premium)" : "var(--verde-esmeralda)"}
+          gradienteAte={inadimplentesTotal > 0 ? "var(--color-red-800)" : "var(--color-emerald-700)"}
+        />
+        <CartaoEstatistica
+          icon={PieChart}
+          label="Churn (mês)"
+          valor={formatarPercentual(churnGeral)}
+          gradienteDe="var(--roxo-premium)"
+          gradienteAte="var(--color-purple-800)"
+        />
       </div>
 
       <NovoPlanoForm servicos={servicosAtivos} />
@@ -175,7 +188,7 @@ export default async function PlanosPage() {
             />
 
             <div
-              className={`bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm ${
+              className={`cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm ${
                 !m.plano.ativo ? "opacity-50" : ""
               }`}
             >
@@ -198,7 +211,7 @@ export default async function PlanosPage() {
                 </div>
                 <div>
                   <p className="text-neutral-400 dark:text-neutral-500 text-xs">Receita recorrente (MRR)</p>
-                  <p className="font-semibold text-orange-600 dark:text-orange-400"><Valor>{formatarReais(m.mrrCentavos)}</Valor></p>
+                  <p className="font-semibold text-orange-600 dark:text-[var(--dourado)]"><Valor>{formatarReais(m.mrrCentavos)}</Valor></p>
                 </div>
                 <div>
                   <p className="text-neutral-400 dark:text-neutral-500 text-xs">Inadimplência</p>
@@ -219,7 +232,7 @@ export default async function PlanosPage() {
               </div>
 
               <details>
-                <summary className="cursor-pointer text-sm text-orange-600 dark:text-orange-400 hover:underline select-none">
+                <summary className="cursor-pointer text-sm text-orange-600 dark:text-[var(--dourado)] hover:underline select-none">
                   Utilização do plano — {formatarPercentual(m.utilizacaoPercentual)}
                   {m.utilizacaoPercentual !== null ? "" : " (sem assinantes ativos)"}
                 </summary>
@@ -239,7 +252,7 @@ export default async function PlanosPage() {
               </details>
 
               {m.plano.ativo && (
-                <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-neutral-800">
+                <div className="mt-3 pt-3 border-t border-black/5 dark:border-white/10">
                   <PlanoLink plano={m.plano} editavel />
                 </div>
               )}

@@ -98,15 +98,15 @@ export function ListaAssinaturas({
       {mostrarResumo && (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-            <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+            <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
               <p className="text-neutral-500 dark:text-neutral-400 text-sm">Assinaturas ativas</p>
-              <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{linhas.length}</p>
+              <p className="text-2xl font-bold text-orange-600 dark:text-[var(--dourado)]">{linhas.length}</p>
             </div>
             <button
               type="button"
               onClick={() => alternarFiltro("vencendo")}
-              className={`text-left bg-white dark:bg-neutral-900 border rounded-xl p-5 shadow-sm transition ${
-                filtro === "vencendo" ? "border-amber-400 ring-2 ring-amber-200 dark:ring-amber-900" : "border-neutral-200 dark:border-neutral-800"
+              className={`cartao-painel text-left bg-white dark:bg-black/25 border rounded-2xl p-5 shadow-sm transition ${
+                filtro === "vencendo" ? "border-amber-400 ring-2 ring-amber-200 dark:ring-amber-900" : "border-black/5 dark:border-white/10"
               }`}
             >
               <p className="text-neutral-500 dark:text-neutral-400 text-sm">Vencendo em até 3 dias</p>
@@ -119,7 +119,7 @@ export function ListaAssinaturas({
           {filtro !== "todos" && (
             <div className="mb-4 flex items-center gap-2 text-sm">
               <span className="text-neutral-500 dark:text-neutral-400">Mostrando só quem vence em até 3 dias.</span>
-              <button type="button" onClick={() => setFiltro("todos")} className="text-orange-600 dark:text-orange-400 hover:underline">
+              <button type="button" onClick={() => setFiltro("todos")} className="text-orange-600 dark:text-[var(--dourado)] hover:underline">
                 Ver todas
               </button>
             </div>
@@ -133,7 +133,7 @@ export function ListaAssinaturas({
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Buscar por nome ou telefone..."
-          className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 pl-9 pr-3 py-2 text-sm"
+          className="w-full rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 pl-9 pr-3 py-2 text-sm"
         />
       </div>
 
@@ -141,7 +141,7 @@ export function ListaAssinaturas({
         {linhasFiltradas.map(({ assinatura: a, pagamentoAtual, pago, outrosPagamentos, inadimplente, vencendo: linhaVencendo }) => (
           <div
             key={a.id}
-            className={`bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm ${
+            className={`cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm ${
               a.status === "CANCELADA" ? "opacity-50" : ""
             }`}
           >
@@ -150,7 +150,7 @@ export function ListaAssinaturas({
                 <button
                   type="button"
                   onClick={() => alternarHistorico(a.id)}
-                  className="flex items-center gap-1 font-semibold hover:text-orange-600 dark:hover:text-orange-400"
+                  className="flex items-center gap-1 font-semibold hover:text-orange-600 dark:hover:text-[var(--dourado)]"
                   title="Clique pra ver o histórico de pagamentos desse cliente"
                 >
                   {historicoAberto.has(a.id) ? (
@@ -206,7 +206,7 @@ export function ListaAssinaturas({
                       </>
                     ) : (
                       <form action={marcarPagamentoAssinatura.bind(null, a.id, a.plano.precoCentavos, competencia)}>
-                        <button className="rounded-lg bg-orange-600 hover:bg-orange-700 text-white px-3 py-1.5 text-sm font-medium">
+                        <button className="rounded-lg bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 text-sm font-medium">
                           Marcar como pago hoje
                         </button>
                       </form>
@@ -231,7 +231,7 @@ export function ListaAssinaturas({
                 )}
                 {a.status === "CANCELADA" && (
                   <form action={reativarAssinatura.bind(null, a.id)}>
-                    <button className="text-sm text-orange-600 dark:text-orange-400 hover:underline">Reativar</button>
+                    <button className="text-sm text-orange-600 dark:text-[var(--dourado)] hover:underline">Reativar</button>
                   </form>
                 )}
               </div>
@@ -240,13 +240,13 @@ export function ListaAssinaturas({
             {historicoAberto.has(a.id) && (
               <>
                 {a.status === "ATIVA" && (
-                  <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-neutral-800">
+                  <div className="mt-3 pt-3 border-t border-black/5 dark:border-white/10">
                     <VincularAsaas assinaturaId={a.id} asaasSubscriptionIdAtual={a.asaasSubscriptionId} />
                   </div>
                 )}
 
                 {a.status === "ATIVA" && (
-                  <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-end gap-2">
+                  <div className="mt-3 pt-3 border-t border-black/5 dark:border-white/10 flex flex-wrap items-end gap-2">
                     <form action={marcarPagamentoComData} className="flex flex-wrap items-end gap-2">
                       <input type="hidden" name="assinaturaId" value={a.id} />
                       <input type="hidden" name="valorCentavos" value={a.plano.precoCentavos} />
@@ -258,10 +258,10 @@ export function ListaAssinaturas({
                           type="date"
                           name="data"
                           defaultValue={hoje}
-                          className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-1.5 text-sm"
+                          className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-1.5 text-sm"
                         />
                       </div>
-                      <button className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-1.5 text-sm font-medium hover:border-orange-400">
+                      <button className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-1.5 text-sm font-medium hover:border-orange-400">
                         Registrar
                       </button>
                     </form>
@@ -269,7 +269,7 @@ export function ListaAssinaturas({
                 )}
 
                 {outrosPagamentos.length > 0 ? (
-                  <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-neutral-800">
+                  <div className="mt-3 pt-3 border-t border-black/5 dark:border-white/10">
                     <p className="text-xs text-neutral-400 dark:text-neutral-500 mb-2">Histórico de pagamentos:</p>
                     <div className="flex flex-wrap items-center gap-2">
                       {outrosPagamentos.map((p) => (
@@ -285,7 +285,7 @@ export function ListaAssinaturas({
                     </div>
                   </div>
                 ) : (
-                  <p className="mt-3 pt-3 border-t border-neutral-200 dark:border-neutral-800 text-xs text-neutral-400 dark:text-neutral-500">
+                  <p className="mt-3 pt-3 border-t border-black/5 dark:border-white/10 text-xs text-neutral-400 dark:text-neutral-500">
                     Nenhum pagamento de mês anterior registrado.
                   </p>
                 )}

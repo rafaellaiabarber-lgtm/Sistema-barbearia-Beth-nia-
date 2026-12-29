@@ -56,7 +56,7 @@ export function NovaMetaForm({
   const ehVendaProduto = tipo === "VENDAS_PRODUTO";
 
   return (
-    <details className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 mb-6 shadow-sm">
+    <details className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 mb-6 shadow-sm">
       <summary className="cursor-pointer font-semibold text-neutral-800 dark:text-neutral-100 select-none">Nova meta</summary>
       <form ref={formRef} action={formAction} className="mt-4">
         <div className="flex flex-wrap items-end gap-3 mb-4">
@@ -68,7 +68,7 @@ export function NovaMetaForm({
               required
               value={barbeiroId}
               onChange={(e) => setBarbeiroId(e.target.value)}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
             >
               <option value="" disabled>
                 Escolha
@@ -87,7 +87,7 @@ export function NovaMetaForm({
               name="tipo"
               value={tipo}
               onChange={(e) => setTipo(e.target.value)}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
             >
               {Object.entries(LABEL_TIPO_META).map(([valor, label]) => (
                 <option key={valor} value={valor}>
@@ -104,7 +104,7 @@ export function NovaMetaForm({
                 name="produtoId"
                 value={produtoId}
                 onChange={(e) => setProdutoId(e.target.value)}
-                className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+                className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
               >
                 <option value="">Todos os produtos</option>
                 {produtos.map((p) => (
@@ -122,7 +122,7 @@ export function NovaMetaForm({
                 name="servicoId"
                 value={servicoId}
                 onChange={(e) => setServicoId(e.target.value)}
-                className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+                className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
               >
                 <option value="">Todos os serviços</option>
                 {servicos.map((s) => (
@@ -141,7 +141,7 @@ export function NovaMetaForm({
             <input
               name="dataInicio"
               type="date"
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
             />
           </div>
           <div>
@@ -149,7 +149,7 @@ export function NovaMetaForm({
             <input
               name="dataFim"
               type="date"
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
             />
           </div>
           <p className="text-neutral-400 dark:text-neutral-500 text-xs pb-2">Deixe em branco pra usar sempre o mês atual.</p>
@@ -165,7 +165,8 @@ export function NovaMetaForm({
         <button
           type="submit"
           disabled={pendente}
-          className="mt-4 rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-4 py-2 text-sm"
+          style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+          className="mt-4 rounded-lg disabled:opacity-60 text-neutral-900 font-semibold px-4 py-2 text-sm"
         >
           {pendente ? "Salvando..." : "Salvar meta"}
         </button>

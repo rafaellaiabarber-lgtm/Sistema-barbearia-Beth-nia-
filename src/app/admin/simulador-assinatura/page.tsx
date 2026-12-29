@@ -1,6 +1,8 @@
+import { SlidersHorizontal } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { SimuladorWizard } from "./simulador-wizard";
+import { TituloSecao } from "../ui/section-heading";
 
 export const dynamic = "force-dynamic";
 
@@ -33,10 +35,12 @@ export default async function SimuladorAssinaturaPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Simulador de Assinatura</h1>
-      <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-6">
-        Cinco passos para projetar quanto a assinatura pode aumentar seu faturamento e ocupação.
-      </p>
+      <TituloSecao
+        icon={SlidersHorizontal}
+        titulo="Simulador de Assinatura"
+        subtitulo="Cinco passos para projetar quanto a assinatura pode aumentar seu faturamento e ocupação."
+        brilho
+      />
 
       <SimuladorWizard
         precoCorteInicial={formatarPrecoCentavos(servicoCorte?.precoCentavos)}

@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { competenciaAtual, formatarCompetencia } from "@/lib/assinaturas";
 import { linkWhatsApp } from "@/lib/format";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, ScanLine } from "lucide-react";
+import { TituloSecao } from "../ui/section-heading";
 
 export const dynamic = "force-dynamic";
 
@@ -95,24 +96,25 @@ export default async function RaioXAssinaturaPage({
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Raio-X da Assinatura</h1>
-      <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-6">
-        Quantas vezes cada assinante veio no mês e o que consumiu — veja quem pagou e não apareceu, e quem usa muito
-        além do que contratou.
-      </p>
+      <TituloSecao
+        icon={ScanLine}
+        titulo="Raio-X da Assinatura"
+        subtitulo="Quantas vezes cada assinante veio no mês e o que consumiu — veja quem pagou e não apareceu, e quem usa muito além do que contratou."
+        brilho
+      />
 
       <div className="flex flex-wrap items-center gap-3 mb-6">
         <div className="flex items-center gap-2">
           <Link
             href={`/admin/raio-x-assinatura?competencia=${competenciaAdjacente(competencia, -1)}${sp.planoId ? `&planoId=${sp.planoId}` : ""}`}
-            className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-1.5 text-sm hover:bg-neutral-50 dark:hover:bg-neutral-800"
+            className="rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-1.5 text-sm hover:bg-neutral-50 dark:hover:bg-white/10"
           >
             ← mês anterior
           </Link>
           <span className="font-semibold capitalize px-2">{formatarCompetencia(competencia)}</span>
           <Link
             href={`/admin/raio-x-assinatura?competencia=${competenciaAdjacente(competencia, 1)}${sp.planoId ? `&planoId=${sp.planoId}` : ""}`}
-            className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-1.5 text-sm hover:bg-neutral-50 dark:hover:bg-neutral-800"
+            className="rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-1.5 text-sm hover:bg-neutral-50 dark:hover:bg-white/10"
           >
             próximo mês →
           </Link>
@@ -123,7 +125,7 @@ export default async function RaioXAssinaturaPage({
           <select
             name="planoId"
             defaultValue={sp.planoId ?? ""}
-            className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-1.5 text-sm bg-white dark:bg-neutral-900"
+            className="rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-1.5 text-sm bg-white dark:bg-black/30"
           >
             <option value="">Todos os planos</option>
             {planos.map((p) => (
@@ -132,26 +134,30 @@ export default async function RaioXAssinaturaPage({
               </option>
             ))}
           </select>
-          <button type="submit" className="rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-semibold px-3 py-1.5 text-sm">
+          <button
+            type="submit"
+            style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+            className="rounded-lg text-neutral-900 font-semibold px-3 py-1.5 text-sm"
+          >
             Filtrar
           </button>
         </form>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Assinantes ativos</p>
-          <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{linhas.length}</p>
+          <p className="text-2xl font-bold text-orange-600 dark:text-[var(--dourado)]">{linhas.length}</p>
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Não usaram</p>
           <p className={`text-2xl font-bold ${contagem.nao_usou > 0 ? "text-red-600" : "text-green-600"}`}>{contagem.nao_usou}</p>
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Dentro do plano</p>
           <p className="text-2xl font-bold text-green-600">{contagem.dentro}</p>
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Acima do plano</p>
           <p className={`text-2xl font-bold ${contagem.acima > 0 ? "text-amber-600" : "text-green-600"}`}>{contagem.acima}</p>
         </div>
@@ -171,7 +177,7 @@ export default async function RaioXAssinaturaPage({
                 .map(({ assinatura: a, visitas, incluido, situacao: situacaoLinha }) => (
                   <div
                     key={a.id}
-                    className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm"
+                    className="flex flex-wrap items-center justify-between gap-3 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm"
                   >
                     <div>
                       <p className="font-semibold">{a.cliente.nome}</p>

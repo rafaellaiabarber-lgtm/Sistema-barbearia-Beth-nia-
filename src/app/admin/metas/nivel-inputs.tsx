@@ -46,7 +46,7 @@ export function NivelInputs({
                 placeholder="Nome"
                 value={n.nome}
                 onChange={(e) => atualizar(i, "nome", e.target.value)}
-                className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-2 py-1.5 text-sm w-28"
+                className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-2 py-1.5 text-sm w-28"
               />
             </div>
             <div>
@@ -57,7 +57,7 @@ export function NivelInputs({
                 placeholder={emCentavos ? "3000,00" : "80"}
                 value={n.valor}
                 onChange={(e) => atualizar(i, "valor", e.target.value)}
-                className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-2 py-1.5 text-sm w-28"
+                className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-2 py-1.5 text-sm w-28"
               />
             </div>
             <div>
@@ -67,7 +67,7 @@ export function NivelInputs({
                 placeholder="0,00"
                 value={n.bonificacao}
                 onChange={(e) => atualizar(i, "bonificacao", e.target.value)}
-                className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-2 py-1.5 text-sm w-24"
+                className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-2 py-1.5 text-sm w-24"
               />
             </div>
             {niveis.length > 1 && (
@@ -82,7 +82,7 @@ export function NivelInputs({
           </div>
         ))}
       </div>
-      <button type="button" onClick={adicionar} className="text-orange-600 dark:text-orange-400 hover:underline text-sm">
+      <button type="button" onClick={adicionar} className="text-orange-600 dark:text-[var(--dourado)] hover:underline text-sm">
         + Adicionar nível
       </button>
     </div>

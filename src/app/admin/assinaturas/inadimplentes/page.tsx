@@ -2,8 +2,10 @@ import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { competenciaAtual } from "@/lib/assinaturas";
 import { contarAssinaturasPorCategoria } from "@/lib/actions/assinaturas";
+import { CreditCard } from "lucide-react";
 import { ListaAssinaturas } from "../lista-assinaturas";
 import { AssinaturasTabs } from "../assinaturas-tabs";
+import { TituloSecao } from "../../ui/section-heading";
 
 function paraCampoData(data: Date) {
   return data.toISOString().slice(0, 10);
@@ -38,7 +40,7 @@ export default async function InadimplentesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-2">Assinaturas</h1>
+      <TituloSecao icon={CreditCard} titulo="Assinaturas" brilho />
       <AssinaturasTabs aba="inadimplentes" contagens={contagens} />
       <p className="text-neutral-400 dark:text-neutral-500 text-sm mb-4">
         Assinantes com pagamento atrasado ou bloqueados manualmente — o autoagendamento deles fica travado até

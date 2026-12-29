@@ -41,7 +41,7 @@ export function PlanoRow({
   return (
     <div
       ref={rowRef}
-      className={`flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm scroll-mt-20 ${
+      className={`flex flex-wrap items-center justify-between gap-3 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm scroll-mt-20 ${
         !plano.ativo ? "opacity-50" : ""
       }`}
     >
@@ -53,7 +53,7 @@ export function PlanoRow({
               name="nome"
               required
               defaultValue={plano.nome}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full sm:w-40"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-full sm:w-40"
             />
           </div>
           <div>
@@ -62,7 +62,7 @@ export function PlanoRow({
               name="preco"
               required
               defaultValue={(plano.precoCentavos / 100).toFixed(2).replace(".", ",")}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-24"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-24"
             />
           </div>
           <div>
@@ -73,7 +73,7 @@ export function PlanoRow({
               min={1}
               required
               defaultValue={plano.servicosIncluidosPorMes}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-20"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-20"
             />
           </div>
           <div className="w-full">
@@ -84,14 +84,14 @@ export function PlanoRow({
               {NOMES_DIAS_SEMANA.map((nome, i) => (
                 <label
                   key={i}
-                  className="flex items-center gap-1.5 rounded-lg border border-neutral-300 dark:border-neutral-600 px-2.5 py-1.5 text-sm cursor-pointer has-[:checked]:bg-orange-50 has-[:checked]:border-orange-400 dark:has-[:checked]:bg-orange-950"
+                  className="flex items-center gap-1.5 rounded-lg border border-neutral-300 dark:border-white/10 px-2.5 py-1.5 text-sm cursor-pointer has-[:checked]:bg-orange-50 has-[:checked]:border-orange-400 dark:has-[:checked]:bg-orange-950"
                 >
                   <input
                     type="checkbox"
                     name="diasSemana"
                     value={i}
                     defaultChecked={plano.diasSemana.includes(i)}
-                    className="accent-orange-600"
+                    className="accent-[var(--dourado)]"
                   />
                   {nome}
                 </label>
@@ -106,14 +106,14 @@ export function PlanoRow({
               {servicos.map((s) => (
                 <label
                   key={s.id}
-                  className="flex items-center gap-1.5 rounded-lg border border-neutral-300 dark:border-neutral-600 px-2.5 py-1.5 text-sm cursor-pointer has-[:checked]:bg-orange-50 has-[:checked]:border-orange-400 dark:has-[:checked]:bg-orange-950"
+                  className="flex items-center gap-1.5 rounded-lg border border-neutral-300 dark:border-white/10 px-2.5 py-1.5 text-sm cursor-pointer has-[:checked]:bg-orange-50 has-[:checked]:border-orange-400 dark:has-[:checked]:bg-orange-950"
                 >
                   <input
                     type="checkbox"
                     name="servicosInclusos"
                     value={s.id}
                     defaultChecked={servicosInclusosIds.includes(s.id)}
-                    className="accent-orange-600"
+                    className="accent-[var(--dourado)]"
                   />
                   {s.nome}
                 </label>
@@ -124,7 +124,7 @@ export function PlanoRow({
             </div>
           </div>
           <details className="w-full">
-            <summary className="cursor-pointer text-sm text-orange-600 dark:text-orange-400 hover:underline select-none">
+            <summary className="cursor-pointer text-sm text-orange-600 dark:text-[var(--dourado)] hover:underline select-none">
               Mais opções (vagas, destaque, descontos...)
             </summary>
             <div className="mt-3 grid sm:grid-cols-2 gap-3">
@@ -136,7 +136,7 @@ export function PlanoRow({
                   min={1}
                   defaultValue={plano.vagasLimite ?? ""}
                   placeholder="deixe vazio pra sem limite"
-                  className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+                  className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-full"
                 />
               </div>
               <label className="flex items-center gap-2 self-end pb-2">
@@ -153,7 +153,7 @@ export function PlanoRow({
                   min={0}
                   max={100}
                   defaultValue={plano.descontoServicosExtraPercent ?? ""}
-                  className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+                  className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-full"
                 />
               </div>
               <div>
@@ -166,7 +166,7 @@ export function PlanoRow({
                   min={0}
                   max={100}
                   defaultValue={plano.descontoProdutosPercent ?? ""}
-                  className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+                  className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-full"
                 />
               </div>
               <div>
@@ -178,7 +178,7 @@ export function PlanoRow({
                   type="number"
                   min={0}
                   defaultValue={plano.antecedenciaMinimaDias ?? ""}
-                  className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+                  className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-full"
                 />
               </div>
               <div>
@@ -190,7 +190,7 @@ export function PlanoRow({
                   type="number"
                   min={1}
                   defaultValue={plano.maxServicosSimultaneos ?? ""}
-                  className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+                  className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-full"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -202,7 +202,7 @@ export function PlanoRow({
                     href={plano.termosUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-block text-xs text-orange-600 dark:text-orange-400 hover:underline mb-1.5"
+                    className="inline-block text-xs text-orange-600 dark:text-[var(--dourado)] hover:underline mb-1.5"
                   >
                     Ver termos atuais
                   </a>
@@ -211,13 +211,13 @@ export function PlanoRow({
                   name="termosArquivo"
                   type="file"
                   accept="application/pdf"
-                  className="block w-full text-sm text-neutral-600 dark:text-neutral-300 mb-1.5 file:mr-3 file:rounded-lg file:border-0 file:bg-orange-600 file:text-white file:text-sm file:font-semibold file:px-3 file:py-1.5 hover:file:bg-orange-700"
+                  className="block w-full text-sm text-neutral-600 dark:text-neutral-300 mb-1.5 file:mr-3 file:rounded-lg file:border-0 file:bg-orange-600 dark:file:bg-[var(--dourado)] file:text-white dark:file:text-neutral-900 file:text-sm file:font-semibold file:px-3 file:py-1.5 hover:file:bg-orange-700 dark:hover:file:bg-[var(--dourado-claro)]"
                 />
                 <input
                   name="termosUrl"
                   defaultValue={plano.termosUrl ?? ""}
                   placeholder="ou cole um link: https://..."
-                  className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+                  className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-full"
                 />
               </div>
             </div>
@@ -226,7 +226,8 @@ export function PlanoRow({
           <button
             type="submit"
             disabled={pendente}
-            className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white text-sm font-semibold px-3 py-2"
+            style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+            className="rounded-lg disabled:opacity-60 text-neutral-900 text-sm font-semibold px-3 py-2"
           >
             {pendente ? "Salvando..." : "Salvar"}
           </button>
@@ -270,12 +271,12 @@ export function PlanoRow({
             <button
               type="button"
               onClick={() => setEditando(true)}
-              className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-orange-400"
+              className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-[var(--dourado)]"
             >
               Editar
             </button>
             <form action={alternarAtivoPlano.bind(null, plano.id, !plano.ativo)}>
-              <button className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-orange-400">
+              <button className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-[var(--dourado)]">
                 {plano.ativo ? "Desativar" : "Ativar"}
               </button>
             </form>

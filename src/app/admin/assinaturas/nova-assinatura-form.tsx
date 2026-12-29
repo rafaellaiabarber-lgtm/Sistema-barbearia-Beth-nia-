@@ -110,7 +110,7 @@ export function NovaAssinaturaForm({
   return (
     <details
       open={!!telefoneInicial}
-      className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 mb-6 shadow-sm"
+      className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 mb-6 shadow-sm"
     >
       <summary className="cursor-pointer font-semibold text-neutral-800 dark:text-neutral-100 select-none">
         Nova assinatura
@@ -125,7 +125,7 @@ export function NovaAssinaturaForm({
               placeholder="11999999999"
               value={telefone}
               onChange={(e) => setTelefone(e.target.value)}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-40"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-40"
             />
           </div>
           <div className="relative">
@@ -143,10 +143,10 @@ export function NovaAssinaturaForm({
               }}
               onFocus={() => setSugestoesAbertas(true)}
               onBlur={() => setTimeout(() => setSugestoesAbertas(false), 150)}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-48"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-48"
             />
             {buscaSugestoesAtiva && sugestoes.length > 0 && (
-              <div className="absolute z-10 mt-1 w-56 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-lg overflow-hidden">
+              <div className="absolute z-10 mt-1 w-56 bg-white dark:bg-black/90 border border-black/5 dark:border-white/10 rounded-lg shadow-lg overflow-hidden">
                 {sugestoes.map((s) => (
                   <button
                     type="button"
@@ -168,7 +168,7 @@ export function NovaAssinaturaForm({
               name="planoId"
               required
               defaultValue=""
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
             >
               <option value="" disabled>
                 Escolha
@@ -189,7 +189,7 @@ export function NovaAssinaturaForm({
               max={31}
               defaultValue={5}
               required
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-20"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-20"
             />
           </div>
           <div>
@@ -197,7 +197,7 @@ export function NovaAssinaturaForm({
             <select
               name="barbeiroId"
               defaultValue=""
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
             >
               <option value="">Sem vendedor</option>
               {barbeiros.map((b) => (
@@ -212,13 +212,13 @@ export function NovaAssinaturaForm({
             <input
               name="dataPagamento"
               type="date"
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm"
             />
           </div>
         </div>
 
         {clienteEncontrado && telefoneValido && (
-          <p className="text-orange-600 dark:text-orange-400 text-xs mb-3">Cliente já cadastrado — nome preenchido automaticamente.</p>
+          <p className="text-orange-600 dark:text-[var(--dourado)] text-xs mb-3">Cliente já cadastrado — nome preenchido automaticamente.</p>
         )}
         {telefoneNaoEncontrado && !(clienteEncontrado && telefoneValido) && (
           <p className="text-green-600 dark:text-green-400 text-xs mb-3">
@@ -232,7 +232,8 @@ export function NovaAssinaturaForm({
         <button
           type="submit"
           disabled={pendente}
-          className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-4 py-2 text-sm"
+          style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+          className="rounded-lg disabled:opacity-60 text-neutral-900 font-semibold px-4 py-2 text-sm"
         >
           {pendente ? "Criando..." : "Criar assinatura"}
         </button>

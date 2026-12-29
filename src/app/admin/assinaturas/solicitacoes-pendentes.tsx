@@ -41,7 +41,7 @@ function LinhaSolicitacao({ solicitacao }: { solicitacao: Solicitacao }) {
             min={1}
             max={31}
             defaultValue={5}
-            className="w-20 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-2 py-1.5 text-sm"
+            className="w-20 rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-2 py-1.5 text-sm"
           />
         </div>
         <button
@@ -54,7 +54,7 @@ function LinhaSolicitacao({ solicitacao }: { solicitacao: Solicitacao }) {
         <button
           type="button"
           onClick={() => recusarSolicitacaoAssinatura(solicitacao.id)}
-          className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-1.5 text-sm text-neutral-500 dark:text-neutral-400 hover:text-red-600"
+          className="rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-1.5 text-sm text-neutral-500 dark:text-neutral-400 hover:text-red-600"
         >
           Recusar
         </button>

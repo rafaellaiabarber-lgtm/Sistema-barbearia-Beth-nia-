@@ -9,14 +9,14 @@ export async function PlanoLink({ plano, editavel = false }: { plano: Plano; edi
 
   return (
     <details>
-      <summary className="cursor-pointer text-sm text-orange-600 dark:text-orange-400 hover:underline select-none">
+      <summary className="cursor-pointer text-sm text-orange-600 dark:text-[var(--dourado)] hover:underline select-none">
         QR Code pra assinar esse plano
       </summary>
       <div className="mt-3">
         {dataUrl && url ? (
           <div className="flex flex-wrap items-center gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={dataUrl} alt="QR Code pra assinar" className="w-32 h-32 rounded-lg border border-neutral-200 dark:border-neutral-800" />
+            <img src={dataUrl} alt="QR Code pra assinar" className="w-32 h-32 rounded-lg border border-black/5 dark:border-white/10" />
             <div className="flex flex-col gap-2">
               <p className="text-neutral-500 dark:text-neutral-400 text-sm break-all max-w-xs">{url}</p>
               <CopiarLinkButton url={url} />
@@ -29,7 +29,7 @@ export async function PlanoLink({ plano, editavel = false }: { plano: Plano; edi
         )}
       </div>
       {editavel && (
-        <div className="mt-4 pt-3 border-t border-neutral-200 dark:border-neutral-800">
+        <div className="mt-4 pt-3 border-t border-black/5 dark:border-white/10">
           <LinkExternoForm planoId={plano.id} linkAtual={plano.linkExterno} />
         </div>
       )}

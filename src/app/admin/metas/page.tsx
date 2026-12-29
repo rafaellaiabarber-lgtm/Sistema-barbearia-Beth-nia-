@@ -1,9 +1,11 @@
+import { Target } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { LABEL_TIPO_META } from "@/lib/metas";
 import { calcularProgressoMeta } from "@/lib/metas-server";
 import { NovaMetaForm } from "./nova-meta-form";
 import { MetaCard } from "./meta-card";
+import { TituloSecao } from "../ui/section-heading";
 
 export default async function MetasPage() {
   const session = await requireSession(["ADMIN"]);
@@ -30,12 +32,12 @@ export default async function MetasPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Metas</h1>
-      <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-6">
-        Crie metas por barbeiro com vários níveis (ex.: Bronze/Prata/Ouro) e bonificações. Por padrão o progresso é
-        calculado no mês atual, mas cada meta pode ter seu próprio período de datas e ser restrita a um serviço ou
-        produto específico.
-      </p>
+      <TituloSecao
+        icon={Target}
+        titulo="Metas"
+        subtitulo="Crie metas por barbeiro com vários níveis (ex.: Bronze/Prata/Ouro) e bonificações. Por padrão o progresso é calculado no mês atual, mas cada meta pode ter seu próprio período de datas e ser restrita a um serviço ou produto específico."
+        brilho
+      />
 
       <NovaMetaForm barbeiros={barbeiros} servicos={servicos} produtos={produtos} />
 

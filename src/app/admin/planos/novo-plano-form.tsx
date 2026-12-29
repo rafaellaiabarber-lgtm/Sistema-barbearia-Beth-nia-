@@ -20,7 +20,7 @@ export function NovoPlanoForm({ servicos }: { servicos: { id: string; nome: stri
     <form
       ref={formRef}
       action={formAction}
-      className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 mb-6 flex flex-wrap items-end gap-3 shadow-sm"
+      className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 mb-6 flex flex-wrap items-end gap-3 shadow-sm"
     >
       <div>
         <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">Nome do plano</label>
@@ -28,7 +28,7 @@ export function NovoPlanoForm({ servicos }: { servicos: { id: string; nome: stri
           name="nome"
           required
           placeholder="Ex: Plano Mensal"
-          className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-48"
+          className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-48"
         />
       </div>
       <div>
@@ -37,7 +37,7 @@ export function NovoPlanoForm({ servicos }: { servicos: { id: string; nome: stri
           name="preco"
           required
           placeholder="99,00"
-          className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-28"
+          className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-28"
         />
       </div>
       <div>
@@ -48,7 +48,7 @@ export function NovoPlanoForm({ servicos }: { servicos: { id: string; nome: stri
           min={1}
           required
           placeholder="4"
-          className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-32"
+          className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-32"
         />
       </div>
       <div className="w-full">
@@ -59,9 +59,9 @@ export function NovoPlanoForm({ servicos }: { servicos: { id: string; nome: stri
           {NOMES_DIAS_SEMANA.map((nome, i) => (
             <label
               key={i}
-              className="flex items-center gap-1.5 rounded-lg border border-neutral-300 dark:border-neutral-600 px-2.5 py-1.5 text-sm cursor-pointer has-[:checked]:bg-orange-50 has-[:checked]:border-orange-400 dark:has-[:checked]:bg-orange-950"
+              className="flex items-center gap-1.5 rounded-lg border border-neutral-300 dark:border-white/10 px-2.5 py-1.5 text-sm cursor-pointer has-[:checked]:bg-orange-50 has-[:checked]:border-orange-400 dark:has-[:checked]:bg-orange-950"
             >
-              <input type="checkbox" name="diasSemana" value={i} className="accent-orange-600" />
+              <input type="checkbox" name="diasSemana" value={i} className="accent-[var(--dourado)]" />
               {nome}
             </label>
           ))}
@@ -75,9 +75,9 @@ export function NovoPlanoForm({ servicos }: { servicos: { id: string; nome: stri
           {servicos.map((s) => (
             <label
               key={s.id}
-              className="flex items-center gap-1.5 rounded-lg border border-neutral-300 dark:border-neutral-600 px-2.5 py-1.5 text-sm cursor-pointer has-[:checked]:bg-orange-50 has-[:checked]:border-orange-400 dark:has-[:checked]:bg-orange-950"
+              className="flex items-center gap-1.5 rounded-lg border border-neutral-300 dark:border-white/10 px-2.5 py-1.5 text-sm cursor-pointer has-[:checked]:bg-orange-50 has-[:checked]:border-orange-400 dark:has-[:checked]:bg-orange-950"
             >
-              <input type="checkbox" name="servicosInclusos" value={s.id} className="accent-orange-600" />
+              <input type="checkbox" name="servicosInclusos" value={s.id} className="accent-[var(--dourado)]" />
               {s.nome}
             </label>
           ))}
@@ -87,7 +87,7 @@ export function NovoPlanoForm({ servicos }: { servicos: { id: string; nome: stri
         </div>
       </div>
       <details className="w-full">
-        <summary className="cursor-pointer text-sm text-orange-600 dark:text-orange-400 hover:underline select-none">
+        <summary className="cursor-pointer text-sm text-orange-600 dark:text-[var(--dourado)] hover:underline select-none">
           Mais opções (vagas, destaque, descontos...)
         </summary>
         <div className="mt-3 grid sm:grid-cols-2 gap-3">
@@ -98,7 +98,7 @@ export function NovoPlanoForm({ servicos }: { servicos: { id: string; nome: stri
               type="number"
               min={1}
               placeholder="deixe vazio pra sem limite"
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-full"
             />
           </div>
           <label className="flex items-center gap-2 self-end pb-2">
@@ -115,7 +115,7 @@ export function NovoPlanoForm({ servicos }: { servicos: { id: string; nome: stri
               min={0}
               max={100}
               placeholder="ex: 10"
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-full"
             />
           </div>
           <div>
@@ -126,7 +126,7 @@ export function NovoPlanoForm({ servicos }: { servicos: { id: string; nome: stri
               min={0}
               max={100}
               placeholder="ex: 10"
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-full"
             />
           </div>
           <div>
@@ -138,7 +138,7 @@ export function NovoPlanoForm({ servicos }: { servicos: { id: string; nome: stri
               type="number"
               min={0}
               placeholder="ex: 7"
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-full"
             />
           </div>
           <div>
@@ -150,7 +150,7 @@ export function NovoPlanoForm({ servicos }: { servicos: { id: string; nome: stri
               type="number"
               min={1}
               placeholder="ex: 2"
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-full"
             />
           </div>
           <div className="sm:col-span-2">
@@ -161,12 +161,12 @@ export function NovoPlanoForm({ servicos }: { servicos: { id: string; nome: stri
               name="termosArquivo"
               type="file"
               accept="application/pdf"
-              className="block w-full text-sm text-neutral-600 dark:text-neutral-300 mb-1.5 file:mr-3 file:rounded-lg file:border-0 file:bg-orange-600 file:text-white file:text-sm file:font-semibold file:px-3 file:py-1.5 hover:file:bg-orange-700"
+              className="block w-full text-sm text-neutral-600 dark:text-neutral-300 mb-1.5 file:mr-3 file:rounded-lg file:border-0 file:bg-orange-600 dark:file:bg-[var(--dourado)] file:text-white dark:file:text-neutral-900 file:text-sm file:font-semibold file:px-3 file:py-1.5 hover:file:bg-orange-700 dark:hover:file:bg-[var(--dourado-claro)]"
             />
             <input
               name="termosUrl"
               placeholder="ou cole um link: https://..."
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-full"
             />
           </div>
         </div>
@@ -175,7 +175,8 @@ export function NovoPlanoForm({ servicos }: { servicos: { id: string; nome: stri
       <button
         type="submit"
         disabled={pendente}
-        className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-4 py-2 text-sm"
+        style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+        className="rounded-lg disabled:opacity-60 text-neutral-900 font-semibold px-4 py-2 text-sm"
       >
         {pendente ? "Adicionando..." : "Adicionar plano"}
       </button>

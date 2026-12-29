@@ -65,7 +65,7 @@ function Campo({
       <label htmlFor={id} className="block text-sm text-neutral-600 dark:text-neutral-300 mb-1">
         {label}
       </label>
-      <div className="flex items-center rounded-lg border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-900 overflow-hidden">
+      <div className="flex items-center rounded-lg border border-neutral-300 dark:border-white/10 bg-white dark:bg-black/30 overflow-hidden">
         {prefixo && <span className="pl-3 text-neutral-400 dark:text-neutral-500 text-sm">{prefixo}</span>}
         <input
           id={id}
@@ -220,9 +220,10 @@ export function SimuladorWizard({
                 i < indiceEtapa
                   ? "bg-green-600 text-white"
                   : i === indiceEtapa
-                    ? "bg-orange-600 text-white"
+                    ? "text-neutral-900"
                     : "bg-neutral-200 dark:bg-neutral-700 text-neutral-500 dark:text-neutral-400"
               }`}
+              style={i === indiceEtapa ? { backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" } : undefined}
             >
               {i < indiceEtapa ? "✓" : e.numero}
             </button>
@@ -238,7 +239,7 @@ export function SimuladorWizard({
         ))}
       </div>
 
-      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+      <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
         {etapa === "capacidade" && (
           <div>
             <h2 className="text-lg font-bold mb-1">1. Capacidade produtiva</h2>
@@ -255,7 +256,8 @@ export function SimuladorWizard({
             <button
               type="button"
               onClick={() => irPara("numeros")}
-              className="mt-5 w-full sm:w-auto rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold px-6 py-3"
+              style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+              className="mt-5 w-full sm:w-auto rounded-xl text-neutral-900 font-semibold px-6 py-3"
             >
               Próximo
             </button>
@@ -291,7 +293,7 @@ export function SimuladorWizard({
               />
             </div>
 
-            <div className="pt-4 border-t border-neutral-200 dark:border-neutral-800">
+            <div className="pt-4 border-t border-black/5 dark:border-white/10">
               <h3 className="font-semibold mb-1">Seus números</h3>
               <p className="text-neutral-400 dark:text-neutral-500 text-xs mb-3">
                 Dados dos seus relatórios. Servem para medir ocupação, ticket e frequência.
@@ -314,7 +316,7 @@ export function SimuladorWizard({
                 <Campo label="Combo" value={qtdComboMes} onChange={setQtdComboMes} />
               </div>
 
-              <div className="rounded-xl bg-neutral-50 dark:bg-neutral-800/60 p-4">
+              <div className="rounded-xl bg-neutral-50 dark:bg-white/5 p-4">
                 <div className="flex items-center justify-between mb-1">
                   <p className="text-sm text-neutral-500 dark:text-neutral-400">Faturamento do último mês</p>
                   <span className="flex items-center gap-1 text-xs rounded-full bg-neutral-200 dark:bg-neutral-700 px-2 py-0.5 text-neutral-500 dark:text-neutral-400">
@@ -326,9 +328,9 @@ export function SimuladorWizard({
                 </p>
                 <p className="text-3xl font-bold mb-2">{formatarReais(faturamentoMesCentavos)}</p>
                 <div className="flex flex-wrap gap-2 text-xs text-neutral-500 dark:text-neutral-400">
-                  <span className="rounded-full border border-neutral-300 dark:border-neutral-600 px-2.5 py-1">Corte {quantidadesMes.corte}</span>
-                  <span className="rounded-full border border-neutral-300 dark:border-neutral-600 px-2.5 py-1">Barba {quantidadesMes.barba}</span>
-                  <span className="rounded-full border border-neutral-300 dark:border-neutral-600 px-2.5 py-1">Combo {quantidadesMes.combo}</span>
+                  <span className="rounded-full border border-neutral-300 dark:border-white/10 px-2.5 py-1">Corte {quantidadesMes.corte}</span>
+                  <span className="rounded-full border border-neutral-300 dark:border-white/10 px-2.5 py-1">Barba {quantidadesMes.barba}</span>
+                  <span className="rounded-full border border-neutral-300 dark:border-white/10 px-2.5 py-1">Combo {quantidadesMes.combo}</span>
                 </div>
               </div>
             </div>
@@ -337,7 +339,8 @@ export function SimuladorWizard({
               <button
                 type="button"
                 onClick={() => irPara("diagnostico")}
-                className="rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold px-6 py-3"
+                style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+                className="rounded-xl text-neutral-900 font-semibold px-6 py-3"
               >
                 Ver diagnóstico
               </button>
@@ -353,21 +356,21 @@ export function SimuladorWizard({
             <h2 className="text-lg font-bold mb-1">3. Diagnóstico atual (sem assinatura)</h2>
             <p className="text-neutral-400 dark:text-neutral-500 text-sm mb-4">Como sua barbearia está hoje.</p>
             <div className="grid grid-cols-2 gap-3 mb-4">
-              <div className="rounded-xl bg-neutral-50 dark:bg-neutral-800/60 p-4">
+              <div className="rounded-xl bg-neutral-50 dark:bg-white/5 p-4">
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-1">Capacidade de serviço</p>
                 <p className="text-xl font-bold">{capacidadeServico}</p>
               </div>
-              <div className="rounded-xl bg-neutral-50 dark:bg-neutral-800/60 p-4">
+              <div className="rounded-xl bg-neutral-50 dark:bg-white/5 p-4">
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-1">Ticket médio</p>
                 <p className="text-xl font-bold">{formatarReais(ticketMedioCentavos)}</p>
               </div>
-              <div className="rounded-xl bg-neutral-50 dark:bg-neutral-800/60 p-4">
+              <div className="rounded-xl bg-neutral-50 dark:bg-white/5 p-4">
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-1">Frequência cliente corte</p>
                 <p className="text-xl font-bold">
                   {frequenciaClienteCorte ? `${frequenciaClienteCorte.toFixed(2).replace(".", ",")}×/mês` : "—"}
                 </p>
               </div>
-              <div className="rounded-xl bg-neutral-50 dark:bg-neutral-800/60 p-4">
+              <div className="rounded-xl bg-neutral-50 dark:bg-white/5 p-4">
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-1">Período entre cortes</p>
                 <p className="text-xl font-bold">{periodoEntreCortesDias ? `${Math.round(periodoEntreCortesDias)} dias` : "—"}</p>
               </div>
@@ -387,7 +390,8 @@ export function SimuladorWizard({
               <button
                 type="button"
                 onClick={() => irPara("plano")}
-                className="rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold px-6 py-3"
+                style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+                className="rounded-xl text-neutral-900 font-semibold px-6 py-3"
               >
                 Montar o plano
               </button>
@@ -407,7 +411,7 @@ export function SimuladorWizard({
             </p>
             <div className="space-y-4">
               {planoInfo.map((p) => (
-                <div key={p.chave} className="rounded-xl border border-neutral-200 dark:border-neutral-800 p-4">
+                <div key={p.chave} className="rounded-xl border border-black/5 dark:border-white/10 p-4">
                   <div className="flex items-center justify-between mb-1">
                     <div>
                       <p className="font-semibold">{LABEL_PLANO[p.chave]}</p>
@@ -415,7 +419,7 @@ export function SimuladorWizard({
                         Equivale a {UNIDADES_INCLUIDAS[p.chave]} {p.chave === "combo" ? "combos" : p.chave + "s"}/mês
                       </p>
                     </div>
-                    <span className="text-xs rounded-full bg-orange-50 dark:bg-orange-950 text-orange-600 dark:text-orange-400 px-2 py-0.5 font-semibold">
+                    <span className="text-xs rounded-full bg-orange-50 dark:bg-orange-950 text-orange-600 dark:text-[var(--dourado)] px-2 py-0.5 font-semibold">
                       {POSICOES[posicao[p.chave]]}
                     </span>
                   </div>
@@ -440,7 +444,7 @@ export function SimuladorWizard({
                     step={1}
                     value={posicao[p.chave]}
                     onChange={(e) => setPosicao((atual) => ({ ...atual, [p.chave]: Number(e.target.value) }))}
-                    className="w-full accent-orange-600"
+                    className="w-full accent-[var(--dourado)]"
                   />
                   <div className="flex justify-between text-[10px] text-neutral-400 dark:text-neutral-500 mt-0.5">
                     {POSICOES.map((label) => (
@@ -451,7 +455,7 @@ export function SimuladorWizard({
               ))}
             </div>
 
-            <div className="mt-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/60 p-4 space-y-2">
+            <div className="mt-4 rounded-xl bg-neutral-50 dark:bg-white/5 p-4 space-y-2">
               <div>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400">Conversão estimada</p>
                 <p className="text-xl font-bold">{conversaoGeralPercent.toFixed(1).replace(".", ",")}%</p>
@@ -479,7 +483,8 @@ export function SimuladorWizard({
               <button
                 type="button"
                 onClick={() => irPara("comparativo")}
-                className="rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold px-6 py-3"
+                style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+                className="rounded-xl text-neutral-900 font-semibold px-6 py-3"
               >
                 Ver comparativo
               </button>
@@ -497,21 +502,21 @@ export function SimuladorWizard({
               O que muda na sua barbearia com o plano escolhido. Se ficou barato demais, volte e ajuste.
             </p>
             <div className="grid grid-cols-2 gap-3 mb-4">
-              <div className="rounded-xl bg-neutral-50 dark:bg-neutral-800/60 p-4">
+              <div className="rounded-xl bg-neutral-50 dark:bg-white/5 p-4">
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-1">
                   Conversão de assinantes ({conversaoGeralPercent.toFixed(1).replace(".", ",")}%)
                 </p>
                 <p className="text-xl font-bold">{totalAssinantes} Subs.</p>
               </div>
-              <div className="rounded-xl bg-neutral-50 dark:bg-neutral-800/60 p-4">
+              <div className="rounded-xl bg-neutral-50 dark:bg-white/5 p-4">
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-1">Novo faturamento</p>
                 <p className="text-xl font-bold">{formatarReaisFechado(novoFaturamentoCentavos)}</p>
               </div>
-              <div className="rounded-xl bg-neutral-50 dark:bg-neutral-800/60 p-4">
+              <div className="rounded-xl bg-neutral-50 dark:bg-white/5 p-4">
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-1">Novo ticket médio</p>
                 <p className="text-xl font-bold">{formatarReais(novoTicketMedioGeralCentavos)}</p>
               </div>
-              <div className="rounded-xl bg-neutral-50 dark:bg-neutral-800/60 p-4">
+              <div className="rounded-xl bg-neutral-50 dark:bg-white/5 p-4">
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-1">Comissão média/barbeiro</p>
                 <p className="text-xl font-bold">
                   {formatarReaisFechado(paraNumero(profissionais) > 0 ? Math.round(comissaoComCentavos / paraNumero(profissionais)) : 0)}
@@ -533,10 +538,10 @@ export function SimuladorWizard({
             </div>
 
             <p className="font-semibold mb-2">Comparativo</p>
-            <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 overflow-hidden mb-4">
+            <div className="rounded-xl border border-black/5 dark:border-white/10 overflow-hidden mb-4">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="bg-neutral-50 dark:bg-neutral-800/60 text-left text-neutral-500 dark:text-neutral-400">
+                  <tr className="bg-neutral-50 dark:bg-white/5 text-left text-neutral-500 dark:text-neutral-400">
                     <th className="px-3 py-2 font-medium">Indicador</th>
                     <th className="px-3 py-2 font-medium">Sem assinatura</th>
                     <th className="px-3 py-2 font-medium">Com assinatura</th>
@@ -551,7 +556,7 @@ export function SimuladorWizard({
                     ["Total de comissão", formatarReaisFechado(comissaoSemCentavos), formatarReaisFechado(comissaoComCentavos)],
                     ["Lucro", formatarReaisFechado(lucroSemCentavos), formatarReaisFechado(lucroComCentavos)],
                   ].map(([label, sem, com]) => (
-                    <tr key={label} className="border-t border-neutral-200 dark:border-neutral-800">
+                    <tr key={label} className="border-t border-black/5 dark:border-white/10">
                       <td className="px-3 py-2 font-medium">{label}</td>
                       <td className="px-3 py-2">{sem}</td>
                       <td className="px-3 py-2 text-green-600 font-medium">{com}</td>
@@ -599,7 +604,7 @@ export function SimuladorWizard({
             <button
               type="button"
               onClick={() => irPara("plano")}
-              className="w-full sm:w-auto rounded-xl border border-neutral-300 dark:border-neutral-600 px-6 py-3 text-neutral-600 dark:text-neutral-300 font-medium"
+              className="w-full sm:w-auto rounded-xl border border-neutral-300 dark:border-white/10 px-6 py-3 text-neutral-600 dark:text-neutral-300 font-medium"
             >
               Ajustar preço
             </button>

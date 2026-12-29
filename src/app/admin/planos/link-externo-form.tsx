@@ -19,13 +19,14 @@ export function LinkExternoForm({ planoId, linkAtual }: { planoId: string; linkA
           name="linkExterno"
           defaultValue={linkAtual ?? ""}
           placeholder="Cole aqui o link copiado do outro app"
-          className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-64"
+          className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-64"
         />
       </div>
       <button
         type="submit"
         disabled={pendente}
-        className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-3 py-2 text-sm"
+        style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+        className="rounded-lg disabled:opacity-60 text-neutral-900 font-semibold px-3 py-2 text-sm"
       >
         {pendente ? "Salvando..." : "Salvar link"}
       </button>

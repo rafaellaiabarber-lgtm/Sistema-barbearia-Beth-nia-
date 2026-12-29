@@ -29,7 +29,7 @@ export function TrocarPlano({
       <button
         type="button"
         onClick={() => setAberto(true)}
-        className="text-sm text-neutral-400 dark:text-neutral-500 hover:text-orange-600 dark:hover:text-orange-400"
+        className="text-sm text-neutral-400 dark:text-neutral-500 hover:text-orange-600 dark:hover:text-[var(--dourado)]"
       >
         Trocar plano
       </button>
@@ -41,7 +41,7 @@ export function TrocarPlano({
       <select
         name="planoId"
         defaultValue={planoAtualId}
-        className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-2 py-1.5 text-sm"
+        className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-2 py-1.5 text-sm"
       >
         {planos.map((p) => (
           <option key={p.id} value={p.id}>
@@ -52,7 +52,8 @@ export function TrocarPlano({
       <button
         type="submit"
         disabled={pendente}
-        className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-3 py-1.5 text-sm"
+        style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+        className="rounded-lg disabled:opacity-60 text-neutral-900 font-semibold px-3 py-1.5 text-sm"
       >
         {pendente ? "Salvando..." : "Salvar"}
       </button>
