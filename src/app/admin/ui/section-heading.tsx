@@ -22,7 +22,7 @@ export function TituloSecao({
     >
       {brilho && (
         <div
-          className="hidden dark:block absolute inset-0 rounded-2xl pointer-events-none dark:bg-[var(--bg-secundario)]/60 [mask-image:linear-gradient(to_bottom,black_0%,black_70%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_0%,black_70%,transparent_100%)]"
+          className="hidden dark:block absolute -inset-4 pointer-events-none dark:bg-[var(--bg-secundario)]/60 [mask-image:radial-gradient(ellipse_80%_75%_at_50%_50%,black_35%,transparent_100%)] [-webkit-mask-image:radial-gradient(ellipse_80%_75%_at_50%_50%,black_35%,transparent_100%)]"
         />
       )}
       {brilho && (
