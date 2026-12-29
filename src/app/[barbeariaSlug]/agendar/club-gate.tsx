@@ -139,13 +139,26 @@ function CardPlano({ plano, onVerDetalhe }: { plano: Plano; onVerDetalhe: () => 
           {esgotado ? "Vagas esgotadas" : `Resta(m) ${plano.vagasRestantes} vaga(s)`}
         </span>
       )}
-      <button
-        type="button"
-        onClick={onVerDetalhe}
-        className="inline-flex items-center gap-1.5 rounded-full border border-white/15 text-sm font-semibold text-white px-3.5 py-1.5 mt-3 hover:border-[var(--cor-app)] hover:text-[var(--cor-app)]"
-      >
-        Confira as vantagens <span>→</span>
-      </button>
+      <div className="flex flex-wrap items-center gap-2 mt-3">
+        {plano.linkExterno && !esgotado && (
+          <a
+            href={plano.linkExterno}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={gradienteCorApp()}
+            className="inline-flex items-center gap-1.5 rounded-full text-sm font-bold text-[var(--cor-app-texto)] px-4 py-1.5"
+          >
+            Comprar
+          </a>
+        )}
+        <button
+          type="button"
+          onClick={onVerDetalhe}
+          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 text-sm font-semibold text-white px-3.5 py-1.5 hover:border-[var(--cor-app)] hover:text-[var(--cor-app)]"
+        >
+          Confira as vantagens <span>→</span>
+        </button>
+      </div>
       {plano.termosUrl && (
         <a
           href={plano.termosUrl}
@@ -272,7 +285,7 @@ function DetalhePlano({
             style={gradienteCorApp()}
             className="block text-center rounded-lg text-[var(--cor-app-texto)] font-bold px-4 py-3"
           >
-            Contratar este plano
+            Comprar
           </a>
           <JaPagueiForm barbeariaSlug={barbeariaSlug} planoId={plano.id} />
         </>

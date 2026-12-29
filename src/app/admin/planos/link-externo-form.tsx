@@ -13,7 +13,7 @@ export function LinkExternoForm({ planoId, linkAtual }: { planoId: string; linkA
     <form action={formAction} className="flex flex-wrap items-end gap-2">
       <div>
         <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">
-          Colar link externo de pagamento (de outro app/banco)
+          Link de checkout (de outro app/banco)
         </label>
         <input
           name="linkExterno"

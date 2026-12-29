@@ -10,9 +10,14 @@ export async function PlanoLink({ plano, editavel = false }: { plano: Plano; edi
   return (
     <details>
       <summary className="cursor-pointer text-sm text-orange-600 dark:text-[var(--dourado)] hover:underline select-none">
-        QR Code pra assinar esse plano
+        Link de pagamento (botão &quot;Comprar&quot; + QR Code)
       </summary>
       <div className="mt-3">
+        <p className="text-neutral-400 dark:text-neutral-500 text-xs mb-3">
+          Esse link é pro checkout de pagamento desse plano (de outro app/banco). Quando preenchido, aparece um botão
+          &quot;Comprar&quot; nesse plano na Página do Clube, que já leva a pessoa direto pra lá — e também vira um QR
+          Code, pra usar impresso ou no totem.
+        </p>
         {dataUrl && url ? (
           <div className="flex flex-wrap items-center gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -24,7 +29,7 @@ export async function PlanoLink({ plano, editavel = false }: { plano: Plano; edi
           </div>
         ) : (
           <p className="text-neutral-400 dark:text-neutral-500 text-sm">
-            {editavel ? "Nenhum link cadastrado ainda — cole um link abaixo pra gerar o QR Code." : "Nenhum link cadastrado ainda."}
+            {editavel ? "Nenhum link cadastrado ainda — cole um link abaixo." : "Nenhum link cadastrado ainda."}
           </p>
         )}
       </div>
