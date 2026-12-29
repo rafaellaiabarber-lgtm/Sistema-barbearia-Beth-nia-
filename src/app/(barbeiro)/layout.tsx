@@ -19,24 +19,18 @@ export default async function FilaLayout({ children }: { children: React.ReactNo
 
   return (
     <div className="relative min-h-screen bg-neutral-50 dark:bg-[var(--bg-principal)] text-neutral-900 dark:text-neutral-100 flex flex-col md:flex-row">
-      {/* Arco de luz dourado no topo — como um horizonte eclipsado */}
-      <div className="hidden dark:block fixed -z-10 inset-x-0 top-0 h-[18rem] overflow-hidden pointer-events-none">
-        <div
-          className="absolute inset-x-0 top-0 h-full"
-          style={{
-            backgroundImage:
-              "radial-gradient(ellipse 75% 180px at 50% -10px, color-mix(in srgb, var(--dourado) 32%, transparent), transparent 72%)",
-          }}
-        />
-        <div
-          className="absolute inset-x-0 top-0 h-full"
-          style={{
-            backgroundImage:
-              "radial-gradient(ellipse 90% 150px at 50% -10px, transparent 55%, color-mix(in srgb, var(--dourado) 70%, transparent) 59%, var(--dourado-claro) 61%, color-mix(in srgb, var(--dourado) 70%, transparent) 63%, transparent 68%)",
-          }}
-        />
-      </div>
-      <div className="hidden dark:block fixed -z-10 top-24 right-[-5%] w-[32rem] h-[32rem] rounded-full bg-[var(--azul-eletrico)]/[0.07] blur-[110px] pointer-events-none" />
+      {/* Arco de luz dourado no topo — horizonte eclipsado */}
+      <div
+        className="hidden dark:block fixed -z-10 inset-x-0 top-0 h-[32rem] bg-no-repeat pointer-events-none"
+        style={{
+          backgroundImage: "url(/img/arco-dourado.webp)",
+          backgroundSize: "cover",
+          backgroundPosition: "top center",
+          maskImage: "linear-gradient(to bottom, black 0%, black 78%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 78%, transparent 100%)",
+        }}
+      />
+      <div className="hidden dark:block fixed -z-10 top-32 right-[-5%] w-[32rem] h-[32rem] rounded-full bg-[var(--azul-eletrico)]/[0.07] blur-[110px] pointer-events-none" />
       <div className="hidden dark:block fixed -z-10 top-[38%] left-[20%] w-[28rem] h-[28rem] rounded-full bg-[var(--roxo-premium)]/[0.07] blur-[110px] pointer-events-none" />
       <div className="hidden dark:block fixed -z-10 top-[55%] right-[8%] w-[24rem] h-[24rem] rounded-full bg-[var(--verde-esmeralda)]/[0.07] blur-[110px] pointer-events-none" />
       <div

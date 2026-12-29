@@ -18,12 +18,13 @@ export function TituloSecao({
 }) {
   return (
     <div
-      className={`relative mb-3 sm:mb-4 ${
-        brilho
-          ? "rounded-2xl px-3 py-3 -mx-3 sm:px-4 sm:py-4 sm:-mx-4 dark:bg-[var(--bg-secundario)]/60 dark:border-b dark:border-white/[0.06]"
-          : "pb-2"
-      }`}
+      className={`relative mb-3 sm:mb-4 ${brilho ? "rounded-2xl px-3 py-3 -mx-3 sm:px-4 sm:py-4 sm:-mx-4" : "pb-2"}`}
     >
+      {brilho && (
+        <div
+          className="hidden dark:block absolute inset-0 rounded-2xl pointer-events-none dark:bg-[var(--bg-secundario)]/60 [mask-image:linear-gradient(to_bottom,black_0%,black_70%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_0%,black_70%,transparent_100%)]"
+        />
+      )}
       {brilho && (
         <div
           className="hidden dark:block absolute top-0 right-0 w-full max-w-xl h-20 rounded-2xl pointer-events-none"
