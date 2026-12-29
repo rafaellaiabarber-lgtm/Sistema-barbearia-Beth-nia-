@@ -11,16 +11,43 @@ export function CartaoVidro({
 }) {
   return (
     <div
-      className={`anim-entrada cartao-painel relative overflow-hidden rounded-2xl p-5 border border-black/5 dark:border-white/[0.08] bg-white dark:bg-transparent dark:bg-gradient-to-b dark:from-white/[0.07] dark:to-white/[0.02] dark:backdrop-blur-xl shadow-sm dark:shadow-[0_1px_0_0_rgba(255,255,255,0.06)_inset,0_20px_40px_-12px_rgba(0,0,0,0.55)] transition-shadow duration-300 ${className}`}
+      className={`anim-entrada cartao-painel relative overflow-hidden rounded-2xl p-5 border bg-white dark:bg-transparent shadow-sm dark:shadow-[0_1px_0_0_rgba(255,255,255,0.06)_inset,0_20px_40px_-12px_rgba(0,0,0,0.55)] transition-shadow duration-300 ${
+        tintColor ? "border-black/5" : "border-black/5 dark:border-white/[0.08]"
+      } ${className}`}
+      style={
+        tintColor
+          ? ({ "--tint": tintColor, borderColor: `color-mix(in srgb, ${tintColor} 35%, transparent)` } as React.CSSProperties)
+          : undefined
+      }
     >
-      <div className="hidden dark:block absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
+      <div
+        className="hidden dark:block absolute inset-0 pointer-events-none"
+        style={
+          tintColor
+            ? {
+                backgroundImage: `linear-gradient(145deg, color-mix(in srgb, ${tintColor} 20%, transparent) 0%, color-mix(in srgb, ${tintColor} 6%, transparent) 45%, transparent 75%)`,
+              }
+            : {
+                backgroundImage:
+                  "linear-gradient(to bottom, rgba(255,255,255,0.07), rgba(255,255,255,0.02))",
+              }
+        }
+      />
+      <div
+        className="hidden dark:block absolute inset-x-0 top-0 h-px pointer-events-none"
+        style={{
+          backgroundImage: tintColor
+            ? `linear-gradient(to right, transparent, color-mix(in srgb, ${tintColor} 70%, white), transparent)`
+            : "linear-gradient(to right, transparent, rgba(255,255,255,0.25), transparent)",
+        }}
+      />
       {tintColor && (
         <div
-          className="hidden dark:block absolute -top-16 -right-16 w-48 h-48 rounded-full blur-3xl pointer-events-none opacity-25"
+          className="hidden dark:block absolute -top-16 -right-16 w-48 h-48 rounded-full blur-3xl pointer-events-none opacity-30"
           style={{ backgroundColor: tintColor }}
         />
       )}
-      {children}
+      <div className="relative">{children}</div>
     </div>
   );
 }

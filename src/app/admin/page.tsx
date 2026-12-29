@@ -375,12 +375,12 @@ export default async function AdminHomePage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-10">
-        <CartaoVidro className="lg:col-span-2">
+        <CartaoVidro className="lg:col-span-2" tintColor="var(--color-amber-500)">
           <h2 className="text-sm font-semibold text-neutral-700 dark:text-neutral-200 mb-1">Evolução do faturamento</h2>
           <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-4">Últimos dias, dia a dia</p>
           <GraficoFaturamento dados30={dadosGrafico} />
         </CartaoVidro>
-        <CartaoVidro>
+        <CartaoVidro tintColor="var(--color-amber-500)">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-neutral-700 dark:text-neutral-200 mb-3">
             <Award className="w-4 h-4 text-orange-500" />
             Serviços mais vendidos (mês)
@@ -418,24 +418,24 @@ export default async function AdminHomePage() {
         Este mês
       </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
-        <CartaoVidro>
+        <CartaoVidro tintColor="var(--color-amber-500)">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Faturamento da semana</p>
           <p className="text-2xl font-bold text-orange-600 dark:text-orange-400 mb-1"><Valor>{formatarReais(faturamentoSemana)}</Valor></p>
           <Variacao atual={faturamentoSemana} anterior={faturamentoSemanaAnterior} />
         </CartaoVidro>
-        <CartaoVidro>
+        <CartaoVidro tintColor="var(--color-green-500)">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Lucro estimado</p>
           <p className={`text-2xl font-bold mb-1 ${lucroMes < 0 ? "text-red-600" : "text-green-600"}`}>
             <Valor>{formatarReais(lucroMes)}</Valor>
           </p>
           <Variacao atual={lucroMes} anterior={lucroMesAnterior} />
         </CartaoVidro>
-        <CartaoVidro>
+        <CartaoVidro tintColor="var(--color-blue-500)">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Atendimentos</p>
           <p className="text-2xl font-bold text-orange-600 dark:text-orange-400 mb-1">{qtdAtendimentosMes}</p>
           <Variacao atual={qtdAtendimentosMes} anterior={qtdAtendimentosMesAnterior} />
         </CartaoVidro>
-        <CartaoVidro>
+        <CartaoVidro tintColor="var(--color-purple-500)">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Ticket médio (por atendimento)</p>
           <p className="text-2xl font-bold text-orange-600 dark:text-orange-400 mb-1"><Valor>{formatarReais(ticketMedioMes)}</Valor></p>
           <Variacao atual={ticketMedioMes} anterior={ticketMedioMesAnterior} />
@@ -472,12 +472,19 @@ export default async function AdminHomePage() {
         </CartaoVidro>
       </div>
 
-      <div>
-        <h2 className="flex items-center gap-2 text-lg font-semibold mb-3">
+      <div className="relative pb-2">
+        <div
+          className="hidden dark:block absolute bottom-0 right-0 w-full max-w-xl h-20 pointer-events-none"
+          style={{
+            backgroundImage:
+              "linear-gradient(-80deg, transparent 0%, transparent 58%, rgba(251,191,36,0.22) 72%, rgba(252,211,77,0.5) 80%, rgba(251,191,36,0.22) 88%, transparent 100%)",
+          }}
+        />
+        <h2 className="relative flex items-center gap-2 text-lg font-semibold mb-3">
           <Users className="w-4.5 h-4.5 text-orange-500" />
           Faturamento por barbeiro (mês)
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+        <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
           {rankingBarbeiros.map((b, i) => (
             <div
               key={b.nome}
