@@ -11,7 +11,7 @@ export function CartaoVidro({
 }) {
   return (
     <div
-      className={`anim-entrada cartao-painel relative overflow-hidden rounded-2xl p-5 border bg-white dark:bg-transparent shadow-sm dark:shadow-[0_1px_0_0_rgba(255,255,255,0.06)_inset,0_20px_40px_-12px_rgba(0,0,0,0.55)] transition-shadow duration-300 ${
+      className={`anim-entrada cartao-painel relative overflow-hidden rounded-2xl p-5 border bg-white dark:bg-black/25 shadow-sm dark:shadow-[0_1px_0_0_rgba(255,255,255,0.06)_inset,0_20px_40px_-12px_rgba(0,0,0,0.55)] transition-shadow duration-300 ${
         tintColor ? "border-black/5" : "border-black/5 dark:border-white/[0.08]"
       } ${className}`}
       style={
@@ -53,7 +53,7 @@ export function CartaoVidro({
       />
       {tintColor && (
         <div
-          className="hidden dark:block absolute -top-14 -left-10 w-40 h-40 rounded-full blur-3xl pointer-events-none opacity-40"
+          className="hidden dark:block absolute -top-14 -left-10 w-40 h-40 rounded-full blur-2xl pointer-events-none opacity-40"
           style={{ backgroundColor: tintColor }}
         />
       )}

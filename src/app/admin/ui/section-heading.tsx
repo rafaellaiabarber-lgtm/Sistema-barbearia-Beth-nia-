@@ -40,7 +40,7 @@ export function TituloSecao({
               {destaque && <span className="text-orange-600 dark:text-[var(--dourado)]"> {destaque}</span>}
             </span>
           </h1>
-          {subtitulo && <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">{subtitulo}</p>}
+          {subtitulo && <p className="text-sm text-neutral-500 dark:text-neutral-300 mt-1">{subtitulo}</p>}
         </div>
         {acao}
       </div>
