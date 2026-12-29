@@ -3,6 +3,7 @@ import { Target } from "lucide-react";
 import { requireSession } from "@/lib/session";
 import { formatarReais } from "@/lib/format";
 import { buscarResumoMetaFaturamento } from "@/lib/metas-financeiras-server";
+import { TituloSecao } from "../../admin/ui/section-heading";
 import { Valor } from "../../valor";
 import { BarraProgresso } from "../barra-progresso";
 
@@ -20,7 +21,7 @@ function CardMeta({
   const bateu = metaCentavos > 0 && realizadoCentavos >= metaCentavos;
 
   return (
-    <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+    <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
       <p className="text-sm font-semibold text-neutral-700 dark:text-neutral-200 mb-3">{titulo}</p>
       <p className="text-2xl font-bold text-neutral-900 dark:text-white mb-1">
         <Valor>{formatarReais(realizadoCentavos)}</Valor>
@@ -52,8 +53,8 @@ export default async function MinhasMetasPage() {
 
   if (!session.barbeiroId) {
     return (
-      <div className="p-6">
-        <h1 className="text-2xl font-bold mb-2">Minhas metas</h1>
+      <div className="p-4 md:p-8">
+        <TituloSecao icon={Target} titulo="Minhas metas" brilho />
         <p className="text-neutral-500 dark:text-neutral-400">Essa área é pessoal de cada barbeiro.</p>
       </div>
     );
@@ -63,8 +64,8 @@ export default async function MinhasMetasPage() {
 
   if (!resumo) {
     return (
-      <div className="p-6">
-        <h1 className="text-2xl font-bold mb-2">Minhas metas</h1>
+      <div className="p-4 md:p-8">
+        <TituloSecao icon={Target} titulo="Minhas metas" brilho />
         <p className="text-neutral-500 dark:text-neutral-400">
           Você ainda não tem uma meta mensal de comissão cadastrada. Peça pro seu gestor cadastrar em
           Barbeiros, no painel admin.
@@ -76,14 +77,13 @@ export default async function MinhasMetasPage() {
   const { proRata, faturamentoHojeCentavos, faturamentoSemanaCentavos, faturamentoMesCentavos, previsao, emRisco } = resumo;
 
   return (
-    <div className="p-6">
-      <header className="mb-6 flex items-center gap-2">
-        <Target className="w-6 h-6 text-orange-600 dark:text-orange-400" />
-        <h1 className="text-2xl font-bold">Minhas metas</h1>
-      </header>
-      <p className="text-neutral-400 dark:text-neutral-500 text-xs -mt-4 mb-6">
-        Meta de comissão — o que você recebe, não o preço cheio cobrado do cliente.
-      </p>
+    <div className="p-4 md:p-8">
+      <TituloSecao
+        icon={Target}
+        titulo="Minhas metas"
+        subtitulo="Meta de comissão — o que você recebe, não o preço cheio cobrado do cliente."
+        brilho
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <CardMeta titulo="Hoje" metaCentavos={proRata.metaDiariaCentavos} realizadoCentavos={faturamentoHojeCentavos} />
@@ -91,7 +91,7 @@ export default async function MinhasMetasPage() {
         <CardMeta titulo="Este mês" metaCentavos={proRata.metaMensalCentavos} realizadoCentavos={faturamentoMesCentavos} />
       </div>
 
-      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+      <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
         <p className="text-sm font-semibold text-neutral-700 dark:text-neutral-200 mb-2">Projeção de fechamento do mês</p>
         <p className="text-2xl font-bold text-neutral-900 dark:text-white mb-1">
           <Valor>{formatarReais(previsao.previsaoFechamentoCentavos)}</Valor>
@@ -111,11 +111,11 @@ export default async function MinhasMetasPage() {
       <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-6">
         As metas diária e semanal são calculadas a partir da sua meta mensal, dividida pelos dias úteis do mês
         (segunda a sábado).{" "}
-        <Link href="/minhas-vendas" className="text-orange-600 dark:text-orange-400 hover:underline">
+        <Link href="/minhas-vendas" className="text-orange-600 dark:text-[var(--dourado)] hover:underline">
           Veja o que vender pra fechar a meta de hoje
         </Link>{" "}
         ou{" "}
-        <Link href="/fila" className="text-orange-600 dark:text-orange-400 hover:underline">
+        <Link href="/fila" className="text-orange-600 dark:text-[var(--dourado)] hover:underline">
           suas metas por nível e bonificação
         </Link>
         .

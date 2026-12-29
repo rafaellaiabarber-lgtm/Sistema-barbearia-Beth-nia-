@@ -33,7 +33,7 @@ export function RankingConfigForm({
   const [estado, formAction, pendente] = useActionState(atualizarConfiguracaoRanking, estadoInicial);
 
   return (
-    <details className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+    <details className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
       <summary className="cursor-pointer font-semibold text-neutral-800 dark:text-neutral-100 select-none">
         Configurar pontos e premiação
       </summary>
@@ -52,7 +52,7 @@ export function RankingConfigForm({
                 type="number"
                 min={0}
                 defaultValue={pontosPorAtendimento}
-                className="w-24 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+                className="w-24 rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -62,7 +62,7 @@ export function RankingConfigForm({
                 type="number"
                 min={0}
                 defaultValue={pontosPorVendaProduto}
-                className="w-24 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+                className="w-24 rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -72,7 +72,7 @@ export function RankingConfigForm({
                 type="number"
                 min={0}
                 defaultValue={pontosPorAssinatura}
-                className="w-24 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+                className="w-24 rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -82,7 +82,7 @@ export function RankingConfigForm({
                 type="number"
                 min={0}
                 defaultValue={pontosPorIndicacaoConvertida}
-                className="w-24 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+                className="w-24 rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm"
               />
             </div>
           </div>
@@ -100,7 +100,7 @@ export function RankingConfigForm({
                 name="premio1LugarSemanal"
                 placeholder="sem prêmio"
                 defaultValue={premio1LugarSemanal ?? ""}
-                className="w-40 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+                className="w-40 rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -109,7 +109,7 @@ export function RankingConfigForm({
                 name="premio2LugarSemanal"
                 placeholder="sem prêmio"
                 defaultValue={premio2LugarSemanal ?? ""}
-                className="w-40 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+                className="w-40 rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -118,7 +118,7 @@ export function RankingConfigForm({
                 name="premio3LugarSemanal"
                 placeholder="sem prêmio"
                 defaultValue={premio3LugarSemanal ?? ""}
-                className="w-40 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+                className="w-40 rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm"
               />
             </div>
           </div>
@@ -133,7 +133,7 @@ export function RankingConfigForm({
                 name="premio1LugarMensal"
                 placeholder="sem prêmio"
                 defaultValue={premio1LugarMensal ?? ""}
-                className="w-40 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+                className="w-40 rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -142,7 +142,7 @@ export function RankingConfigForm({
                 name="premio2LugarMensal"
                 placeholder="sem prêmio"
                 defaultValue={premio2LugarMensal ?? ""}
-                className="w-40 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+                className="w-40 rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -151,7 +151,7 @@ export function RankingConfigForm({
                 name="premio3LugarMensal"
                 placeholder="sem prêmio"
                 defaultValue={premio3LugarMensal ?? ""}
-                className="w-40 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+                className="w-40 rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm"
               />
             </div>
           </div>
@@ -170,7 +170,7 @@ export function RankingConfigForm({
             min={0}
             placeholder="sem mínimo"
             defaultValue={pontuacaoMinimaPremio ?? ""}
-            className="w-32 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+            className="w-32 rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm"
           />
         </div>
 
@@ -178,7 +178,8 @@ export function RankingConfigForm({
           <button
             type="submit"
             disabled={pendente}
-            className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white text-sm font-semibold px-4 py-2"
+            style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+            className="rounded-lg text-neutral-900 disabled:opacity-60 text-sm font-semibold px-4 py-2"
           >
             {pendente ? "Salvando..." : "Salvar configuração"}
           </button>

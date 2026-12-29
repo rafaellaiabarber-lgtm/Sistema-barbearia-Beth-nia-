@@ -14,7 +14,7 @@ export function RankingLista({
 }) {
   if (ranking.length === 0) {
     return (
-      <p className="text-neutral-400 dark:text-neutral-500 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+      <p className="text-neutral-400 dark:text-neutral-500 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
         Nenhum barbeiro ativo ainda.
       </p>
     );
@@ -40,11 +40,11 @@ export function RankingLista({
           return (
             <div
               key={p.barbeiroId}
-              className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm text-center"
+              className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm text-center"
             >
               <p className="text-3xl mb-1">{MEDALHA[p.posicao]}</p>
               <p className="font-semibold">{p.nome}</p>
-              <p className="text-orange-600 dark:text-orange-400 font-bold text-lg">{p.pontos} pts</p>
+              <p className="text-orange-600 dark:text-[var(--dourado)] font-bold text-lg">{p.pontos} pts</p>
               {premio !== null && (
                 <p className="text-green-600 text-xs font-medium mt-1">Prêmio: {premio}</p>
               )}
@@ -63,7 +63,7 @@ export function RankingLista({
           {resto.map((p) => (
             <div
               key={p.barbeiroId}
-              className="flex items-center justify-between bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl px-4 py-2.5 shadow-sm"
+              className="flex items-center justify-between cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl px-4 py-2.5 shadow-sm"
             >
               <span className="text-neutral-500 dark:text-neutral-400 text-sm">
                 {p.posicao}º · {p.nome}

@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { Trophy } from "lucide-react";
 import { requireSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { calcularIntervalo } from "@/lib/periodo";
 import { montarRanking, type ContagemBarbeiro, type PontosPorAcao } from "@/lib/ranking";
 import { buscarTodasCampanhasAtivasComProgresso } from "@/lib/campanhas-server";
+import { TituloSecao } from "../../admin/ui/section-heading";
 import { RankingLista } from "./ranking-lista";
 import { RankingConfigForm } from "./ranking-config-form";
 import { CampanhasVenda } from "./campanhas-venda";
@@ -110,19 +112,20 @@ export default async function RankingPage({
   };
 
   return (
-    <div className="p-6">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold">Ranking dos barbeiros</h1>
-        <p className="text-neutral-500 dark:text-neutral-400 text-sm">
-          Pontos por serviço extra (configurável em Serviços), venda de produto, assinatura vendida e indicação convertida.
-        </p>
-      </header>
+    <div className="p-4 md:p-8">
+      <TituloSecao
+        icon={Trophy}
+        titulo="Ranking"
+        destaque="dos barbeiros"
+        subtitulo="Pontos por serviço extra (configurável em Serviços), venda de produto, assinatura vendida e indicação convertida."
+        brilho
+      />
 
       <CampanhasVenda campanhas={campanhasAtivas} />
 
       <section className="mb-8">
         <h2 className="text-lg font-semibold mb-3">Ranking de um período escolhido</h2>
-        <form method="get" className="flex flex-wrap items-end gap-3 mb-4 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+        <form method="get" className="flex flex-wrap items-end gap-3 mb-4 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
           <div>
             <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">De</label>
             <input
@@ -130,7 +133,7 @@ export default async function RankingPage({
               name="dataInicio"
               defaultValue={dataInicio}
               required
-              className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+              className="rounded-lg border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm bg-white dark:bg-black/30"
             />
           </div>
           <div>
@@ -139,10 +142,14 @@ export default async function RankingPage({
               type="date"
               name="dataFim"
               defaultValue={dataFim}
-              className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+              className="rounded-lg border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm bg-white dark:bg-black/30"
             />
           </div>
-          <button type="submit" className="rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-semibold px-4 py-2 text-sm">
+          <button
+            type="submit"
+            style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+            className="rounded-lg text-neutral-900 font-semibold px-4 py-2 text-sm"
+          >
             Ver ranking
           </button>
           {personalizado && (

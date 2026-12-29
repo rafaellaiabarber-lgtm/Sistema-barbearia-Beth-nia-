@@ -6,6 +6,7 @@ import { calcularIntervalo, intervaloAnterior, semanaDoMes } from "@/lib/periodo
 import { comissaoServicos, comissaoProdutos } from "@/lib/comissao";
 import { calcularPrevisao } from "@/lib/gerente-virtual";
 import { media, classeComparativo } from "@/lib/indicadores";
+import { TituloSecao } from "../../admin/ui/section-heading";
 import { Valor } from "../../valor";
 import { EvolucaoSemanal } from "../evolucao-semanal";
 
@@ -71,8 +72,8 @@ export default async function MeuDesempenhoPage() {
 
   if (!session.barbeiroId) {
     return (
-      <div className="p-6">
-        <h1 className="text-2xl font-bold mb-2">Meu desempenho</h1>
+      <div className="p-4 md:p-8">
+        <TituloSecao icon={BarChart3} titulo="Meu desempenho" brilho />
         <p className="text-neutral-500 dark:text-neutral-400">Essa área é pessoal de cada barbeiro.</p>
       </div>
     );
@@ -151,26 +152,23 @@ export default async function MeuDesempenhoPage() {
   for (const a of atendimentosAtual) if (a.concluidoEm) semanas[semanaDoMes(a.concluidoEm)] += 1;
 
   return (
-    <div className="p-6">
-      <header className="mb-6 flex items-center gap-2">
-        <BarChart3 className="w-6 h-6 text-orange-600 dark:text-orange-400" />
-        <h1 className="text-2xl font-bold">Meu desempenho</h1>
-      </header>
+    <div className="p-4 md:p-8">
+      <TituloSecao icon={BarChart3} titulo="Meu desempenho" brilho />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
           <p className="text-neutral-400 dark:text-neutral-500 text-xs">Comissão acumulada</p>
-          <p className="text-xl font-bold text-orange-600 dark:text-orange-400">
+          <p className="text-xl font-bold text-orange-600 dark:text-[var(--dourado)]">
             <Valor>{formatarReais(linhaAtual.comissaoCentavos)}</Valor>
           </p>
           <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">vs. mês anterior: {variacaoTexto(linhaAtual.comissaoCentavos, linhaAnterior.comissaoCentavos)}</p>
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
           <p className="text-neutral-400 dark:text-neutral-500 text-xs">Atendimentos</p>
           <p className="text-xl font-bold text-neutral-900 dark:text-white">{linhaAtual.qtd}</p>
           <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">vs. mês anterior: {variacaoTexto(linhaAtual.qtd, linhaAnterior.qtd)}</p>
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
           <p className="text-neutral-400 dark:text-neutral-500 text-xs">Média diária de faturamento</p>
           <p className="text-xl font-bold text-neutral-900 dark:text-white">
             <Valor>{formatarReais(previsao.ritmoDiarioCentavos)}</Valor>
@@ -180,21 +178,21 @@ export default async function MeuDesempenhoPage() {
 
       <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-3">Comparado com a média da equipe (só o número — não mostra dados de outro barbeiro)</p>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
           <p className="text-neutral-400 dark:text-neutral-500 text-xs">Ticket médio</p>
           <p className={`text-xl font-bold ${classeComparativo(linhaAtual.ticketMedioCentavos, mediaTicketTime)}`}>
             <Valor>{formatarReais(linhaAtual.ticketMedioCentavos)}</Valor>
           </p>
           <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">equipe: <Valor>{formatarReais(Math.round(mediaTicketTime))}</Valor></p>
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
           <p className="text-neutral-400 dark:text-neutral-500 text-xs">Conversão de produtos ({linhaAtual.qtdProdutos} vendido(s))</p>
           <p className={`text-xl font-bold ${classeComparativo(linhaAtual.taxaProdutos, mediaTaxaProdutosTime)}`}>
             {linhaAtual.qtd > 0 ? `${linhaAtual.taxaProdutos.toFixed(0)}%` : "—"}
           </p>
           <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">equipe: {mediaTaxaProdutosTime.toFixed(0)}%</p>
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
           <p className="text-neutral-400 dark:text-neutral-500 text-xs">Conversão de extras ({linhaAtual.qtdExtras} vendido(s))</p>
           <p className={`text-xl font-bold ${classeComparativo(linhaAtual.taxaExtras, mediaTaxaExtrasTime)}`}>
             {linhaAtual.qtd > 0 ? `${linhaAtual.taxaExtras.toFixed(0)}%` : "—"}

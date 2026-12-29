@@ -1,6 +1,8 @@
+import { GraduationCap } from "lucide-react";
 import { requireSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { urlEmbedVideo } from "@/lib/treinamento";
+import { TituloSecao } from "../../admin/ui/section-heading";
 
 export default async function TreinamentoPage() {
   const session = await requireSession(["ADMIN", "BARBEIRO"]);
@@ -11,19 +13,19 @@ export default async function TreinamentoPage() {
   });
 
   return (
-    <div className="p-6">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold">Treinamento</h1>
-        <p className="text-neutral-500 dark:text-neutral-400 text-sm">
-          Cronograma, POP e vídeo-aulas da barbearia.
-        </p>
-      </header>
+    <div className="p-4 md:p-8">
+      <TituloSecao
+        icon={GraduationCap}
+        titulo="Treinamento"
+        subtitulo="Cronograma, POP e vídeo-aulas da barbearia."
+        brilho
+      />
 
       <div className="space-y-4">
         {materiais.map((m) => (
           <div
             key={m.id}
-            className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm"
+            className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm"
           >
             <p className="font-semibold mb-2">{m.titulo}</p>
             {m.tipo === "TEXTO" && (
@@ -34,7 +36,7 @@ export default async function TreinamentoPage() {
                 href={m.conteudo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-orange-600 dark:text-orange-400 hover:underline text-sm"
+                className="text-orange-600 dark:text-[var(--dourado)] hover:underline text-sm"
               >
                 Abrir material →
               </a>
@@ -44,7 +46,7 @@ export default async function TreinamentoPage() {
                 href={m.conteudo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-orange-600 dark:text-orange-400 hover:underline text-sm"
+                className="text-orange-600 dark:text-[var(--dourado)] hover:underline text-sm"
               >
                 Baixar arquivo →
               </a>
@@ -64,7 +66,7 @@ export default async function TreinamentoPage() {
                   href={m.conteudo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-orange-600 dark:text-orange-400 hover:underline text-sm"
+                  className="text-orange-600 dark:text-[var(--dourado)] hover:underline text-sm"
                 >
                   Assistir vídeo →
                 </a>

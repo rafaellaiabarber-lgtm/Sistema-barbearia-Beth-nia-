@@ -1,5 +1,7 @@
+import { CalendarDays } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
+import { TituloSecao } from "../../admin/ui/section-heading";
 import { DateNav } from "../../admin/agenda/date-nav";
 import { AgendaGrid, type Bloco, type ColunaBarbeiro } from "../../admin/agenda/agenda-grid";
 import { nomeServicosAgendados } from "@/lib/agenda";
@@ -36,8 +38,8 @@ export default async function MinhaAgendaPage({
 
   if (!session.barbeiroId) {
     return (
-      <div className="p-6">
-        <h1 className="text-2xl font-bold mb-2">Minha Agenda</h1>
+      <div className="p-4 md:p-8">
+        <TituloSecao icon={CalendarDays} titulo="Minha Agenda" brilho />
         <p className="text-neutral-500 dark:text-neutral-400">Essa área é só para o perfil de barbeiro.</p>
       </div>
     );
@@ -159,12 +161,13 @@ export default async function MinhaAgendaPage({
   }
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-2">Minha Agenda</h1>
-      <p className="text-neutral-400 dark:text-neutral-500 text-sm mb-4">
-        Só pra consulta — os horários marcados com você nesse dia. Pra editar, cancelar ou remarcar, fale com o
-        admin.
-      </p>
+    <div className="p-4 md:p-8">
+      <TituloSecao
+        icon={CalendarDays}
+        titulo="Minha Agenda"
+        subtitulo="Só pra consulta — os horários marcados com você nesse dia. Pra editar, cancelar ou remarcar, fale com o admin."
+        brilho
+      />
 
       <DateNav dataISO={dataISO} hojeISO={hojeISO} basePath="/minha-agenda" />
 

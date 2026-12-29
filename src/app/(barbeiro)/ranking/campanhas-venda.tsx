@@ -19,7 +19,7 @@ export function CampanhasVenda({
           return (
             <div
               key={c.id}
-              className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm"
+              className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm"
             >
               <p className="font-semibold mb-3">
                 {c.barbeiroNome}
