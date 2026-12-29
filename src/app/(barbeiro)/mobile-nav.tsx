@@ -84,10 +84,11 @@ export function BarbeiroMobileNav({
                 key={l.href}
                 href={l.href}
                 onClick={() => setAberto(false)}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm border transition-colors ${
+                style={ativo ? { backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" } : undefined}
+                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   ativo
-                    ? "border-[var(--dourado)]/30 bg-[var(--dourado)]/10 text-white"
-                    : "border-transparent text-orange-100/80 hover:bg-orange-500/10 hover:text-white"
+                    ? "text-neutral-900 shadow-[0_4px_16px_-4px_rgba(255,185,40,0.55)]"
+                    : "text-orange-100/80 hover:bg-orange-500/10 hover:text-white"
                 }`}
               >
                 <Icone className="w-4 h-4 shrink-0" />
