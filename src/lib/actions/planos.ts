@@ -42,6 +42,11 @@ function numeroOpcional(valor: FormDataEntryValue | null): number | null {
   return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
 }
 
+function beneficiosOpcional(valor: FormDataEntryValue | null): string | null {
+  const str = String(valor ?? "").trim();
+  return str || null;
+}
+
 export async function criarPlano(_prevState: PlanoState, formData: FormData): Promise<PlanoState> {
   const session = await requireSession(["ADMIN"]);
 
@@ -56,6 +61,7 @@ export async function criarPlano(_prevState: PlanoState, formData: FormData): Pr
   const descontoProdutosPercent = numeroOpcional(formData.get("descontoProdutosPercent"));
   const antecedenciaMinimaDias = numeroOpcional(formData.get("antecedenciaMinimaDias"));
   const maxServicosSimultaneos = numeroOpcional(formData.get("maxServicosSimultaneos"));
+  const beneficios = beneficiosOpcional(formData.get("beneficios"));
   const servicosInclusosIdsBrutos = formData.getAll("servicosInclusos").map(String);
 
   if (!nome) return { erro: "Informe o nome do plano." };
@@ -95,6 +101,7 @@ export async function criarPlano(_prevState: PlanoState, formData: FormData): Pr
       antecedenciaMinimaDias,
       maxServicosSimultaneos,
       termosUrl,
+      beneficios,
       servicosInclusos:
         servicosInclusosIds.length > 0
           ? { connect: servicosInclusosIds.map((id) => ({ id })) }
@@ -123,6 +130,7 @@ export async function atualizarPlano(
   const descontoProdutosPercent = numeroOpcional(formData.get("descontoProdutosPercent"));
   const antecedenciaMinimaDias = numeroOpcional(formData.get("antecedenciaMinimaDias"));
   const maxServicosSimultaneos = numeroOpcional(formData.get("maxServicosSimultaneos"));
+  const beneficios = beneficiosOpcional(formData.get("beneficios"));
   const servicosInclusosIdsBrutos = formData.getAll("servicosInclusos").map(String);
 
   if (!nome) return { erro: "Informe o nome do plano." };
@@ -164,6 +172,7 @@ export async function atualizarPlano(
       antecedenciaMinimaDias,
       maxServicosSimultaneos,
       termosUrl,
+      beneficios,
       servicosInclusos: { set: servicosInclusosIds.map((sid) => ({ id: sid })) },
     },
   });

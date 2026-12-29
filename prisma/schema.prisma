@@ -545,6 +545,7 @@ model Plano {
   antecedenciaMinimaDias       Int? // com quantos dias de antecedência a agenda libera pro assinante
   maxServicosSimultaneos       Int? // quantos serviços dá pra marcar de uma vez
   termosUrl                    String? // link dos termos de uso desse plano (PDF ou página)
+  beneficios                   String? // texto livre, um benefício por linha — aparece na página pública do plano
   assinaturas                  Assinatura[]
   solicitacoes                 SolicitacaoAssinatura[]
   // Quais serviços esse plano cobre — usado pra separar "Serviços para assinantes" na tela

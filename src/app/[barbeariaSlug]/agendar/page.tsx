@@ -130,6 +130,7 @@ export default async function AgendarPage({ params }: { params: Promise<{ barbea
               descontoProdutosPercent: p.descontoProdutosPercent,
               antecedenciaMinimaDias: p.antecedenciaMinimaDias,
               maxServicosSimultaneos: p.maxServicosSimultaneos,
+              beneficios: p.beneficios,
               vagasLimite: p.vagasLimite,
               vagasRestantes: p.vagasLimite !== null ? Math.max(0, p.vagasLimite - p._count.assinaturas) : null,
             }))}

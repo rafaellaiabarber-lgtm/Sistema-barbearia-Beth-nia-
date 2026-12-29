@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Calendar, Percent, Crown, Star, Scissors, Tag, Infinity as InfinityIcon } from "lucide-react";
+import { Calendar, Percent, Crown, Star, Scissors, Tag, Infinity as InfinityIcon, Check } from "lucide-react";
 import { consultarClubeCliente, solicitarAssinatura, type InfoAssinaturaCliente } from "@/lib/actions/marketing";
 import { formatarReais, aplicarMascaraTelefone } from "@/lib/format";
 import { formatarDiasSemana } from "@/lib/assinaturas";
@@ -21,6 +21,7 @@ type Plano = {
   descontoProdutosPercent: number | null;
   antecedenciaMinimaDias: number | null;
   maxServicosSimultaneos: number | null;
+  beneficios: string | null;
   vagasLimite: number | null;
   vagasRestantes: number | null;
 };
@@ -188,6 +189,24 @@ function DetalhePlano({
           {plano.servicosIncluidosPorMes} gratuito(s) por mês · cobre {formatarDiasSemana(plano.diasSemana)}
         </p>
       </div>
+
+      {plano.beneficios && (
+        <>
+          <p className="text-[11px] uppercase tracking-wide text-neutral-500 mb-1 mt-4">Benefícios</p>
+          <div className="border border-neutral-700 rounded-xl p-4 mb-3 space-y-2">
+            {plano.beneficios
+              .split("\n")
+              .map((linha) => linha.trim())
+              .filter(Boolean)
+              .map((linha, i) => (
+                <div key={i} className="flex items-start gap-2">
+                  <Check className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "var(--cor-app)" }} />
+                  <p className="text-sm">{linha}</p>
+                </div>
+              ))}
+          </div>
+        </>
+      )}
 
       {(plano.descontoServicosExtraPercent !== null || plano.descontoProdutosPercent !== null) && (
         <>

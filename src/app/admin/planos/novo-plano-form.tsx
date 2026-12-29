@@ -155,6 +155,17 @@ export function NovoPlanoForm({ servicos }: { servicos: { id: string; nome: stri
           </div>
           <div className="sm:col-span-2">
             <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">
+              Benefícios do plano (um por linha — aparecem na página pública, em &quot;Confira as vantagens&quot;)
+            </label>
+            <textarea
+              name="beneficios"
+              rows={4}
+              placeholder={"Ex:\nToalha quentinha\nBebida cortesia\nPrioridade na fila"}
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm w-full"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">
               Termos de uso — suba um PDF ou cole um link
             </label>
             <input
