@@ -102,3 +102,47 @@ textarea:focus {
   --color-orange-900: #4c1d95;
   --color-orange-950: #2e1065;
 }
+
+/*
+ * Pacote "visual dinâmico" (demo pedida pelo Rafael): entrada suave dos cartões do painel e
+ * leve "flutuada" no hover, pra dar sensação de profundidade sem exigir reescrever cada tela.
+ */
+@keyframes entrada-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.anim-entrada {
+  animation: entrada-fade 0.45s ease-out both;
+}
+
+.cartao-painel {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.cartao-painel:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.18);
+}
+
+.dark .cartao-painel:hover {
+  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-entrada {
+    animation: none;
+  }
+  .cartao-painel,
+  .cartao-painel:hover {
+    transform: none;
+  }
+}

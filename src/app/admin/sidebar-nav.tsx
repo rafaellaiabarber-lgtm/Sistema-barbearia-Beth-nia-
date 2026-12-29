@@ -54,8 +54,10 @@ export function SidebarNav({ grupos }: { grupos: NavGrupo[] }) {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                  ativo ? "bg-orange-600 text-white" : "text-orange-100/80 hover:bg-orange-500/10 hover:text-white"
+                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150 ${
+                  ativo
+                    ? "bg-gradient-to-r from-orange-600 to-orange-500 text-white shadow-md shadow-orange-950/40"
+                    : "text-orange-100/80 hover:bg-orange-500/10 hover:text-white hover:translate-x-0.5"
                 }`}
               >
                 <Icone className="w-4 h-4 shrink-0" />
@@ -72,8 +74,10 @@ export function SidebarNav({ grupos }: { grupos: NavGrupo[] }) {
               <button
                 type="button"
                 onClick={() => alternarGrupo(g.titulo ?? "")}
-                className={`w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                  algumAtivo && colapsado ? "bg-orange-500/15 text-white" : "text-orange-100/80 hover:bg-orange-500/10 hover:text-white"
+                className={`w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150 ${
+                  algumAtivo && colapsado
+                    ? "bg-orange-500/15 text-white"
+                    : "text-orange-100/80 hover:bg-orange-500/10 hover:text-white hover:translate-x-0.5"
                 }`}
               >
                 <Icone className="w-4 h-4 shrink-0" />
@@ -89,8 +93,10 @@ export function SidebarNav({ grupos }: { grupos: NavGrupo[] }) {
                       <Link
                         key={l.href}
                         href={l.href}
-                        className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm transition-colors ${
-                          ativo ? "bg-orange-600 text-white font-medium" : "text-orange-200/80 hover:bg-orange-500/10 hover:text-white"
+                        className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm transition-all duration-150 ${
+                          ativo
+                            ? "bg-gradient-to-r from-orange-600 to-orange-500 text-white font-medium shadow-sm shadow-orange-950/40"
+                            : "text-orange-200/80 hover:bg-orange-500/10 hover:text-white hover:translate-x-0.5"
                         }`}
                       >
                         <IconeLink className="w-3.5 h-3.5 shrink-0" />

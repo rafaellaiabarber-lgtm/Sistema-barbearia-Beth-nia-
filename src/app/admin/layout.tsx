@@ -33,8 +33,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 flex flex-col md:flex-row">
       <MobileNav grupos={grupos} nome={session.nome} nomeBarbearia={minhaBarbearia?.nome ?? "Barbearia"} logoUrl={logoUrl} />
 
-      <aside className="hidden md:flex w-64 shrink-0 bg-neutral-950 border-r border-orange-500/10 p-5 flex-col">
-        <div className="flex items-start justify-between mb-6">
+      <aside className="hidden md:flex w-64 shrink-0 relative overflow-hidden bg-gradient-to-b from-neutral-950 via-neutral-900 to-neutral-950 border-r border-orange-500/10 p-5 flex-col">
+        <div className="absolute -z-10 -top-24 -left-16 w-56 h-56 rounded-full bg-orange-600/20 blur-3xl pointer-events-none" />
+        <div className="flex items-start justify-between mb-6 relative">
           <div className="flex items-center gap-2 min-w-0">
             {logoUrl && (
               // eslint-disable-next-line @next/next/no-img-element

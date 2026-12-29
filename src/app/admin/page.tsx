@@ -195,47 +195,59 @@ export default async function AdminHomePage() {
       <h1 className="text-2xl font-bold mb-6">Visão geral</h1>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div className="rounded-xl p-5 shadow-sm bg-orange-600 text-white flex items-start justify-between">
-          <div>
+        <div
+          className="anim-entrada cartao-painel relative overflow-hidden rounded-xl p-5 shadow-lg shadow-orange-900/20 bg-gradient-to-br from-orange-500 via-orange-600 to-orange-700 text-white flex items-start justify-between"
+          style={{ animationDelay: "0ms" }}
+        >
+          <div className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+          <div className="relative">
             <p className="text-2xl font-bold mb-1"><Valor>{formatarReais(faturamentoHoje)}</Valor></p>
             <p className="text-orange-100 text-sm mb-2">Faturamento hoje</p>
             <Variacao atual={faturamentoHoje} anterior={faturamentoDiaAnterior} claro />
           </div>
-          <ShoppingCart className="w-8 h-8 text-orange-200 shrink-0" />
+          <ShoppingCart className="relative w-8 h-8 text-orange-200 shrink-0" />
         </div>
-        <div className="rounded-xl p-5 shadow-sm bg-amber-500 text-white flex items-start justify-between">
-          <div>
+        <div
+          className="anim-entrada cartao-painel relative overflow-hidden rounded-xl p-5 shadow-lg shadow-amber-900/20 bg-gradient-to-br from-amber-400 via-amber-500 to-amber-600 text-white flex items-start justify-between"
+          style={{ animationDelay: "60ms" }}
+        >
+          <div className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+          <div className="relative">
             <p className="text-2xl font-bold mb-1"><Valor>{formatarReais(faturamentoMes)}</Valor></p>
             <p className="text-amber-100 text-sm mb-2">Faturamento do mês</p>
             <Variacao atual={faturamentoMes} anterior={faturamentoMesAnterior} claro />
           </div>
-          <BarChart3 className="w-8 h-8 text-amber-200 shrink-0" />
+          <BarChart3 className="relative w-8 h-8 text-amber-200 shrink-0" />
         </div>
         <Link
           href="/admin/assinaturas"
-          className="rounded-xl p-5 shadow-sm bg-green-600 text-white flex items-start justify-between hover:bg-green-700 transition-colors"
+          className="anim-entrada cartao-painel relative overflow-hidden rounded-xl p-5 shadow-lg shadow-green-900/20 bg-gradient-to-br from-green-500 via-green-600 to-green-700 text-white flex items-start justify-between"
+          style={{ animationDelay: "120ms" }}
         >
-          <div>
+          <div className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+          <div className="relative">
             <p className="text-2xl font-bold mb-1">{assinaturasAtivas}</p>
             <p className="text-green-100 text-sm">Assinaturas ativas</p>
           </div>
-          <ThumbsUp className="w-8 h-8 text-green-200 shrink-0" />
+          <ThumbsUp className="relative w-8 h-8 text-green-200 shrink-0" />
         </Link>
         <Link
           href="/admin/assinaturas"
-          className="rounded-xl p-5 shadow-sm bg-red-600 text-white flex items-start justify-between hover:bg-red-700 transition-colors"
+          className="anim-entrada cartao-painel relative overflow-hidden rounded-xl p-5 shadow-lg shadow-red-900/20 bg-gradient-to-br from-red-500 via-red-600 to-red-700 text-white flex items-start justify-between"
+          style={{ animationDelay: "180ms" }}
         >
-          <div>
+          <div className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+          <div className="relative">
             <p className="text-2xl font-bold mb-1">{inadimplentes.length}</p>
             <p className="text-red-100 text-sm">Inadimplências</p>
           </div>
-          <ThumbsDown className="w-8 h-8 text-red-200 shrink-0" />
+          <ThumbsDown className="relative w-8 h-8 text-red-200 shrink-0" />
         </Link>
       </div>
 
       <h2 className="text-lg font-semibold mb-3">Os 3 motores — hoje</h2>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm flex items-start justify-between">
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm ring-1 ring-black/5 dark:ring-white/5 cartao-painel anim-entrada flex items-start justify-between">
           <div>
             <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-1">Corte &amp; Barba</p>
             <p className="text-neutral-400 dark:text-neutral-500 text-xs">Bruto</p>
@@ -253,7 +265,7 @@ export default async function AdminHomePage() {
           </div>
           <Scissors className="w-6 h-6 text-orange-400 shrink-0" />
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm flex items-start justify-between">
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm ring-1 ring-black/5 dark:ring-white/5 cartao-painel anim-entrada flex items-start justify-between">
           <div>
             <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-1">Produtos</p>
             <p className="text-neutral-400 dark:text-neutral-500 text-xs">Bruto</p>
@@ -271,7 +283,7 @@ export default async function AdminHomePage() {
           </div>
           <Package className="w-6 h-6 text-orange-400 shrink-0" />
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm flex items-start justify-between">
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm ring-1 ring-black/5 dark:ring-white/5 cartao-painel anim-entrada flex items-start justify-between">
           <div>
             <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-1">Serviços extras</p>
             <p className="text-neutral-400 dark:text-neutral-500 text-xs">Bruto</p>
@@ -292,11 +304,11 @@ export default async function AdminHomePage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
-        <div className="lg:col-span-2 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="lg:col-span-2 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm ring-1 ring-black/5 dark:ring-white/5 cartao-painel anim-entrada">
           <h2 className="text-sm font-semibold text-neutral-700 dark:text-neutral-200 mb-4">Faturamento (últimos 14 dias)</h2>
           <GraficoBarras dados={dadosGrafico} />
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm ring-1 ring-black/5 dark:ring-white/5 cartao-painel anim-entrada">
           <h2 className="text-sm font-semibold text-neutral-700 dark:text-neutral-200 mb-3">Serviços mais vendidos (mês)</h2>
           <div className="space-y-2">
             {rankingServicos.map((r, i) => (
@@ -319,24 +331,24 @@ export default async function AdminHomePage() {
 
       <h2 className="text-lg font-semibold mb-3">Este mês</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm ring-1 ring-black/5 dark:ring-white/5 cartao-painel anim-entrada">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Faturamento da semana</p>
           <p className="text-2xl font-bold text-orange-600 dark:text-orange-400 mb-1"><Valor>{formatarReais(faturamentoSemana)}</Valor></p>
           <Variacao atual={faturamentoSemana} anterior={faturamentoSemanaAnterior} />
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm ring-1 ring-black/5 dark:ring-white/5 cartao-painel anim-entrada">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Lucro estimado</p>
           <p className={`text-2xl font-bold mb-1 ${lucroMes < 0 ? "text-red-600" : "text-green-600"}`}>
             <Valor>{formatarReais(lucroMes)}</Valor>
           </p>
           <Variacao atual={lucroMes} anterior={lucroMesAnterior} />
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm ring-1 ring-black/5 dark:ring-white/5 cartao-painel anim-entrada">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Atendimentos</p>
           <p className="text-2xl font-bold text-orange-600 dark:text-orange-400 mb-1">{qtdAtendimentosMes}</p>
           <Variacao atual={qtdAtendimentosMes} anterior={qtdAtendimentosMesAnterior} />
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm ring-1 ring-black/5 dark:ring-white/5 cartao-painel anim-entrada">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Ticket médio (por atendimento)</p>
           <p className="text-2xl font-bold text-orange-600 dark:text-orange-400 mb-1"><Valor>{formatarReais(ticketMedioMes)}</Valor></p>
           <Variacao atual={ticketMedioMes} anterior={ticketMedioMesAnterior} />
@@ -351,23 +363,23 @@ export default async function AdminHomePage() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm ring-1 ring-black/5 dark:ring-white/5 cartao-painel anim-entrada">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Na fila agora</p>
           <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{aguardando}</p>
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm ring-1 ring-black/5 dark:ring-white/5 cartao-painel anim-entrada">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Em atendimento</p>
           <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{emAtendimento}</p>
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm ring-1 ring-black/5 dark:ring-white/5 cartao-painel anim-entrada">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Clientes únicos (mês)</p>
           <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{clientesUnicos.size}</p>
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm ring-1 ring-black/5 dark:ring-white/5 cartao-painel anim-entrada">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Clientes novos (mês)</p>
           <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{clientesNovos}</p>
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm ring-1 ring-black/5 dark:ring-white/5 cartao-painel anim-entrada">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Clientes recorrentes (mês)</p>
           <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{clientesRecorrentes}</p>
         </div>
@@ -379,7 +391,7 @@ export default async function AdminHomePage() {
           {rankingBarbeiros.map((b) => (
             <div
               key={b.nome}
-              className="flex items-center justify-between bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-3 text-sm shadow-sm"
+              className="flex items-center justify-between bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-3 text-sm shadow-sm ring-1 ring-black/5 dark:ring-white/5 cartao-painel"
             >
               <span className="font-medium">{b.nome}</span>
               <div className="text-right">
