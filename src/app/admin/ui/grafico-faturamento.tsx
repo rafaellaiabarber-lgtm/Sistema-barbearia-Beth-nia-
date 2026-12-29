@@ -192,16 +192,26 @@ export function GraficoFaturamento({ dados30, dadosMensais }: { dados30: Ponto[]
         </div>
       </div>
 
-      <div className="flex mt-2 pl-8">
-        {coordenadas.map((p, i) => (
-          <div
-            key={i}
-            className="flex-1 text-center text-[11px] text-neutral-500 dark:text-neutral-300 truncate"
-            style={{ fontWeight: i === indiceAtivo ? 700 : 400 }}
-          >
-            {p.label}
-          </div>
-        ))}
+      <div className="relative mt-2 pl-8 h-4">
+        {(() => {
+          // no mobile, com muitos pontos (ex.: 30 dias) as datas ficam ilegíveis — mostra só algumas, igualmente espaçadas.
+          // com poucos pontos (7 dias, 12 meses) todas as labels já cabem, então mantém todas.
+          const passo = coordenadas.length > 10 ? Math.ceil(coordenadas.length / 6) : 1;
+          return coordenadas.map((p, i) => {
+            const mostrarNoMobile = i % passo === 0 || i === coordenadas.length - 1;
+            return (
+              <div
+                key={i}
+                className={`absolute top-0 -translate-x-1/2 text-center text-[11px] whitespace-nowrap text-neutral-500 dark:text-neutral-300 ${
+                  mostrarNoMobile ? "" : "hidden sm:block"
+                }`}
+                style={{ left: `${p.x}%`, fontWeight: i === indiceAtivo ? 700 : 400 }}
+              >
+                {p.label}
+              </div>
+            );
+          });
+        })()}
       </div>
     </div>
   );

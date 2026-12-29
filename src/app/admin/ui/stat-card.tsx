@@ -32,7 +32,7 @@ export function CartaoEstatistica({
         style={{ backgroundColor: gradienteAte }}
       />
       <div
-        className="anim-entrada group relative z-10 overflow-hidden rounded-2xl p-5 text-white transition-all duration-300 hover:-translate-y-1 hover:brightness-[1.06] border border-white/35"
+        className="anim-entrada group relative z-10 overflow-hidden rounded-2xl p-4 sm:p-5 text-white transition-all duration-300 hover:-translate-y-1 hover:brightness-[1.06] border border-white/35"
         style={{
           backgroundImage: `linear-gradient(150deg, color-mix(in srgb, ${gradienteDe} 100%, white 22%) 0%, ${gradienteDe} 20%, ${
             gradienteVia ?? gradienteDe
@@ -56,15 +56,15 @@ export function CartaoEstatistica({
           style={{ backgroundImage: "linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent)" }}
         />
 
-        <div className="relative flex items-center gap-2 mb-4">
-          <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/15 ring-1 ring-white/20">
-            <Icon className="w-4 h-4 text-white shrink-0" />
+        <div className="relative flex items-center gap-2 mb-3 sm:mb-4">
+          <span className="inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-white/15 ring-1 ring-white/20">
+            <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
           </span>
-          <span className="text-[13px] font-medium text-white/85">{label}</span>
+          <span className="text-xs sm:text-[13px] font-medium text-white/85">{label}</span>
         </div>
         <div className="relative flex items-center justify-between gap-2">
           <p
-            className="text-[28px] leading-none font-extrabold tracking-tight tabular-nums"
+            className="text-[23px] sm:text-[28px] leading-none font-extrabold tracking-tight tabular-nums"
             style={{ textShadow: `0 1px 0 rgba(0,0,0,0.2)` }}
           >
             {valor}

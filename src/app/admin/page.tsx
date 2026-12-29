@@ -244,8 +244,8 @@ export default async function AdminHomePage() {
         subtitulo="Acompanhe os principais indicadores da sua barbearia."
         brilho
         acao={
-          <span className="inline-flex items-center gap-2 rounded-full border border-neutral-200 dark:border-white/15 bg-white dark:bg-white/[0.06] dark:backdrop-blur-sm px-4 py-2.5 text-sm font-semibold text-neutral-600 dark:text-neutral-200 shadow-sm dark:shadow-[0_4px_16px_-6px_rgba(0,0,0,0.5)]">
-            <Calendar className="w-4 h-4 text-orange-500 dark:text-orange-400" />
+          <span className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-neutral-200 dark:border-white/15 bg-white dark:bg-white/[0.06] dark:backdrop-blur-sm px-3 py-1.5 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-semibold text-neutral-600 dark:text-neutral-200 shadow-sm dark:shadow-[0_4px_16px_-6px_rgba(0,0,0,0.5)]">
+            <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-500 dark:text-orange-400" />
             {periodoTexto}
           </span>
         }
@@ -295,7 +295,7 @@ export default async function AdminHomePage() {
       <TituloSecao icon={Sparkles} titulo="Os 3 motores" destaque="— hoje" />
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 -mt-4">
         <CartaoVidro tintColor="var(--dourado)">
-          <div className="flex items-center gap-2 mb-4">
+          <div className="flex items-center gap-2 mb-3 sm:mb-4">
             <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-orange-500/10 text-orange-500 shrink-0 ring-1 ring-orange-500/20">
               <Scissors className="w-5 h-5" />
             </span>
@@ -307,11 +307,11 @@ export default async function AdminHomePage() {
               <p className="text-2xl font-extrabold text-orange-600 dark:text-orange-400">
                 <Valor>{formatarReais(motorPrincipalHojeCentavos)}</Valor>
               </p>
-              <p className="text-neutral-500 dark:text-neutral-300 text-xs mt-1">Comissão dos barbeiros</p>
+              <p className="text-neutral-500 dark:text-neutral-300 text-xs mt-0.5 sm:mt-1">Comissão dos barbeiros</p>
               <p className="text-lg font-bold text-orange-600 dark:text-orange-400">
                 <Valor>{formatarReais(motorPrincipalComissaoHojeCentavos)}</Valor>
               </p>
-              <p className="flex items-center gap-1 text-neutral-500 dark:text-neutral-300 text-xs mt-2">
+              <p className="flex items-center gap-1 text-neutral-500 dark:text-neutral-300 text-xs mt-1.5 sm:mt-2">
                 Margem líquida de lucro
               </p>
               <p className="inline-block rounded-lg px-2 py-0.5 mt-1 text-xl font-extrabold text-green-600 dark:text-green-300 bg-green-500/10 dark:bg-green-400/10">
@@ -329,7 +329,7 @@ export default async function AdminHomePage() {
           </div>
         </CartaoVidro>
         <CartaoVidro tintColor="var(--azul-eletrico)">
-          <div className="flex items-center gap-2 mb-4">
+          <div className="flex items-center gap-2 mb-3 sm:mb-4">
             <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-blue-500/10 text-blue-500 shrink-0 ring-1 ring-blue-500/20">
               <Package className="w-5 h-5" />
             </span>
@@ -341,11 +341,11 @@ export default async function AdminHomePage() {
               <p className="text-2xl font-extrabold text-blue-600 dark:text-blue-400">
                 <Valor>{formatarReais(motorProdutosHojeCentavos)}</Valor>
               </p>
-              <p className="text-neutral-500 dark:text-neutral-300 text-xs mt-1">Comissão dos barbeiros</p>
+              <p className="text-neutral-500 dark:text-neutral-300 text-xs mt-0.5 sm:mt-1">Comissão dos barbeiros</p>
               <p className="text-lg font-bold text-blue-600 dark:text-blue-400">
                 <Valor>{formatarReais(motorProdutosComissaoHojeCentavos)}</Valor>
               </p>
-              <p className="flex items-center gap-1 text-neutral-500 dark:text-neutral-300 text-xs mt-2">
+              <p className="flex items-center gap-1 text-neutral-500 dark:text-neutral-300 text-xs mt-1.5 sm:mt-2">
                 Margem líquida de lucro
               </p>
               <p className="inline-block rounded-lg px-2 py-0.5 mt-1 text-xl font-extrabold text-green-600 dark:text-green-300 bg-green-500/10 dark:bg-green-400/10">
@@ -363,7 +363,7 @@ export default async function AdminHomePage() {
           </div>
         </CartaoVidro>
         <CartaoVidro tintColor="var(--roxo-premium)">
-          <div className="flex items-center gap-2 mb-4">
+          <div className="flex items-center gap-2 mb-3 sm:mb-4">
             <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-purple-500/10 text-purple-500 shrink-0 ring-1 ring-purple-500/20">
               <Sparkles className="w-5 h-5" />
             </span>
@@ -375,11 +375,11 @@ export default async function AdminHomePage() {
               <p className="text-2xl font-extrabold text-purple-600 dark:text-purple-400">
                 <Valor>{formatarReais(motorExtraHojeCentavos)}</Valor>
               </p>
-              <p className="text-neutral-500 dark:text-neutral-300 text-xs mt-1">Comissão dos barbeiros</p>
+              <p className="text-neutral-500 dark:text-neutral-300 text-xs mt-0.5 sm:mt-1">Comissão dos barbeiros</p>
               <p className="text-lg font-bold text-purple-600 dark:text-purple-400">
                 <Valor>{formatarReais(motorExtraComissaoHojeCentavos)}</Valor>
               </p>
-              <p className="flex items-center gap-1 text-neutral-500 dark:text-neutral-300 text-xs mt-2">
+              <p className="flex items-center gap-1 text-neutral-500 dark:text-neutral-300 text-xs mt-1.5 sm:mt-2">
                 Margem líquida de lucro
               </p>
               <p className="inline-block rounded-lg px-2 py-0.5 mt-1 text-xl font-extrabold text-green-600 dark:text-green-300 bg-green-500/10 dark:bg-green-400/10">
@@ -443,47 +443,47 @@ export default async function AdminHomePage() {
         </CartaoVidro>
       </div>
 
-      <h2 className="flex items-center gap-2 text-lg font-semibold mb-3">
-        <Wallet className="w-4.5 h-4.5 text-orange-500" />
+      <h2 className="flex items-center gap-2 text-base sm:text-lg font-semibold mb-2 sm:mb-3">
+        <Wallet className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-orange-500" />
         Este mês
       </h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
         <CartaoVidro tintColor="var(--dourado)">
-          <div className="flex items-center gap-2 mb-1">
-            <Wallet className="w-4 h-4" style={{ color: "var(--dourado)" }} />
-            <p className="text-neutral-500 dark:text-neutral-300 text-sm">Faturamento da semana</p>
+          <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
+            <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" style={{ color: "var(--dourado)" }} />
+            <p className="text-neutral-500 dark:text-neutral-300 text-xs sm:text-sm">Faturamento da semana</p>
           </div>
-          <p className="text-2xl font-bold text-orange-600 dark:text-orange-400 mb-1"><Valor>{formatarReais(faturamentoSemana)}</Valor></p>
+          <p className="text-lg sm:text-2xl font-bold text-orange-600 dark:text-orange-400 mb-1"><Valor>{formatarReais(faturamentoSemana)}</Valor></p>
           <Variacao atual={faturamentoSemana} anterior={faturamentoSemanaAnterior} />
         </CartaoVidro>
         <CartaoVidro tintColor="var(--verde-esmeralda)">
-          <div className="flex items-center gap-2 mb-1">
-            <TrendingUp className="w-4 h-4" style={{ color: "var(--verde-esmeralda)" }} />
-            <p className="text-neutral-500 dark:text-neutral-300 text-sm">Lucro estimado</p>
+          <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
+            <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" style={{ color: "var(--verde-esmeralda)" }} />
+            <p className="text-neutral-500 dark:text-neutral-300 text-xs sm:text-sm">Lucro estimado</p>
           </div>
-          <p className={`text-2xl font-bold mb-1 ${lucroMes < 0 ? "text-red-600" : "text-green-600"}`}>
+          <p className={`text-lg sm:text-2xl font-bold mb-1 ${lucroMes < 0 ? "text-red-600" : "text-green-600"}`}>
             <Valor>{formatarReais(lucroMes)}</Valor>
           </p>
           <Variacao atual={lucroMes} anterior={lucroMesAnterior} />
         </CartaoVidro>
         <CartaoVidro tintColor="var(--azul-eletrico)">
-          <div className="flex items-center gap-2 mb-1">
-            <CalendarCheck className="w-4 h-4" style={{ color: "var(--azul-eletrico)" }} />
-            <p className="text-neutral-500 dark:text-neutral-300 text-sm">Atendimentos</p>
+          <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
+            <CalendarCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" style={{ color: "var(--azul-eletrico)" }} />
+            <p className="text-neutral-500 dark:text-neutral-300 text-xs sm:text-sm">Atendimentos</p>
           </div>
-          <p className="text-2xl font-bold text-orange-600 dark:text-orange-400 mb-1">{qtdAtendimentosMes}</p>
+          <p className="text-lg sm:text-2xl font-bold text-orange-600 dark:text-orange-400 mb-1">{qtdAtendimentosMes}</p>
           <Variacao atual={qtdAtendimentosMes} anterior={qtdAtendimentosMesAnterior} />
         </CartaoVidro>
         <CartaoVidro tintColor="var(--roxo-premium)">
-          <div className="flex items-center gap-2 mb-1">
-            <Tag className="w-4 h-4" style={{ color: "var(--roxo-premium)" }} />
-            <p className="text-neutral-500 dark:text-neutral-300 text-sm">Ticket médio (por atendimento)</p>
+          <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
+            <Tag className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" style={{ color: "var(--roxo-premium)" }} />
+            <p className="text-neutral-500 dark:text-neutral-300 text-xs sm:text-sm">Ticket médio (por atendimento)</p>
           </div>
-          <p className="text-2xl font-bold text-orange-600 dark:text-orange-400 mb-1"><Valor>{formatarReais(ticketMedioMes)}</Valor></p>
+          <p className="text-lg sm:text-2xl font-bold text-orange-600 dark:text-orange-400 mb-1"><Valor>{formatarReais(ticketMedioMes)}</Valor></p>
           <Variacao atual={ticketMedioMes} anterior={ticketMedioMesAnterior} />
-          <div className="mt-3 pt-3 border-t border-neutral-100 dark:border-white/10">
+          <div className="mt-2 pt-2 sm:mt-3 sm:pt-3 border-t border-neutral-100 dark:border-white/10">
             <p className="text-neutral-500 dark:text-neutral-300 text-xs">Ticket médio (por cliente)</p>
-            <p className="text-lg font-semibold text-neutral-700 dark:text-neutral-200">
+            <p className="text-base sm:text-lg font-semibold text-neutral-700 dark:text-neutral-200">
               <Valor>{formatarReais(ticketMedioPorClienteMes)}</Valor>
             </p>
             <Variacao atual={ticketMedioPorClienteMes} anterior={ticketMedioPorClienteMesAnterior} />
@@ -491,26 +491,26 @@ export default async function AdminHomePage() {
         </CartaoVidro>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
-        <CartaoVidro>
-          <p className="text-neutral-500 dark:text-neutral-300 text-sm">Na fila agora</p>
-          <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{aguardando}</p>
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4 mb-6">
+        <CartaoVidro className="flex flex-col justify-center min-h-[68px] sm:min-h-0">
+          <p className="text-neutral-500 dark:text-neutral-300 text-xs sm:text-sm">Na fila agora</p>
+          <p className="text-xl sm:text-2xl font-bold text-orange-600 dark:text-orange-400">{aguardando}</p>
         </CartaoVidro>
-        <CartaoVidro>
-          <p className="text-neutral-500 dark:text-neutral-300 text-sm">Em atendimento</p>
-          <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{emAtendimento}</p>
+        <CartaoVidro className="flex flex-col justify-center min-h-[68px] sm:min-h-0">
+          <p className="text-neutral-500 dark:text-neutral-300 text-xs sm:text-sm">Em atendimento</p>
+          <p className="text-xl sm:text-2xl font-bold text-orange-600 dark:text-orange-400">{emAtendimento}</p>
         </CartaoVidro>
-        <CartaoVidro>
-          <p className="text-neutral-500 dark:text-neutral-300 text-sm">Clientes únicos (mês)</p>
-          <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{clientesUnicos.size}</p>
+        <CartaoVidro className="flex flex-col justify-center min-h-[68px] sm:min-h-0">
+          <p className="text-neutral-500 dark:text-neutral-300 text-xs sm:text-sm">Clientes únicos (mês)</p>
+          <p className="text-xl sm:text-2xl font-bold text-orange-600 dark:text-orange-400">{clientesUnicos.size}</p>
         </CartaoVidro>
-        <CartaoVidro>
-          <p className="text-neutral-500 dark:text-neutral-300 text-sm">Clientes novos (mês)</p>
-          <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{clientesNovos}</p>
+        <CartaoVidro className="flex flex-col justify-center min-h-[68px] sm:min-h-0">
+          <p className="text-neutral-500 dark:text-neutral-300 text-xs sm:text-sm">Clientes novos (mês)</p>
+          <p className="text-xl sm:text-2xl font-bold text-orange-600 dark:text-orange-400">{clientesNovos}</p>
         </CartaoVidro>
-        <CartaoVidro>
-          <p className="text-neutral-500 dark:text-neutral-300 text-sm">Clientes recorrentes (mês)</p>
-          <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{clientesRecorrentes}</p>
+        <CartaoVidro className="flex flex-col justify-center min-h-[68px] sm:min-h-0">
+          <p className="text-neutral-500 dark:text-neutral-300 text-xs sm:text-sm">Clientes recorrentes (mês)</p>
+          <p className="text-xl sm:text-2xl font-bold text-orange-600 dark:text-orange-400">{clientesRecorrentes}</p>
         </CartaoVidro>
       </div>
 
@@ -522,33 +522,48 @@ export default async function AdminHomePage() {
               "linear-gradient(-80deg, transparent 0%, transparent 58%, rgba(251,191,36,0.22) 72%, rgba(252,211,77,0.5) 80%, rgba(251,191,36,0.22) 88%, transparent 100%)",
           }}
         />
-        <h2 className="relative flex items-center gap-2 text-lg font-semibold mb-3">
-          <Users className="w-4.5 h-4.5 text-orange-500" />
+        <h2 className="relative flex items-center gap-2 text-base sm:text-lg font-semibold mb-2 sm:mb-3">
+          <Users className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-orange-500" />
           Faturamento por barbeiro (mês)
         </h2>
-        <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          {rankingBarbeiros.map((b) => (
-            <div
-              key={b.nome}
-              className="cartao-painel relative flex items-center justify-between gap-3 bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 text-sm shadow-sm"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <AvatarPessoa nome={b.nome} fotoUrl={b.fotoUrl} tamanho={40} />
-                <div className="min-w-0">
-                  <p className="font-medium truncate">{b.nome}</p>
-                  <p className="text-lg font-bold text-orange-600 dark:text-orange-400">
-                    <Valor>{formatarReais(b.totalCentavos)}</Valor>
-                  </p>
+        <div className="relative grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+          {rankingBarbeiros.map((b) => {
+            const participacao = totalRankingBarbeiros > 0 ? (b.totalCentavos / totalRankingBarbeiros) * 100 : 0;
+            return (
+              <div
+                key={b.nome}
+                className="cartao-painel relative bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-3 sm:p-4 text-sm shadow-sm"
+              >
+                {/* layout compacto — só no mobile */}
+                <div className="sm:hidden flex flex-col gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <AvatarPessoa nome={b.nome} fotoUrl={b.fotoUrl} tamanho={30} />
+                    <p className="font-medium truncate text-xs">{b.nome}</p>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-bold text-orange-600 dark:text-orange-400 truncate">
+                      <Valor>{formatarReais(b.totalCentavos)}</Valor>
+                    </p>
+                    <AnelProgresso percentual={participacao} cor="var(--azul-eletrico)" tamanho={32} espessura={4} />
+                  </div>
+                </div>
+
+                {/* layout original — sm e acima, sem alterações */}
+                <div className="hidden sm:flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <AvatarPessoa nome={b.nome} fotoUrl={b.fotoUrl} tamanho={40} />
+                    <div className="min-w-0">
+                      <p className="font-medium truncate">{b.nome}</p>
+                      <p className="text-lg font-bold text-orange-600 dark:text-orange-400">
+                        <Valor>{formatarReais(b.totalCentavos)}</Valor>
+                      </p>
+                    </div>
+                  </div>
+                  <AnelProgresso percentual={participacao} cor="var(--azul-eletrico)" tamanho={48} espessura={5} />
                 </div>
               </div>
-              <AnelProgresso
-                percentual={totalRankingBarbeiros > 0 ? (b.totalCentavos / totalRankingBarbeiros) * 100 : 0}
-                cor="var(--azul-eletrico)"
-                tamanho={48}
-                espessura={5}
-              />
-            </div>
-          ))}
+            );
+          })}
           {rankingBarbeiros.length === 0 && (
             <p className="text-neutral-500 dark:text-neutral-300 text-sm">Nenhum atendimento no mês.</p>
           )}

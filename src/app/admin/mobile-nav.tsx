@@ -24,8 +24,8 @@ export function MobileNav({
 
   return (
     <div className="md:hidden border-b border-orange-500/10 bg-neutral-950 relative">
-      <div className="flex items-center justify-between gap-3 p-4">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="flex items-center justify-between gap-2 p-3">
+        <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={() => setAberto((v) => !v)}
@@ -33,15 +33,15 @@ export function MobileNav({
             aria-expanded={aberto}
             className="text-orange-300 hover:text-white p-1 shrink-0"
           >
-            <Menu className="w-6 h-6" />
+            <Menu className="w-5 h-5" />
           </button>
           {logoUrl && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoUrl} alt="" className="h-9 w-auto max-w-9 rounded-md object-contain shrink-0" />
+            <img src={logoUrl} alt="" className="h-8 w-auto max-w-8 rounded-md object-contain shrink-0" />
           )}
           <div className="min-w-0">
-            <p className="font-bold text-lg text-white truncate">{nomeBarbearia}</p>
-            <p className="text-orange-400 text-sm">Olá, {nome}</p>
+            <p className="font-bold text-base text-white truncate leading-tight">{nomeBarbearia}</p>
+            <p className="text-orange-400 text-xs leading-tight">Olá, {nome}</p>
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">

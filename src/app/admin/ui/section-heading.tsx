@@ -18,8 +18,10 @@ export function TituloSecao({
 }) {
   return (
     <div
-      className={`relative mb-4 ${
-        brilho ? "rounded-2xl px-4 py-4 -mx-4 dark:bg-[var(--bg-secundario)]/60 dark:border-b dark:border-white/[0.06]" : "pb-2"
+      className={`relative mb-3 sm:mb-4 ${
+        brilho
+          ? "rounded-2xl px-3 py-3 -mx-3 sm:px-4 sm:py-4 sm:-mx-4 dark:bg-[var(--bg-secundario)]/60 dark:border-b dark:border-white/[0.06]"
+          : "pb-2"
       }`}
     >
       {brilho && (
@@ -31,7 +33,7 @@ export function TituloSecao({
           }}
         />
       )}
-      <div className="relative flex items-start justify-between gap-4 flex-wrap">
+      <div className="relative flex items-start justify-between gap-3 sm:gap-4 flex-wrap">
         <div>
           <h1 className="flex items-center gap-2 text-2xl md:text-3xl font-extrabold tracking-tight text-neutral-900 dark:text-white">
             {Icon && <Icon className="w-6 h-6 text-orange-500 dark:text-orange-400 shrink-0" />}
