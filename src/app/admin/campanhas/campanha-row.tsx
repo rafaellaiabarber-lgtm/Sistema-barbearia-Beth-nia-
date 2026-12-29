@@ -23,7 +23,7 @@ export function CampanhaRow({
 
   return (
     <div
-      className={`bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm ${
+      className={`cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm ${
         !ativa ? "opacity-50" : ""
       }`}
     >
@@ -44,7 +44,7 @@ export function CampanhaRow({
         </div>
         <div className="flex items-center gap-4">
           <form action={alternarAtivaCampanha.bind(null, id, !ativa)}>
-            <button className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-orange-400">
+            <button className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-[var(--dourado)]">
               {ativa ? "Encerrar" : "Reativar"}
             </button>
           </form>

@@ -1,8 +1,10 @@
 import { headers } from "next/headers";
+import { Disc3 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { marcarGiroResgatado } from "@/lib/actions/roleta";
 import { textoPremioRoleta } from "@/lib/roleta";
+import { TituloSecao } from "../ui/section-heading";
 import { NovaOfertaForm } from "./nova-oferta-form";
 import { OfertaRow } from "./oferta-row";
 import { BarbeiroQr } from "./barbeiro-qr";
@@ -36,11 +38,13 @@ export default async function RoletaAdminPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-2">Roleta de Prêmios</h1>
-      <p className="text-neutral-400 dark:text-neutral-500 text-sm mb-6">
-        Cadastre até 7 prêmios ativos por vez. Cada barbeiro tem um link/QR Code próprio — o cliente escaneia,
-        gira a roleta e ganha um prêmio. Quando ele voltar pra usar, um aviso aparece na Fila.
-      </p>
+      <TituloSecao
+        icon={Disc3}
+        titulo="Roleta"
+        destaque="de Prêmios"
+        subtitulo="Cadastre até 7 prêmios ativos por vez. Cada barbeiro tem um link/QR Code próprio — o cliente escaneia, gira a roleta e ganha um prêmio. Quando ele voltar pra usar, um aviso aparece na Fila."
+        brilho
+      />
 
       <h2 className="text-lg font-semibold mb-3">Prêmios da roleta</h2>
       <ConfigurarPadraoButton />
@@ -65,7 +69,7 @@ export default async function RoletaAdminPage() {
         {pendentes.map((g) => (
           <div
             key={g.id}
-            className="flex items-center justify-between bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-3 shadow-sm"
+            className="flex items-center justify-between cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-3 shadow-sm"
           >
             <div>
               <p className="font-semibold text-neutral-900 dark:text-white">
@@ -90,7 +94,7 @@ export default async function RoletaAdminPage() {
         {resgatados.slice(0, 15).map((g) => (
           <div
             key={g.id}
-            className="flex items-center justify-between bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-3 shadow-sm opacity-60"
+            className="flex items-center justify-between cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-3 shadow-sm opacity-60"
           >
             <div>
               <p className="font-semibold text-neutral-900 dark:text-white">

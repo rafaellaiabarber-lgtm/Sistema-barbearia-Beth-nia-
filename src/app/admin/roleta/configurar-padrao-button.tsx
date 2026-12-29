@@ -20,7 +20,7 @@ export function ConfigurarPadraoButton() {
         type="button"
         onClick={configurar}
         disabled={pendente}
-        className="text-sm text-orange-600 dark:text-orange-400 hover:underline disabled:opacity-60"
+        className="text-sm text-orange-600 dark:text-[var(--dourado)] hover:underline disabled:opacity-60"
       >
         {pendente ? "Configurando..." : "Usar prêmios padrão (sobrancelha, selagem, botox, hidratação, limpeza de pele, depilação nasal, produtos — 10% cada)"}
       </button>

@@ -29,7 +29,7 @@ export function NovaIndicacaoForm({ barbeiros, souAdmin }: { barbeiros: Barbeiro
   });
 
   return (
-    <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 mb-6 shadow-sm">
+    <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 mb-6 shadow-sm">
       <p className="font-semibold text-neutral-800 dark:text-neutral-100 mb-3">Nova indicação</p>
       <form ref={formRef} action={formAction} className="flex flex-wrap items-end gap-3">
         <div>
@@ -38,7 +38,7 @@ export function NovaIndicacaoForm({ barbeiros, souAdmin }: { barbeiros: Barbeiro
             name="nome"
             required
             placeholder="Nome da pessoa indicada"
-            className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-48"
+            className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm w-48"
           />
         </div>
         <div>
@@ -47,7 +47,7 @@ export function NovaIndicacaoForm({ barbeiros, souAdmin }: { barbeiros: Barbeiro
             name="telefone"
             required
             placeholder="11999999999"
-            className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-40"
+            className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm w-40"
           />
         </div>
         {souAdmin && (
@@ -59,7 +59,7 @@ export function NovaIndicacaoForm({ barbeiros, souAdmin }: { barbeiros: Barbeiro
               required
               value={barbeiroId}
               onChange={(e) => setBarbeiroId(e.target.value)}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm"
             >
               <option value="" disabled>
                 Escolha
@@ -75,7 +75,8 @@ export function NovaIndicacaoForm({ barbeiros, souAdmin }: { barbeiros: Barbeiro
         <button
           type="submit"
           disabled={pendente}
-          className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-4 py-2 text-sm"
+          style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+          className="rounded-lg text-neutral-900 disabled:opacity-60 font-semibold px-4 py-2 text-sm"
         >
           {pendente ? "Salvando..." : "Salvar indicação"}
         </button>

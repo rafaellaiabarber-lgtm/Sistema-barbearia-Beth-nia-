@@ -23,7 +23,7 @@ export function IndicacaoRow({
 }) {
   return (
     <div
-      className={`flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm ${
+      className={`flex flex-wrap items-center justify-between gap-3 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm ${
         contatada && !convertida ? "opacity-60" : ""
       }`}
     >
@@ -57,12 +57,12 @@ export function IndicacaoRow({
           WhatsApp
         </a>
         <form action={alternarContatada.bind(null, id, !contatada)}>
-          <button className="text-sm text-neutral-500 dark:text-neutral-400 hover:text-orange-600 dark:hover:text-orange-400">
+          <button className="text-sm text-neutral-500 dark:text-neutral-400 hover:text-orange-600 dark:hover:text-[var(--dourado)]">
             {contatada ? "Marcar pendente" : "Marcar contatada"}
           </button>
         </form>
         <form action={alternarConvertida.bind(null, id, !convertida)}>
-          <button className="text-sm text-neutral-500 dark:text-neutral-400 hover:text-orange-600 dark:hover:text-orange-400">
+          <button className="text-sm text-neutral-500 dark:text-neutral-400 hover:text-orange-600 dark:hover:text-[var(--dourado)]">
             {convertida ? "Desfazer conversão" : "Marcar que virou cliente"}
           </button>
         </form>

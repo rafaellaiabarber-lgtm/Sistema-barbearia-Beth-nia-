@@ -1,6 +1,8 @@
+import { UserPlus } from "lucide-react";
 import { requireSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { calcularIntervalo } from "@/lib/periodo";
+import { TituloSecao } from "../../admin/ui/section-heading";
 import { NovaIndicacaoForm } from "./nova-indicacao-form";
 import { IndicacaoRow } from "./indicacao-row";
 
@@ -37,20 +39,20 @@ export default async function IndicacoesPage({
   const totalSemana = indicacoes.filter((i) => i.criadoEm >= semana.inicio && i.criadoEm <= semana.fim).length;
 
   return (
-    <div className="p-6">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold">Indicações</h1>
-        <p className="text-neutral-500 dark:text-neutral-400 text-sm">
-          Contatos indicados por clientes — use pra preencher os horários vazios.
-        </p>
-      </header>
+    <div className="p-4 md:p-8">
+      <TituloSecao
+        icon={UserPlus}
+        titulo="Indicações"
+        subtitulo="Contatos indicados por clientes — use pra preencher os horários vazios."
+        brilho
+      />
 
       <div className="grid grid-cols-2 gap-4 mb-6 max-w-md">
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
-          <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{totalPendentes}</p>
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
+          <p className="text-2xl font-bold text-orange-600 dark:text-[var(--dourado)]">{totalPendentes}</p>
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Pendente(s)</p>
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
           <p className="text-2xl font-bold text-neutral-700 dark:text-neutral-200">{totalSemana}</p>
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Indicações essa semana</p>
         </div>
@@ -58,13 +60,13 @@ export default async function IndicacoesPage({
 
       <NovaIndicacaoForm barbeiros={barbeiros} souAdmin={souAdmin} />
 
-      <form method="get" className="flex flex-wrap items-end gap-3 mb-6 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+      <form method="get" className="flex flex-wrap items-end gap-3 mb-6 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
         <div>
           <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">Status</label>
           <select
             name="status"
             defaultValue={statusFiltro}
-            className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+            className="rounded-lg border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm bg-white dark:bg-black/30"
           >
             <option value="todas">Todas</option>
             <option value="pendentes">Pendentes</option>
@@ -77,7 +79,7 @@ export default async function IndicacoesPage({
             <select
               name="barbeiroId"
               defaultValue={barbeiroIdParam ?? ""}
-              className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+              className="rounded-lg border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm bg-white dark:bg-black/30"
             >
               <option value="">Todos</option>
               {barbeiros.map((b) => (
@@ -88,7 +90,11 @@ export default async function IndicacoesPage({
             </select>
           </div>
         )}
-        <button type="submit" className="rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-semibold px-4 py-2 text-sm">
+        <button
+          type="submit"
+          style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+          className="rounded-lg text-neutral-900 font-semibold px-4 py-2 text-sm"
+        >
           Filtrar
         </button>
       </form>

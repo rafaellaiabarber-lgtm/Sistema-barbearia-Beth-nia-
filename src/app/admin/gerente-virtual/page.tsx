@@ -1,6 +1,8 @@
-import { Lightbulb, AlertTriangle, CheckCircle2, PartyPopper } from "lucide-react";
+import { Lightbulb, AlertTriangle, CheckCircle2, PartyPopper, Sparkles } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { formatarReais } from "@/lib/format";
+import { TituloSecao } from "../ui/section-heading";
+import { CartaoVidro } from "../ui/glass-card";
 import { calcularIntervalo, intervaloAnterior } from "@/lib/periodo";
 import { comissaoServicos, comissaoProdutos } from "@/lib/comissao";
 import {
@@ -147,56 +149,59 @@ export default async function GerenteVirtualPage({
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Gerente Virtual</h1>
-      <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-6">
-        Diagnóstico, previsão e oportunidades — calculados automaticamente com os dados da sua barbearia.
-      </p>
+      <TituloSecao
+        icon={Sparkles}
+        titulo="Gerente"
+        destaque="Virtual"
+        subtitulo="Diagnóstico, previsão e oportunidades — calculados automaticamente com os dados da sua barbearia."
+        brilho
+      />
 
       <section className="mb-8">
         <h2 className="text-lg font-semibold mb-3">O que fazer amanhã</h2>
         {recomendacoesDia.length === 0 ? (
-          <p className="text-neutral-400 dark:text-neutral-500 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+          <p className="text-neutral-400 dark:text-neutral-500 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
             Nenhuma recomendação por enquanto — está tudo dentro do esperado.
           </p>
         ) : (
-          <div className="bg-orange-600 text-white rounded-xl p-5 shadow-sm">
+          <CartaoVidro tintColor="var(--dourado)">
             <ul className="space-y-2">
               {recomendacoesDia.map((texto, i) => (
-                <li key={i} className="flex items-start gap-2 text-sm">
-                  <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" />
+                <li key={i} className="flex items-start gap-2 text-sm text-neutral-700 dark:text-neutral-200">
+                  <Lightbulb className="w-4 h-4 shrink-0 mt-0.5 text-orange-500 dark:text-[var(--dourado)]" />
                   <span>{texto}</span>
                 </li>
               ))}
             </ul>
-          </div>
+          </CartaoVidro>
         )}
       </section>
 
       <section className="mb-8">
         <h2 className="text-lg font-semibold mb-3">Diagnóstico do mês</h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
-          <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+          <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
             <p className="text-neutral-500 dark:text-neutral-400 text-xs">Faturamento</p>
-            <p className="text-xl font-bold text-orange-600 dark:text-orange-400"><Valor>{formatarReais(comparativoAtual.faturamentoCentavos)}</Valor></p>
+            <p className="text-xl font-bold text-orange-600 dark:text-[var(--dourado)]"><Valor>{formatarReais(comparativoAtual.faturamentoCentavos)}</Valor></p>
           </div>
-          <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+          <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
             <p className="text-neutral-500 dark:text-neutral-400 text-xs">Margem</p>
-            <p className={`text-xl font-bold ${margemAtual < 0 ? "text-red-600" : "text-orange-600 dark:text-orange-400"}`}>
+            <p className={`text-xl font-bold ${margemAtual < 0 ? "text-red-600" : "text-orange-600 dark:text-[var(--dourado)]"}`}>
               {margemAtual.toFixed(0)}%
             </p>
           </div>
-          <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+          <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
             <p className="text-neutral-500 dark:text-neutral-400 text-xs">Ticket médio</p>
-            <p className="text-xl font-bold text-orange-600 dark:text-orange-400"><Valor>{formatarReais(ticketMedioAtual)}</Valor></p>
+            <p className="text-xl font-bold text-orange-600 dark:text-[var(--dourado)]"><Valor>{formatarReais(ticketMedioAtual)}</Valor></p>
           </div>
-          <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+          <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
             <p className="text-neutral-500 dark:text-neutral-400 text-xs">Clientes novos</p>
-            <p className="text-xl font-bold text-orange-600 dark:text-orange-400">{comparativoAtual.clientesNovos}</p>
+            <p className="text-xl font-bold text-orange-600 dark:text-[var(--dourado)]">{comparativoAtual.clientesNovos}</p>
           </div>
         </div>
 
         {alertas.length === 0 ? (
-          <p className="text-neutral-400 dark:text-neutral-500 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+          <p className="text-neutral-400 dark:text-neutral-500 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
             Nada fora do padrão em relação ao mês passado ainda — sem alertas por aqui.
           </p>
         ) : (
@@ -222,12 +227,12 @@ export default async function GerenteVirtualPage({
 
       <section className="mb-8">
         <h2 className="text-lg font-semibold mb-3">Previsão de faturamento</h2>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm mb-3">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm mb-3">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-1">
             Você tem feito em média <Valor>{formatarReais(previsao.ritmoDiarioCentavos)}</Valor>/dia esse mês. Nesse ritmo, deve
             fechar o mês em:
           </p>
-          <p className="text-2xl font-bold text-orange-600 dark:text-orange-400 mb-3"><Valor>{formatarReais(previsao.previsaoFechamentoCentavos)}</Valor></p>
+          <p className="text-2xl font-bold text-orange-600 dark:text-[var(--dourado)] mb-3"><Valor>{formatarReais(previsao.previsaoFechamentoCentavos)}</Valor></p>
 
           {metaCentavos !== null ? (
             <p className="text-neutral-600 dark:text-neutral-300 text-sm">
@@ -262,10 +267,14 @@ export default async function GerenteVirtualPage({
               name="diasSumidos"
               defaultValue={diasSumidos}
               min={1}
-              className="w-16 rounded-lg border border-neutral-300 dark:border-neutral-600 px-2 py-1 text-sm"
+              className="w-16 rounded-lg border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 bg-white dark:bg-black/30 px-2 py-1 text-sm"
             />
             <span className="text-neutral-500 dark:text-neutral-400 text-sm">dias</span>
-            <button type="submit" className="rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-sm font-medium px-3 py-1.5">
+            <button
+              type="submit"
+              style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+              className="rounded-lg text-neutral-900 text-sm font-medium px-3 py-1.5"
+            >
               Filtrar
             </button>
           </form>
@@ -281,7 +290,7 @@ export default async function GerenteVirtualPage({
             />
           ))}
           {clientesSumidos.length === 0 && (
-            <p className="text-neutral-400 dark:text-neutral-500 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+            <p className="text-neutral-400 dark:text-neutral-500 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
               Nenhum cliente sumido há mais de {diasSumidos} dias — ótimo sinal!
             </p>
           )}

@@ -1,5 +1,7 @@
+import { ListChecks } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
+import { TituloSecao } from "../ui/section-heading";
 import { NovaCampanhaForm } from "./nova-campanha-form";
 import { CampanhaRow } from "./campanha-row";
 import type { ItemProgresso } from "@/lib/campanhas";
@@ -36,11 +38,13 @@ export default async function CampanhasPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Campanhas de venda</h1>
-      <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-6">
-        Monte uma lista de produtos e serviços com quantidade alvo pra um barbeiro — aparece pra ele assim que começa a
-        atender um cliente, lembrando o que ainda falta vender.
-      </p>
+      <TituloSecao
+        icon={ListChecks}
+        titulo="Campanhas"
+        destaque="de venda"
+        subtitulo="Monte uma lista de produtos e serviços com quantidade alvo pra um barbeiro — aparece pra ele assim que começa a atender um cliente, lembrando o que ainda falta vender."
+        brilho
+      />
 
       <NovaCampanhaForm barbeiros={barbeirosAtivos} produtos={produtosAtivos} servicos={servicosAtivos} />
 

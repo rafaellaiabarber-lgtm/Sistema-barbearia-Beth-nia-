@@ -29,7 +29,7 @@ export function ClienteAvaliacaoRow({
     minutosAtras < 60 ? `há ${minutosAtras} min` : `há ${Math.floor(minutosAtras / 60)}h${minutosAtras % 60 || ""}`;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+    <div className="flex flex-wrap items-center justify-between gap-3 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
       <div>
         <p className="font-semibold">{nome}</p>
         <p className="text-neutral-500 dark:text-neutral-400 text-sm">

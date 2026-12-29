@@ -45,7 +45,7 @@ export function NovaCampanhaForm({
   if (produtos.length === 0 && servicos.length === 0) return null;
 
   return (
-    <details className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 mb-6 shadow-sm">
+    <details className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 mb-6 shadow-sm">
       <summary className="cursor-pointer font-semibold text-neutral-800 dark:text-neutral-100 select-none">
         Nova campanha
       </summary>
@@ -57,7 +57,7 @@ export function NovaCampanhaForm({
               name="barbeiroId"
               required
               defaultValue=""
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm"
             >
               <option value="" disabled>
                 Escolha
@@ -74,7 +74,7 @@ export function NovaCampanhaForm({
             <input
               name="titulo"
               placeholder="Ex: Kit inverno"
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-48"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm w-48"
             />
           </div>
         </div>
@@ -90,7 +90,7 @@ export function NovaCampanhaForm({
                   required
                   value={item.selecao}
                   onChange={(e) => atualizar(i, "selecao", e.target.value)}
-                  className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-2 py-1.5 text-sm w-56"
+                  className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-2 py-1.5 text-sm w-56"
                 >
                   <option value="" disabled>
                     Escolha
@@ -124,7 +124,7 @@ export function NovaCampanhaForm({
                   required
                   value={item.quantidade}
                   onChange={(e) => atualizar(i, "quantidade", e.target.value)}
-                  className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-2 py-1.5 text-sm w-20"
+                  className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-2 py-1.5 text-sm w-20"
                 />
               </div>
               {itens.length > 1 && (
@@ -139,7 +139,7 @@ export function NovaCampanhaForm({
             </div>
           ))}
         </div>
-        <button type="button" onClick={adicionar} className="text-orange-600 dark:text-orange-400 hover:underline text-sm mb-4 block">
+        <button type="button" onClick={adicionar} className="text-orange-600 dark:text-[var(--dourado)] hover:underline text-sm mb-4 block">
           + Adicionar item
         </button>
 
@@ -148,7 +148,8 @@ export function NovaCampanhaForm({
         <button
           type="submit"
           disabled={pendente}
-          className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-4 py-2 text-sm"
+          style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+          className="rounded-lg text-neutral-900 disabled:opacity-60 font-semibold px-4 py-2 text-sm"
         >
           {pendente ? "Criando..." : "Criar campanha"}
         </button>

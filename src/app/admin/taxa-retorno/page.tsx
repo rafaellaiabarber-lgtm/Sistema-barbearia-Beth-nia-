@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { RotateCcw } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
+import { TituloSecao } from "../ui/section-heading";
 import { ClienteInativoRow } from "../gerente-virtual/cliente-inativo-row";
 
 const PRESETS = [20, 30, 40, 60];
@@ -42,21 +44,24 @@ export default async function TaxaRetornoPage({
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-2">Taxa de Retorno</h1>
-      <p className="text-neutral-400 dark:text-neutral-500 text-sm mb-6">
-        Clientes que já cortaram com a gente antes, mas não voltam há um tempo. Escolha o intervalo e já aparece
-        quem entrar em contato — com o link pronto pra chamar no WhatsApp.
-      </p>
+      <TituloSecao
+        icon={RotateCcw}
+        titulo="Taxa"
+        destaque="de Retorno"
+        subtitulo="Clientes que já cortaram com a gente antes, mas não voltam há um tempo. Escolha o intervalo e já aparece quem entrar em contato — com o link pronto pra chamar no WhatsApp."
+        brilho
+      />
 
       <div className="flex flex-wrap items-center gap-2 mb-6">
         {PRESETS.map((p) => (
           <Link
             key={p}
             href={`/admin/taxa-retorno?dias=${p}`}
+            style={dias === p ? { backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" } : undefined}
             className={`rounded-lg px-3 py-1.5 text-sm font-medium border ${
               dias === p
-                ? "bg-orange-600 border-orange-600 text-white"
-                : "bg-white dark:bg-neutral-900 border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-300 hover:border-neutral-400"
+                ? "border-transparent text-neutral-900"
+                : "bg-white dark:bg-black/30 border-neutral-300 dark:border-white/10 text-neutral-600 dark:text-neutral-300 hover:border-[var(--dourado)]/60"
             }`}
           >
             {p} dias
@@ -71,9 +76,13 @@ export default async function TaxaRetornoPage({
             defaultValue={PRESETS.includes(dias) ? "" : dias}
             min={1}
             placeholder="dias"
-            className="w-20 rounded-lg border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-900 px-2 py-1.5 text-sm"
+            className="w-20 rounded-lg border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 bg-white dark:bg-black/30 px-2 py-1.5 text-sm"
           />
-          <button type="submit" className="rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-sm font-medium px-3 py-1.5">
+          <button
+            type="submit"
+            style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+            className="rounded-lg text-neutral-900 text-sm font-medium px-3 py-1.5"
+          >
             Filtrar
           </button>
         </form>
@@ -93,7 +102,7 @@ export default async function TaxaRetornoPage({
           />
         ))}
         {clientesSemRetorno.length === 0 && (
-          <p className="text-neutral-400 dark:text-neutral-500 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+          <p className="text-neutral-400 dark:text-neutral-500 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
             Nenhum cliente sem voltar há mais de {dias} dias — ótimo sinal!
           </p>
         )}
