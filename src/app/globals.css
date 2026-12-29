@@ -123,7 +123,10 @@ textarea:focus {
 .cartao-painel,
 .rounded-xl.shadow-sm,
 .rounded-2xl.shadow-sm {
-  animation: entrada-fade 0.4s ease-out both;
+  /* Sem animação de entrada aqui de propósito: essa regra pega QUALQUER cartão do sistema,
+     inclusive linha de lista repetida centenas de vezes (cliente, produto, assinatura...) — animar
+     tudo de uma vez numa tela com muitas linhas deixava o carregamento pesado. Quem quer a entrada
+     suave de verdade (poucos cartões "hero" por tela) usa a classe .anim-entrada direto. */
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.04),
     0 1px 3px rgba(0, 0, 0, 0.08),
