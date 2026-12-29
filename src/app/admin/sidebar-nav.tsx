@@ -56,9 +56,10 @@ export function SidebarNav({ grupos }: { grupos: NavGrupo[] }) {
                 href={link.href}
                 className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-150 ${idxGrupo > 0 ? "mt-1" : ""} ${
                   ativo
-                    ? "bg-gradient-to-r from-orange-600 to-orange-500 text-white shadow-[0_4px_16px_-4px_rgba(234,88,12,0.6)]"
+                    ? "text-neutral-900 shadow-[0_4px_16px_-4px_rgba(255,185,40,0.55)]"
                     : "text-orange-100/70 hover:bg-white/[0.06] hover:text-white hover:translate-x-0.5"
                 }`}
+                style={ativo ? { backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" } : undefined}
               >
                 <Icone className="w-4 h-4 shrink-0" />
                 {link.label}
@@ -95,9 +96,10 @@ export function SidebarNav({ grupos }: { grupos: NavGrupo[] }) {
                         href={l.href}
                         className={`flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm transition-all duration-150 ${
                           ativo
-                            ? "bg-gradient-to-r from-orange-600 to-orange-500 text-white font-medium shadow-[0_4px_14px_-4px_rgba(234,88,12,0.55)]"
+                            ? "text-neutral-900 font-medium shadow-[0_4px_14px_-4px_rgba(255,185,40,0.5)]"
                             : "text-orange-200/70 hover:bg-white/[0.06] hover:text-white hover:translate-x-0.5"
                         }`}
+                        style={ativo ? { backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" } : undefined}
                       >
                         <IconeLink className="w-3.5 h-3.5 shrink-0" />
                         {l.label}

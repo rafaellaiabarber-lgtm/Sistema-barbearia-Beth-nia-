@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShoppingCart, BarChart3, ThumbsUp, ThumbsDown, Scissors, Package, Sparkles, LayoutGrid, Calendar, Award, Wallet, Users, Crown } from "lucide-react";
+import { ShoppingCart, BarChart3, ThumbsUp, ThumbsDown, Scissors, Package, Sparkles, LayoutGrid, Calendar, Award, Wallet, Users, Crown, TrendingUp, CalendarCheck, Tag } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { formatarReais } from "@/lib/format";
@@ -38,6 +38,9 @@ export default async function AdminHomePage() {
   inicioGrafico.setDate(inicioGrafico.getDate() - (DIAS_GRAFICO - 1));
   inicioGrafico.setHours(0, 0, 0, 0);
 
+  const MESES_GRAFICO = 12;
+  const inicioGraficoMensal = new Date(agora.getFullYear(), agora.getMonth() - (MESES_GRAFICO - 1), 1);
+
   const [
     atendimentosMes,
     atendimentosMesAnterior,
@@ -48,6 +51,7 @@ export default async function AdminHomePage() {
     assinaturasAtivas,
     assinaturasParaInadimplencia,
     atendimentosGrafico,
+    atendimentosGraficoMensal,
     servicosCategorias,
     vendasProdutoHoje,
   ] = await Promise.all([
@@ -88,6 +92,10 @@ export default async function AdminHomePage() {
     }),
     prisma.atendimento.findMany({
       where: { barbeariaId: session.barbeariaId, status: "CONCLUIDO", concluidoEm: { gte: inicioGrafico, lte: agora } },
+      select: { concluidoEm: true, precoTotalCentavos: true },
+    }),
+    prisma.atendimento.findMany({
+      where: { barbeariaId: session.barbeariaId, status: "CONCLUIDO", concluidoEm: { gte: inicioGraficoMensal, lte: agora } },
       select: { concluidoEm: true, precoTotalCentavos: true },
     }),
     prisma.servico.findMany({
@@ -202,6 +210,22 @@ export default async function AdminHomePage() {
     return { label: ultimo ? "Hoje" : `${parseInt(dia, 10)}/${MESES_ABREV[parseInt(mesNum, 10) - 1]}`, valor };
   });
 
+  const porMesGrafico = new Map<string, number>();
+  for (let i = 0; i < MESES_GRAFICO; i++) {
+    const d = new Date(inicioGraficoMensal.getFullYear(), inicioGraficoMensal.getMonth() + i, 1);
+    porMesGrafico.set(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, 0);
+  }
+  for (const a of atendimentosGraficoMensal) {
+    const d = a.concluidoEm!;
+    const chave = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    porMesGrafico.set(chave, (porMesGrafico.get(chave) ?? 0) + a.precoTotalCentavos);
+  }
+  const dadosMensais = [...porMesGrafico.entries()].map(([chave, valor]) => {
+    const [anoNum, mesNum] = chave.split("-");
+    const ehAnoAtual = parseInt(anoNum, 10) === agora.getFullYear();
+    return { label: ehAnoAtual ? MESES_ABREV[parseInt(mesNum, 10) - 1] : `${MESES_ABREV[parseInt(mesNum, 10) - 1]}/${anoNum.slice(2)}`, valor };
+  });
+
   const totalMotoresHoje = motorPrincipalHojeCentavos + motorProdutosHojeCentavos + motorExtraHojeCentavos;
   const shareMotor = (valor: number) => (totalMotoresHoje > 0 ? (valor / totalMotoresHoje) * 100 : 0);
 
@@ -232,8 +256,8 @@ export default async function AdminHomePage() {
           icon={ShoppingCart}
           label="Faturamento hoje"
           valor={<Valor>{formatarReais(faturamentoHoje)}</Valor>}
-          gradienteDe="var(--color-amber-400)"
-          gradienteVia="var(--color-orange-500)"
+          gradienteDe="var(--dourado-claro)"
+          gradienteVia="var(--dourado)"
           gradienteAte="var(--color-orange-700)"
           extra={<Variacao atual={faturamentoHoje} anterior={faturamentoDiaAnterior} pilula comparativo="vs. ontem" />}
         />
@@ -241,9 +265,9 @@ export default async function AdminHomePage() {
           icon={BarChart3}
           label="Faturamento do mês"
           valor={<Valor>{formatarReais(faturamentoMes)}</Valor>}
-          gradienteDe="var(--color-blue-500)"
+          gradienteDe="var(--azul-eletrico)"
           gradienteVia="var(--color-blue-600)"
-          gradienteAte="var(--color-indigo-700)"
+          gradienteAte="var(--roxo-premium)"
           extra={<Variacao atual={faturamentoMes} anterior={faturamentoMesAnterior} pilula comparativo="vs. mês anterior" />}
         />
         <Link href="/admin/assinaturas" className="block">
@@ -251,9 +275,9 @@ export default async function AdminHomePage() {
             icon={ThumbsUp}
             label="Assinaturas ativas"
             valor={assinaturasAtivas}
-            gradienteDe="var(--color-green-500)"
+            gradienteDe="var(--verde-esmeralda)"
             gradienteVia="var(--color-emerald-600)"
-            gradienteAte="var(--color-emerald-800)"
+            gradienteAte="var(--color-emerald-900)"
           />
         </Link>
         <Link href="/admin/assinaturas" className="block">
@@ -261,16 +285,16 @@ export default async function AdminHomePage() {
             icon={ThumbsDown}
             label="Inadimplências"
             valor={inadimplentes.length}
-            gradienteDe="var(--color-red-600)"
+            gradienteDe="var(--vermelho-premium)"
             gradienteVia="var(--color-red-700)"
-            gradienteAte="var(--color-red-950)"
+            gradienteAte="#450a0a"
           />
         </Link>
       </div>
 
       <TituloSecao icon={Sparkles} titulo="Os 3 motores" destaque="— hoje" />
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10 -mt-4">
-        <CartaoVidro tintColor="var(--color-orange-500)">
+        <CartaoVidro tintColor="var(--dourado)">
           <div className="flex items-center gap-2 mb-4">
             <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-orange-500/10 text-orange-500 shrink-0 ring-1 ring-orange-500/20">
               <Scissors className="w-5 h-5" />
@@ -295,7 +319,7 @@ export default async function AdminHomePage() {
               </p>
             </div>
             <div className="flex flex-col items-center gap-1.5 shrink-0">
-              <AnelProgresso percentual={shareMotor(motorPrincipalHojeCentavos)} cor="var(--color-orange-500)" tamanho={96} espessura={9} />
+              <AnelProgresso percentual={shareMotor(motorPrincipalHojeCentavos)} cor="var(--dourado)" tamanho={96} espessura={9} />
               <span className="text-[9px] text-neutral-500 dark:text-neutral-400 text-center leading-tight">
                 do faturamento
                 <br />
@@ -304,7 +328,7 @@ export default async function AdminHomePage() {
             </div>
           </div>
         </CartaoVidro>
-        <CartaoVidro tintColor="var(--color-blue-500)">
+        <CartaoVidro tintColor="var(--azul-eletrico)">
           <div className="flex items-center gap-2 mb-4">
             <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-blue-500/10 text-blue-500 shrink-0 ring-1 ring-blue-500/20">
               <Package className="w-5 h-5" />
@@ -329,7 +353,7 @@ export default async function AdminHomePage() {
               </p>
             </div>
             <div className="flex flex-col items-center gap-1.5 shrink-0">
-              <AnelProgresso percentual={shareMotor(motorProdutosHojeCentavos)} cor="var(--color-blue-500)" tamanho={96} espessura={9} />
+              <AnelProgresso percentual={shareMotor(motorProdutosHojeCentavos)} cor="var(--azul-eletrico)" tamanho={96} espessura={9} />
               <span className="text-[9px] text-neutral-500 dark:text-neutral-400 text-center leading-tight">
                 do faturamento
                 <br />
@@ -338,7 +362,7 @@ export default async function AdminHomePage() {
             </div>
           </div>
         </CartaoVidro>
-        <CartaoVidro tintColor="var(--color-purple-500)">
+        <CartaoVidro tintColor="var(--roxo-premium)">
           <div className="flex items-center gap-2 mb-4">
             <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-purple-500/10 text-purple-500 shrink-0 ring-1 ring-purple-500/20">
               <Sparkles className="w-5 h-5" />
@@ -363,7 +387,7 @@ export default async function AdminHomePage() {
               </p>
             </div>
             <div className="flex flex-col items-center gap-1.5 shrink-0">
-              <AnelProgresso percentual={shareMotor(motorExtraHojeCentavos)} cor="var(--color-purple-500)" tamanho={96} espessura={9} />
+              <AnelProgresso percentual={shareMotor(motorExtraHojeCentavos)} cor="var(--roxo-premium)" tamanho={96} espessura={9} />
               <span className="text-[9px] text-neutral-500 dark:text-neutral-400 text-center leading-tight">
                 do faturamento
                 <br />
@@ -375,12 +399,12 @@ export default async function AdminHomePage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-10">
-        <CartaoVidro className="lg:col-span-2" tintColor="var(--color-amber-500)">
+        <CartaoVidro className="lg:col-span-2" tintColor="var(--dourado)">
           <h2 className="text-sm font-semibold text-neutral-700 dark:text-neutral-200 mb-1">Evolução do faturamento</h2>
           <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-4">Últimos dias, dia a dia</p>
-          <GraficoFaturamento dados30={dadosGrafico} />
+          <GraficoFaturamento dados30={dadosGrafico} dadosMensais={dadosMensais} />
         </CartaoVidro>
-        <CartaoVidro tintColor="var(--color-amber-500)">
+        <CartaoVidro tintColor="var(--dourado)">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-neutral-700 dark:text-neutral-200 mb-3">
             <Award className="w-4 h-4 text-orange-500" />
             Serviços mais vendidos (mês)
@@ -407,7 +431,13 @@ export default async function AdminHomePage() {
               </div>
             ))}
             {rankingServicos.length === 0 && (
-              <p className="text-neutral-500 dark:text-neutral-400 text-sm">Nenhum serviço vendido no mês.</p>
+              <div className="flex flex-col items-center justify-center text-center py-8 gap-2">
+                <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/5 ring-1 ring-white/10">
+                  <Award className="w-5 h-5" style={{ color: "var(--dourado)" }} />
+                </span>
+                <p className="text-neutral-500 dark:text-neutral-400 text-sm">Nenhum serviço vendido no mês ainda.</p>
+                <p className="text-neutral-400 dark:text-neutral-500 text-xs">O ranking aparece aqui assim que o primeiro atendimento for concluído.</p>
+              </div>
             )}
           </div>
         </CartaoVidro>
@@ -418,25 +448,37 @@ export default async function AdminHomePage() {
         Este mês
       </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
-        <CartaoVidro tintColor="var(--color-amber-500)">
-          <p className="text-neutral-500 dark:text-neutral-400 text-sm">Faturamento da semana</p>
+        <CartaoVidro tintColor="var(--dourado)">
+          <div className="flex items-center gap-2 mb-1">
+            <Wallet className="w-4 h-4" style={{ color: "var(--dourado)" }} />
+            <p className="text-neutral-500 dark:text-neutral-400 text-sm">Faturamento da semana</p>
+          </div>
           <p className="text-2xl font-bold text-orange-600 dark:text-orange-400 mb-1"><Valor>{formatarReais(faturamentoSemana)}</Valor></p>
           <Variacao atual={faturamentoSemana} anterior={faturamentoSemanaAnterior} />
         </CartaoVidro>
-        <CartaoVidro tintColor="var(--color-green-500)">
-          <p className="text-neutral-500 dark:text-neutral-400 text-sm">Lucro estimado</p>
+        <CartaoVidro tintColor="var(--verde-esmeralda)">
+          <div className="flex items-center gap-2 mb-1">
+            <TrendingUp className="w-4 h-4" style={{ color: "var(--verde-esmeralda)" }} />
+            <p className="text-neutral-500 dark:text-neutral-400 text-sm">Lucro estimado</p>
+          </div>
           <p className={`text-2xl font-bold mb-1 ${lucroMes < 0 ? "text-red-600" : "text-green-600"}`}>
             <Valor>{formatarReais(lucroMes)}</Valor>
           </p>
           <Variacao atual={lucroMes} anterior={lucroMesAnterior} />
         </CartaoVidro>
-        <CartaoVidro tintColor="var(--color-blue-500)">
-          <p className="text-neutral-500 dark:text-neutral-400 text-sm">Atendimentos</p>
+        <CartaoVidro tintColor="var(--azul-eletrico)">
+          <div className="flex items-center gap-2 mb-1">
+            <CalendarCheck className="w-4 h-4" style={{ color: "var(--azul-eletrico)" }} />
+            <p className="text-neutral-500 dark:text-neutral-400 text-sm">Atendimentos</p>
+          </div>
           <p className="text-2xl font-bold text-orange-600 dark:text-orange-400 mb-1">{qtdAtendimentosMes}</p>
           <Variacao atual={qtdAtendimentosMes} anterior={qtdAtendimentosMesAnterior} />
         </CartaoVidro>
-        <CartaoVidro tintColor="var(--color-purple-500)">
-          <p className="text-neutral-500 dark:text-neutral-400 text-sm">Ticket médio (por atendimento)</p>
+        <CartaoVidro tintColor="var(--roxo-premium)">
+          <div className="flex items-center gap-2 mb-1">
+            <Tag className="w-4 h-4" style={{ color: "var(--roxo-premium)" }} />
+            <p className="text-neutral-500 dark:text-neutral-400 text-sm">Ticket médio (por atendimento)</p>
+          </div>
           <p className="text-2xl font-bold text-orange-600 dark:text-orange-400 mb-1"><Valor>{formatarReais(ticketMedioMes)}</Valor></p>
           <Variacao atual={ticketMedioMes} anterior={ticketMedioMesAnterior} />
           <div className="mt-3 pt-3 border-t border-neutral-100 dark:border-white/10">
@@ -510,7 +552,7 @@ export default async function AdminHomePage() {
               </div>
               <AnelProgresso
                 percentual={totalRankingBarbeiros > 0 ? (b.totalCentavos / totalRankingBarbeiros) * 100 : 0}
-                cor="var(--color-blue-500)"
+                cor="var(--azul-eletrico)"
                 tamanho={48}
                 espessura={5}
               />

@@ -5,11 +5,28 @@
 :root {
   --background: #fafaf9;
   --foreground: #1c1917;
+
+  /*
+   * Design tokens de marca do tema "Dark Premium" pedido pelo Rafael — valores hexadecimais
+   * exatos (não as aproximações padrão do Tailwind). Ficam em :root (não só em .dark) porque são
+   * cores fixas de marca, não cores que mudam com o tema claro/escuro — usadas em cartões, anéis
+   * de progresso, gráfico e menu lateral, principalmente no visual escuro.
+   */
+  --dourado: #ffb928;
+  --dourado-claro: #ffd45a;
+  --azul-eletrico: #278bff;
+  --verde-esmeralda: #00d68f;
+  --vermelho-premium: #ff304f;
+  --roxo-premium: #a855f7;
 }
 
 .dark {
   --background: #0a0a0a;
   --foreground: #f5f5f4;
+  --bg-principal: #08090c;
+  --bg-secundario: #111318;
+  --bg-card: #171a20;
+  --texto-secundario-premium: #a0a5b0;
 }
 
 @theme inline {

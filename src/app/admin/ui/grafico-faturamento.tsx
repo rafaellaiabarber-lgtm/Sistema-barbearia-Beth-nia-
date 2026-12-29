@@ -4,6 +4,7 @@ import { useState } from "react";
 import { formatarReais } from "@/lib/format";
 
 type Ponto = { label: string; valor: number };
+type Periodo = 7 | 30 | 365;
 
 function numeroAgradavel(valor: number) {
   if (valor <= 0) return 1;
@@ -19,11 +20,17 @@ function formatarEixo(centavos: number) {
   return `${Math.round(reais)}`;
 }
 
-export function GraficoFaturamento({ dados30 }: { dados30: Ponto[] }) {
-  const [periodo, setPeriodo] = useState<7 | 30>(7);
+const OPCOES_PERIODO: { valor: Periodo; label: string }[] = [
+  { valor: 7, label: "7 dias" },
+  { valor: 30, label: "30 dias" },
+  { valor: 365, label: "12 meses" },
+];
+
+export function GraficoFaturamento({ dados30, dadosMensais }: { dados30: Ponto[]; dadosMensais: Ponto[] }) {
+  const [periodo, setPeriodo] = useState<Periodo>(7);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
 
-  const dados = periodo === 7 ? dados30.slice(-7) : dados30;
+  const dados = periodo === 365 ? dadosMensais : periodo === 30 ? dados30 : dados30.slice(-7);
   const maxReal = Math.max(...dados.map((d) => d.valor), 1);
   const max = numeroAgradavel(maxReal);
   const altura = 220;
@@ -48,21 +55,22 @@ export function GraficoFaturamento({ dados30 }: { dados30: Ponto[] }) {
     <div>
       <div className="flex items-center justify-end mb-2">
         <div className="inline-flex rounded-full bg-neutral-100 dark:bg-white/[0.06] border border-neutral-200 dark:border-white/10 p-1 text-xs font-semibold shadow-sm dark:shadow-[0_4px_14px_-6px_rgba(0,0,0,0.5)]">
-          {([7, 30] as const).map((p) => (
+          {OPCOES_PERIODO.map((op) => (
             <button
-              key={p}
+              key={op.valor}
               type="button"
               onClick={() => {
-                setPeriodo(p);
+                setPeriodo(op.valor);
                 setHoverIndex(null);
               }}
               className={`rounded-full px-3 py-1 transition-colors ${
-                periodo === p
-                  ? "bg-gradient-to-r from-amber-400 to-orange-600 text-white shadow-sm"
+                periodo === op.valor
+                  ? "text-neutral-900 shadow-sm font-bold"
                   : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-white"
               }`}
+              style={periodo === op.valor ? { backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" } : undefined}
             >
-              {p} dias
+              {op.label}
             </button>
           ))}
         </div>
@@ -87,7 +95,10 @@ export function GraficoFaturamento({ dados30 }: { dados30: Ponto[] }) {
               className="absolute -translate-x-1/2 -translate-y-full z-10 pointer-events-none transition-all duration-150"
               style={{ left: `${coordenadas[indiceAtivo].x}%`, top: coordenadas[indiceAtivo].y - 10 }}
             >
-              <div className="rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 text-white text-xs font-bold px-3 py-1.5 shadow-[0_10px_25px_-6px_rgba(234,88,12,0.6)] border border-white/20 whitespace-nowrap">
+              <div
+                className="rounded-lg text-neutral-900 text-xs font-bold px-3 py-1.5 shadow-[0_10px_25px_-6px_rgba(255,185,40,0.55)] border border-white/30 whitespace-nowrap"
+                style={{ backgroundImage: "linear-gradient(135deg, var(--dourado-claro), var(--dourado))" }}
+              >
                 {formatarReais(ativo.valor)}
               </div>
             </div>
@@ -96,14 +107,14 @@ export function GraficoFaturamento({ dados30 }: { dados30: Ponto[] }) {
           <svg viewBox={`0 0 100 ${altura}`} preserveAspectRatio="none" className="w-full h-full overflow-visible">
             <defs>
               <linearGradient id="linhaFaturamento" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="var(--color-amber-300)" />
-                <stop offset="55%" stopColor="var(--color-amber-500)" />
-                <stop offset="100%" stopColor="var(--color-orange-600)" />
+                <stop offset="0%" stopColor="var(--dourado-claro)" />
+                <stop offset="55%" stopColor="var(--dourado)" />
+                <stop offset="100%" stopColor="var(--dourado)" />
               </linearGradient>
               <linearGradient id="areaFaturamento" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--color-amber-400)" stopOpacity="0.55" />
-                <stop offset="55%" stopColor="var(--color-orange-500)" stopOpacity="0.18" />
-                <stop offset="100%" stopColor="var(--color-orange-500)" stopOpacity="0" />
+                <stop offset="0%" stopColor="var(--dourado-claro)" stopOpacity="0.55" />
+                <stop offset="55%" stopColor="var(--dourado)" stopOpacity="0.18" />
+                <stop offset="100%" stopColor="var(--dourado)" stopOpacity="0" />
               </linearGradient>
               <filter id="brilhoLinha" x="-50%" y="-50%" width="200%" height="200%">
                 <feGaussianBlur stdDeviation="1.6" result="blurFino" />
@@ -132,7 +143,7 @@ export function GraficoFaturamento({ dados30 }: { dados30: Ponto[] }) {
                 y1={0}
                 x2={coordenadas[indiceAtivo].x}
                 y2={altura}
-                stroke="var(--color-orange-400)"
+                stroke="var(--dourado-claro)"
                 strokeOpacity={0.3}
                 strokeDasharray="3 3"
                 vectorEffect="non-scaling-stroke"
@@ -149,18 +160,21 @@ export function GraficoFaturamento({ dados30 }: { dados30: Ponto[] }) {
               onMouseLeave={() => setHoverIndex(null)}
             >
               {i === coordenadas.length - 1 && (
-                <span className="absolute inset-0 m-auto w-2.5 h-2.5 rounded-full bg-orange-400 animate-ping opacity-60" />
+                <span
+                  className="absolute inset-0 m-auto w-2.5 h-2.5 rounded-full animate-ping opacity-60"
+                  style={{ backgroundColor: "var(--dourado-claro)" }}
+                />
               )}
               <span
                 className="absolute inset-0 m-auto rounded-full ring-2 ring-white/80 dark:ring-neutral-950"
                 style={{
                   width: i === indiceAtivo ? 11 : 8,
                   height: i === indiceAtivo ? 11 : 8,
-                  backgroundColor: "var(--color-orange-500)",
+                  backgroundColor: "var(--dourado)",
                   boxShadow:
                     i === indiceAtivo
-                      ? "0 0 12px 2px color-mix(in srgb, var(--color-orange-500) 70%, transparent)"
-                      : "0 0 6px 0 color-mix(in srgb, var(--color-orange-500) 50%, transparent)",
+                      ? "0 0 12px 2px color-mix(in srgb, var(--dourado) 70%, transparent)"
+                      : "0 0 6px 0 color-mix(in srgb, var(--dourado) 50%, transparent)",
                 }}
               />
             </div>

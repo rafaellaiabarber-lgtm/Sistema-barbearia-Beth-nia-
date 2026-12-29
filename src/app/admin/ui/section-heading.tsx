@@ -17,23 +17,27 @@ export function TituloSecao({
   brilho?: boolean;
 }) {
   return (
-    <div className="relative mb-6 pb-2">
+    <div
+      className={`relative mb-6 ${
+        brilho ? "rounded-2xl px-4 py-4 -mx-4 dark:bg-[var(--bg-secundario)]/60 dark:border-b dark:border-white/[0.06]" : "pb-2"
+      }`}
+    >
       {brilho && (
         <div
-          className="hidden dark:block absolute top-0 right-0 w-full max-w-xl h-20 pointer-events-none"
+          className="hidden dark:block absolute top-0 right-0 w-full max-w-xl h-20 rounded-2xl pointer-events-none"
           style={{
             backgroundImage:
-              "linear-gradient(100deg, transparent 0%, transparent 58%, rgba(251,191,36,0.22) 72%, rgba(252,211,77,0.55) 80%, rgba(251,191,36,0.22) 88%, transparent 100%)",
+              "linear-gradient(100deg, transparent 0%, transparent 58%, rgba(255,185,40,0.22) 72%, rgba(255,212,90,0.5) 80%, rgba(255,185,40,0.22) 88%, transparent 100%)",
           }}
         />
       )}
-      <div className="flex items-start justify-between gap-4 flex-wrap">
+      <div className="relative flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="flex items-center gap-2 text-2xl md:text-3xl font-extrabold tracking-tight text-neutral-900 dark:text-white">
             {Icon && <Icon className="w-6 h-6 text-orange-500 dark:text-orange-400 shrink-0" />}
             <span>
               {titulo}
-              {destaque && <span className="text-orange-600 dark:text-orange-400"> {destaque}</span>}
+              {destaque && <span className="text-orange-600 dark:text-[var(--dourado)]"> {destaque}</span>}
             </span>
           </h1>
           {subtitulo && <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">{subtitulo}</p>}
