@@ -181,7 +181,7 @@ export function ExportarRelatorioDetalhadoButton({
       type="button"
       onClick={exportarPdf}
       disabled={gerandoPdf}
-      className="flex items-center gap-1.5 rounded-lg bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-60 border border-neutral-300 dark:border-neutral-600 text-sm font-medium px-4 py-2"
+      className="flex items-center gap-1.5 rounded-lg bg-white dark:bg-black/30 hover:bg-neutral-100 dark:hover:bg-black/50 disabled:opacity-60 border border-neutral-300 dark:border-white/10 text-sm font-medium px-4 py-2"
     >
       {gerandoPdf ? (
         "Gerando..."

@@ -61,7 +61,7 @@ export function CalculadoraComissaoCombinada({
   }
 
   return (
-    <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm mb-8">
+    <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm mb-8">
       <h2 className="font-semibold mb-1">Calcular comissão combinada</h2>
       <p className="text-neutral-400 dark:text-neutral-500 text-xs mb-4">
         {barbeiroNome} fez {quantidade} atendimento(s) de {servicoNome} em {periodoLabel} — comissão automática hoje:{" "}
@@ -78,14 +78,15 @@ export function CalculadoraComissaoCombinada({
             value={valorCombinado}
             onChange={(e) => setValorCombinado(e.target.value)}
             placeholder={(comissaoAtualCentavos / 100).toFixed(2).replace(".", ",")}
-            className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-32"
+            className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm w-32"
           />
         </div>
         <button
           type="button"
           onClick={exportarPdf}
           disabled={!podeExportar || gerandoPdf}
-          className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-white font-semibold px-4 py-2 text-sm"
+          style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+          className="rounded-lg text-neutral-900 disabled:opacity-50 font-semibold px-4 py-2 text-sm"
         >
           {gerandoPdf ? "Gerando..." : "Exportar PDF"}
         </button>
@@ -94,7 +95,7 @@ export function CalculadoraComissaoCombinada({
       {valorCombinado.trim() !== "" && (
         <p className="text-sm">
           Média por atendimento:{" "}
-          <span className="font-semibold text-orange-600 dark:text-orange-400">{formatarReais(mediaCentavos)}</span>
+          <span className="font-semibold text-orange-600 dark:text-[var(--dourado)]">{formatarReais(mediaCentavos)}</span>
         </p>
       )}
     </div>

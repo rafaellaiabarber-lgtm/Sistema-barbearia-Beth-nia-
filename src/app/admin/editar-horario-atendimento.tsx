@@ -45,7 +45,7 @@ export function EditarHorarioAtendimento({
           type="datetime-local"
           required
           defaultValue={chamadoEmValor}
-          className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-2 py-1 text-sm"
+          className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-2 py-1 text-sm"
         />
       </div>
       <div>
@@ -55,13 +55,14 @@ export function EditarHorarioAtendimento({
           type="datetime-local"
           required
           defaultValue={concluidoEmValor}
-          className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-2 py-1 text-sm"
+          className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-2 py-1 text-sm"
         />
       </div>
       <button
         type="submit"
         disabled={pendente}
-        className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-3 py-1.5 text-sm"
+        style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+        className="rounded-lg text-neutral-900 disabled:opacity-60 font-semibold px-3 py-1.5 text-sm"
       >
         {pendente ? "Salvando..." : "Salvar"}
       </button>

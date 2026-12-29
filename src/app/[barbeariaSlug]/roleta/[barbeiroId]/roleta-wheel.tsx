@@ -83,7 +83,7 @@ export function RoletaWheel({
       {(etapa === "girando" || etapa === "resultado") && (
         <div className="relative w-80 h-80">
           <div
-            className="absolute -top-2 left-1/2 -tranneutral-x-1/2 z-10"
+            className="absolute -top-2 left-1/2 -translate-x-1/2 z-10"
             style={{
               width: 0,
               height: 0,

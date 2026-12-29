@@ -1,8 +1,10 @@
+import { ClipboardList } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { formatarReais } from "@/lib/format";
 import { type Periodo, calcularIntervalo, validarPeriodo } from "@/lib/periodo";
 import { comissaoServicos, comissaoProdutos } from "@/lib/comissao";
 import { requireSession } from "@/lib/session";
+import { TituloSecao } from "../ui/section-heading";
 import { FiltroRelatorio } from "../filtro-relatorio";
 import { Valor } from "../../valor";
 
@@ -117,7 +119,7 @@ export default async function DrePage({
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">DRE simplificada</h1>
+      <TituloSecao icon={ClipboardList} titulo="DRE" destaque="simplificada" brilho />
 
       <FiltroRelatorio
         basePath="/admin/dre"
@@ -130,14 +132,14 @@ export default async function DrePage({
         mostrarServico={false}
       />
 
-      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-sm overflow-hidden mb-6">
+      <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl shadow-sm overflow-hidden mb-6">
         {linhas.map((l) => (
           <div
             key={l.label}
             className={`flex items-center justify-between px-5 py-3 text-sm ${
-              l.subtotal ? "bg-neutral-50 dark:bg-black font-semibold border-t border-b border-neutral-200 dark:border-neutral-800" : ""
+              l.subtotal ? "bg-neutral-50 dark:bg-black font-semibold border-t border-b border-black/5 dark:border-white/10" : ""
             } ${l.destaque ? "bg-orange-50 dark:bg-orange-950 font-bold text-base" : ""} ${
-              !l.subtotal && !l.destaque ? "border-b border-neutral-100 dark:border-neutral-800 last:border-b-0" : ""
+              !l.subtotal && !l.destaque ? "border-b border-black/5 dark:border-white/10 last:border-b-0" : ""
             }`}
           >
             <span className={l.destaque ? "text-orange-900 dark:text-orange-200" : "text-neutral-700 dark:text-neutral-200"}>{l.label}</span>
@@ -158,9 +160,9 @@ export default async function DrePage({
         ))}
       </div>
 
-      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+      <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
         <p className="text-neutral-500 dark:text-neutral-400 text-sm">Margem líquida no período</p>
-        <p className={`text-2xl font-bold ${lucroLiquidoCentavos < 0 ? "text-red-600" : "text-orange-600 dark:text-orange-400"}`}>
+        <p className={`text-2xl font-bold ${lucroLiquidoCentavos < 0 ? "text-red-600" : "text-orange-600 dark:text-[var(--dourado)]"}`}>
           {margemPercentual}%
         </p>
       </div>

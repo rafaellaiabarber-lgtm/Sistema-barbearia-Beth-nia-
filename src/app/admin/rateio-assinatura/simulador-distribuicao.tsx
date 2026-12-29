@@ -98,7 +98,7 @@ export function SimuladorDistribuicao({
       <button
         type="button"
         onClick={() => setAberto(true)}
-        className="text-orange-600 dark:text-orange-400 text-sm hover:underline mb-8 block"
+        className="text-orange-600 dark:text-[var(--dourado)] text-sm hover:underline mb-8 block"
       >
         Simular distribuição com valores de exemplo →
       </button>
@@ -108,7 +108,7 @@ export function SimuladorDistribuicao({
   const semDados = barbeiros.length === 0 || servicos.length === 0;
 
   return (
-    <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm mb-8">
+    <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm mb-8">
       <div className="flex items-start justify-between mb-1">
         <h2 className="font-semibold">Simular distribuição</h2>
         <button
@@ -139,17 +139,17 @@ export function SimuladorDistribuicao({
               value={valorTotal}
               onChange={(e) => setValorTotal(e.target.value)}
               placeholder="10.000,00"
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-40"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm w-40"
             />
           </div>
 
           <div className="space-y-2 mb-3">
             {linhas.map((l) => (
-              <div key={l.id} className="flex flex-wrap items-center gap-2 border-t border-neutral-100 dark:border-neutral-800 pt-2">
+              <div key={l.id} className="flex flex-wrap items-center gap-2 border-t border-black/5 dark:border-white/10 pt-2">
                 <select
                   value={l.barbeiroId}
                   onChange={(e) => atualizarLinha(l.id, "barbeiroId", e.target.value)}
-                  className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-2 py-1.5 text-sm"
+                  className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-2 py-1.5 text-sm"
                 >
                   {barbeiros.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -161,7 +161,7 @@ export function SimuladorDistribuicao({
                 <select
                   value={l.servicoId}
                   onChange={(e) => atualizarLinha(l.id, "servicoId", e.target.value)}
-                  className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-2 py-1.5 text-sm"
+                  className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-2 py-1.5 text-sm"
                 >
                   {servicos.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -176,7 +176,7 @@ export function SimuladorDistribuicao({
                     value={l.fichasManual}
                     onChange={(e) => atualizarLinha(l.id, "fichasManual", e.target.value)}
                     placeholder="fichas/unid."
-                    className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-2 py-1.5 text-sm w-24"
+                    className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-2 py-1.5 text-sm w-24"
                   />
                 )}
 
@@ -186,7 +186,7 @@ export function SimuladorDistribuicao({
                   step="1"
                   value={l.quantidade}
                   onChange={(e) => atualizarLinha(l.id, "quantidade", e.target.value)}
-                  className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-2 py-1.5 text-sm w-20"
+                  className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-2 py-1.5 text-sm w-20"
                 />
                 <span className="text-neutral-400 dark:text-neutral-500 text-xs">unid.</span>
 
@@ -204,12 +204,12 @@ export function SimuladorDistribuicao({
           <button
             type="button"
             onClick={adicionarLinha}
-            className="text-orange-600 dark:text-orange-400 text-sm hover:underline mb-5 block"
+            className="text-orange-600 dark:text-[var(--dourado)] text-sm hover:underline mb-5 block"
           >
             + Adicionar linha
           </button>
 
-          <div className="border-t border-neutral-100 dark:border-neutral-800 pt-4">
+          <div className="border-t border-black/5 dark:border-white/10 pt-4">
             <p className="text-neutral-500 dark:text-neutral-400 text-sm">Resultado da simulação</p>
             <p className="text-neutral-400 dark:text-neutral-500 text-xs mb-3">
               {resultado.totalFichas} ficha(s) no total, de {formatarReais(resultado.valorTotalCentavos)}
@@ -220,11 +220,11 @@ export function SimuladorDistribuicao({
                 {resultado.itens.map((i) => (
                   <div
                     key={i.barbeiroId}
-                    className="flex items-center justify-between text-sm border-t border-neutral-100 dark:border-neutral-800 pt-2"
+                    className="flex items-center justify-between text-sm border-t border-black/5 dark:border-white/10 pt-2"
                   >
                     <span className="font-medium">{i.nome}</span>
                     <span className="text-neutral-500 dark:text-neutral-400">{i.fichas} ficha(s)</span>
-                    <span className="font-semibold text-orange-600 dark:text-orange-400">
+                    <span className="font-semibold text-orange-600 dark:text-[var(--dourado)]">
                       {formatarReais(i.valorCentavos)}
                     </span>
                   </div>

@@ -17,13 +17,13 @@ export function TaxaCartaoForm({ taxaCartaoPercentualX100 }: { taxaCartaoPercent
           name="taxaCartao"
           placeholder="sem taxa definida"
           defaultValue={taxaCartaoPercentualX100 !== null ? percentualX100ParaValor(taxaCartaoPercentualX100) : ""}
-          className="w-40 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-2 py-1.5 text-sm"
+          className="w-40 rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-2 py-1.5 text-sm"
         />
       </div>
       <button
         type="submit"
         disabled={pendente}
-        className="text-sm text-orange-600 dark:text-orange-400 hover:underline disabled:opacity-60 py-1.5"
+        className="text-sm text-orange-600 dark:text-[var(--dourado)] hover:underline disabled:opacity-60 py-1.5"
       >
         {pendente ? "..." : "Salvar"}
       </button>

@@ -33,12 +33,13 @@ export function EditarPagamento({ pagamentoId, dataAtual }: { pagamentoId: strin
         type="date"
         required
         defaultValue={dataAtual}
-        className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-2 py-1 text-xs"
+        className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-2 py-1 text-xs"
       />
       <button
         type="submit"
         disabled={pendente}
-        className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-2 py-1 text-xs"
+        style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+        className="rounded-lg text-neutral-900 disabled:opacity-60 font-semibold px-2 py-1 text-xs"
       >
         {pendente ? "Salvando..." : "Salvar"}
       </button>

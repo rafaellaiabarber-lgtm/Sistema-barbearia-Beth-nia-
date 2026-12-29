@@ -1,7 +1,10 @@
+import { ArrowLeftRight, ArrowUpCircle, ArrowDownCircle, Wallet } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { formatarReais } from "@/lib/format";
 import { type Periodo, calcularIntervalo, validarPeriodo } from "@/lib/periodo";
+import { TituloSecao } from "../ui/section-heading";
+import { CartaoEstatistica } from "../ui/stat-card";
 import { FiltroRelatorio } from "../filtro-relatorio";
 import { GraficoBarras } from "../grafico-barras";
 import { Valor } from "../../valor";
@@ -81,7 +84,7 @@ export default async function FluxoCaixaPage({
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Fluxo de caixa</h1>
+      <TituloSecao icon={ArrowLeftRight} titulo="Fluxo" destaque="de caixa" brilho />
 
       <FiltroRelatorio
         basePath="/admin/fluxo-caixa"
@@ -95,26 +98,31 @@ export default async function FluxoCaixaPage({
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-        <div className="rounded-xl p-5 shadow-sm bg-green-600 text-white">
-          <p className="text-2xl font-bold mb-1"><Valor>{formatarReais(totalEntradasCentavos)}</Valor></p>
-          <p className="text-green-100 text-sm">Total de entradas</p>
-        </div>
-        <div className="rounded-xl p-5 shadow-sm bg-red-600 text-white">
-          <p className="text-2xl font-bold mb-1"><Valor>{formatarReais(totalSaidasCentavos)}</Valor></p>
-          <p className="text-red-100 text-sm">Total de saídas</p>
-        </div>
-        <div
-          className={`rounded-xl p-5 shadow-sm ${
-            saldoPeriodoCentavos < 0 ? "bg-red-700 text-white" : "bg-orange-600 text-white"
-          }`}
-        >
-          <p className="text-2xl font-bold mb-1"><Valor>{formatarReais(saldoPeriodoCentavos)}</Valor></p>
-          <p className={`text-sm ${saldoPeriodoCentavos < 0 ? "text-red-100" : "text-orange-100"}`}>Saldo do período</p>
-        </div>
+        <CartaoEstatistica
+          icon={ArrowUpCircle}
+          label="Total de entradas"
+          valor={<Valor>{formatarReais(totalEntradasCentavos)}</Valor>}
+          gradienteDe="var(--verde-esmeralda)"
+          gradienteAte="var(--color-emerald-700)"
+        />
+        <CartaoEstatistica
+          icon={ArrowDownCircle}
+          label="Total de saídas"
+          valor={<Valor>{formatarReais(totalSaidasCentavos)}</Valor>}
+          gradienteDe="var(--vermelho-premium)"
+          gradienteAte="var(--color-red-800)"
+        />
+        <CartaoEstatistica
+          icon={Wallet}
+          label="Saldo do período"
+          valor={<Valor>{formatarReais(saldoPeriodoCentavos)}</Valor>}
+          gradienteDe={saldoPeriodoCentavos < 0 ? "var(--vermelho-premium)" : "var(--dourado-claro)"}
+          gradienteAte={saldoPeriodoCentavos < 0 ? "var(--color-red-800)" : "var(--color-orange-700)"}
+        />
       </div>
 
       {linhas.length > 0 && (
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm mb-8">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm mb-8">
           <h2 className="text-sm font-semibold text-neutral-700 dark:text-neutral-200 mb-4">Saldo diário (entradas − saídas)</h2>
           <GraficoBarras dados={dadosGrafico} />
         </div>
@@ -128,7 +136,7 @@ export default async function FluxoCaixaPage({
           {linhas.map((l) => (
             <div
               key={l.chave}
-              className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm"
+              className="flex flex-wrap items-center justify-between gap-3 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm"
             >
               <p className="font-medium">{formatarChaveDia(l.chave)}</p>
               <div className="flex items-center gap-6 text-sm">

@@ -1,4 +1,4 @@
-import { PartyPopper } from "lucide-react";
+import { PartyPopper, HandCoins } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { formatarReais } from "@/lib/format";
@@ -7,6 +7,8 @@ import { marcarComissaoPaga, desmarcarComissaoPaga } from "@/lib/actions/comisso
 import { comissaoServicos, comissaoProdutos } from "@/lib/comissao";
 import { FiltroRelatorio, normalizarServicoIds } from "../filtro-relatorio";
 import { Scissors, Package, Sparkles } from "lucide-react";
+import { TituloSecao } from "../ui/section-heading";
+import { CartaoVidro } from "../ui/glass-card";
 import { CorrigirComissaoCobertaButton } from "./corrigir-comissao-coberta-button";
 import { CalculadoraComissaoCombinada } from "./calculadora-comissao-combinada";
 import { ExportarRelatorioDetalhadoButton } from "./exportar-relatorio-detalhado-button";
@@ -310,9 +312,12 @@ export default async function ComissoesPage({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <h1 className="text-2xl font-bold">Comissões</h1>
-        <div className="flex flex-wrap items-center gap-2">
+      <TituloSecao
+        icon={HandCoins}
+        titulo="Comissões"
+        brilho
+        acao={
+          <div className="flex flex-wrap items-center gap-2">
           <ExportarRelatorioDetalhadoButton
             barbeariaNome={minhaBarbearia?.nome ?? "Barbearia"}
             periodoLabel={periodoLabel}
@@ -351,53 +356,60 @@ export default async function ComissoesPage({
               };
             })}
           />
-        </div>
-      </div>
+          </div>
+        }
+      />
 
       <h2 className="text-lg font-semibold mb-3">Os 3 motores no período</h2>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-        <div className="rounded-xl p-5 shadow-sm bg-orange-600 text-white flex items-start justify-between">
-          <div>
-            <p className="text-orange-100 text-sm mb-2">Corte &amp; Barba</p>
-            <p className="text-orange-100 text-xs">Bruto</p>
-            <p className="text-xl font-bold"><Valor>{formatarReais(motores[0].faturamentoCentavos)}</Valor></p>
-            <p className="text-orange-100 text-xs mt-1">Comissão dos barbeiros</p>
-            <p className="text-xl font-bold"><Valor>{formatarReais(motores[0].comissaoCentavos)}</Valor></p>
-            <p className="text-orange-100 text-xs mt-1">Margem líquida de lucro</p>
-            <p className="text-xl font-bold">
-              <Valor>{formatarReais(motores[0].faturamentoCentavos - motores[0].comissaoCentavos)}</Valor>
-            </p>
+        <CartaoVidro tintColor="var(--dourado)">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-orange-500/10 text-orange-500 shrink-0 ring-1 ring-orange-500/20">
+              <Scissors className="w-5 h-5" />
+            </span>
+            <p className="font-semibold text-neutral-800 dark:text-neutral-100">Corte &amp; Barba</p>
           </div>
-          <Scissors className="w-7 h-7 text-orange-200 shrink-0" />
-        </div>
-        <div className="rounded-xl p-5 shadow-sm bg-amber-500 text-white flex items-start justify-between">
-          <div>
-            <p className="text-amber-100 text-sm mb-2">Produtos</p>
-            <p className="text-amber-100 text-xs">Bruto</p>
-            <p className="text-xl font-bold"><Valor>{formatarReais(motores[1].faturamentoCentavos)}</Valor></p>
-            <p className="text-amber-100 text-xs mt-1">Comissão dos barbeiros</p>
-            <p className="text-xl font-bold"><Valor>{formatarReais(motores[1].comissaoCentavos)}</Valor></p>
-            <p className="text-amber-100 text-xs mt-1">Margem líquida de lucro</p>
-            <p className="text-xl font-bold">
-              <Valor>{formatarReais(motores[1].faturamentoCentavos - motores[1].comissaoCentavos)}</Valor>
-            </p>
+          <p className="text-neutral-500 dark:text-neutral-300 text-xs">Bruto</p>
+          <p className="text-xl font-bold text-orange-600 dark:text-orange-400"><Valor>{formatarReais(motores[0].faturamentoCentavos)}</Valor></p>
+          <p className="text-neutral-500 dark:text-neutral-300 text-xs mt-1">Comissão dos barbeiros</p>
+          <p className="text-xl font-bold text-orange-600 dark:text-orange-400"><Valor>{formatarReais(motores[0].comissaoCentavos)}</Valor></p>
+          <p className="text-neutral-500 dark:text-neutral-300 text-xs mt-1">Margem líquida de lucro</p>
+          <p className="text-xl font-bold text-green-600 dark:text-green-400">
+            <Valor>{formatarReais(motores[0].faturamentoCentavos - motores[0].comissaoCentavos)}</Valor>
+          </p>
+        </CartaoVidro>
+        <CartaoVidro tintColor="var(--azul-eletrico)">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-blue-500/10 text-blue-500 shrink-0 ring-1 ring-blue-500/20">
+              <Package className="w-5 h-5" />
+            </span>
+            <p className="font-semibold text-neutral-800 dark:text-neutral-100">Produtos</p>
           </div>
-          <Package className="w-7 h-7 text-amber-200 shrink-0" />
-        </div>
-        <div className="rounded-xl p-5 shadow-sm bg-rose-500 text-white flex items-start justify-between">
-          <div>
-            <p className="text-rose-100 text-sm mb-2">Serviços extras</p>
-            <p className="text-rose-100 text-xs">Bruto</p>
-            <p className="text-xl font-bold"><Valor>{formatarReais(motores[2].faturamentoCentavos)}</Valor></p>
-            <p className="text-rose-100 text-xs mt-1">Comissão dos barbeiros</p>
-            <p className="text-xl font-bold"><Valor>{formatarReais(motores[2].comissaoCentavos)}</Valor></p>
-            <p className="text-rose-100 text-xs mt-1">Margem líquida de lucro</p>
-            <p className="text-xl font-bold">
-              <Valor>{formatarReais(motores[2].faturamentoCentavos - motores[2].comissaoCentavos)}</Valor>
-            </p>
+          <p className="text-neutral-500 dark:text-neutral-300 text-xs">Bruto</p>
+          <p className="text-xl font-bold text-blue-600 dark:text-blue-400"><Valor>{formatarReais(motores[1].faturamentoCentavos)}</Valor></p>
+          <p className="text-neutral-500 dark:text-neutral-300 text-xs mt-1">Comissão dos barbeiros</p>
+          <p className="text-xl font-bold text-blue-600 dark:text-blue-400"><Valor>{formatarReais(motores[1].comissaoCentavos)}</Valor></p>
+          <p className="text-neutral-500 dark:text-neutral-300 text-xs mt-1">Margem líquida de lucro</p>
+          <p className="text-xl font-bold text-green-600 dark:text-green-400">
+            <Valor>{formatarReais(motores[1].faturamentoCentavos - motores[1].comissaoCentavos)}</Valor>
+          </p>
+        </CartaoVidro>
+        <CartaoVidro tintColor="var(--roxo-premium)">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-purple-500/10 text-purple-500 shrink-0 ring-1 ring-purple-500/20">
+              <Sparkles className="w-5 h-5" />
+            </span>
+            <p className="font-semibold text-neutral-800 dark:text-neutral-100">Serviços extras</p>
           </div>
-          <Sparkles className="w-7 h-7 text-rose-200 shrink-0" />
-        </div>
+          <p className="text-neutral-500 dark:text-neutral-300 text-xs">Bruto</p>
+          <p className="text-xl font-bold text-purple-600 dark:text-purple-400"><Valor>{formatarReais(motores[2].faturamentoCentavos)}</Valor></p>
+          <p className="text-neutral-500 dark:text-neutral-300 text-xs mt-1">Comissão dos barbeiros</p>
+          <p className="text-xl font-bold text-purple-600 dark:text-purple-400"><Valor>{formatarReais(motores[2].comissaoCentavos)}</Valor></p>
+          <p className="text-neutral-500 dark:text-neutral-300 text-xs mt-1">Margem líquida de lucro</p>
+          <p className="text-xl font-bold text-green-600 dark:text-green-400">
+            <Valor>{formatarReais(motores[2].faturamentoCentavos - motores[2].comissaoCentavos)}</Valor>
+          </p>
+        </CartaoVidro>
       </div>
 
       <CorrigirComissaoCobertaButton />
@@ -435,7 +447,7 @@ export default async function ComissoesPage({
           return (
             <div
               key={id}
-              className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm"
+              className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm"
             >
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
@@ -447,7 +459,7 @@ export default async function ComissoesPage({
                 <div className="text-right flex items-center gap-3">
                   <div>
                     <p className="text-neutral-400 dark:text-neutral-500 text-xs">Comissão total</p>
-                    <p className="text-orange-600 dark:text-orange-400 font-bold text-lg"><Valor>{formatarReais(b.comissaoCentavos)}</Valor></p>
+                    <p className="text-orange-600 dark:text-[var(--dourado)] font-bold text-lg"><Valor>{formatarReais(b.comissaoCentavos)}</Valor></p>
                   </div>
                   {podeMarcarPago &&
                     (pago ? (
@@ -466,7 +478,7 @@ export default async function ComissoesPage({
                           b.comissaoCentavos
                         )}
                       >
-                      <button className="rounded-lg bg-orange-600 hover:bg-orange-700 text-white px-3 py-1.5 text-sm font-medium">
+                      <button className="rounded-lg bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 text-sm font-medium">
                         Marcar como pago
                       </button>
                     </form>
@@ -474,7 +486,7 @@ export default async function ComissoesPage({
                 </div>
               </div>
 
-              <div className="mt-3 pt-3 border-t border-neutral-100 dark:border-neutral-800">
+              <div className="mt-3 pt-3 border-t border-black/5 dark:border-white/10">
                 <p className="text-neutral-400 dark:text-neutral-500 text-xs mb-1.5">
                   De onde veio a comissão total acima (os 3 valores somados batem com ela):
                 </p>
@@ -492,8 +504,8 @@ export default async function ComissoesPage({
               </div>
 
               {b.atendimentos.length > 0 && (
-                <details className="mt-3 pt-3 border-t border-neutral-100 dark:border-neutral-800">
-                  <summary className="cursor-pointer text-sm text-orange-600 dark:text-orange-400 hover:underline select-none">
+                <details className="mt-3 pt-3 border-t border-black/5 dark:border-white/10">
+                  <summary className="cursor-pointer text-sm text-orange-600 dark:text-[var(--dourado)] hover:underline select-none">
                     Ver atendimentos ({b.atendimentos.length})
                   </summary>
                   <div className="mt-2 space-y-1.5">
@@ -520,10 +532,10 @@ export default async function ComissoesPage({
         {ranking.map((r, i) => (
           <div
             key={r.nome}
-            className="flex items-center justify-between bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-3 text-sm shadow-sm"
+            className="flex items-center justify-between cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-3 text-sm shadow-sm"
           >
             <div className="flex items-center gap-3">
-              <span className="text-orange-600 dark:text-orange-400 font-bold w-6 text-center">{i + 1}º</span>
+              <span className="text-orange-600 dark:text-[var(--dourado)] font-bold w-6 text-center">{i + 1}º</span>
               <span className="font-medium">{r.nome}</span>
             </div>
             <div className="text-right">

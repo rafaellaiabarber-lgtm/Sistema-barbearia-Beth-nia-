@@ -1,6 +1,9 @@
+import { Receipt, ArrowDownCircle, ArrowUpCircle } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { formatarReais } from "@/lib/format";
+import { TituloSecao } from "../ui/section-heading";
+import { CartaoEstatistica } from "../ui/stat-card";
 import { NovaContaForm } from "./nova-conta-form";
 import { ContaRow } from "./conta-row";
 import { Valor } from "../../valor";
@@ -39,21 +42,23 @@ export default async function ContasPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Contas a pagar e a receber</h1>
+      <TituloSecao icon={Receipt} titulo="Contas a pagar" destaque="e a receber" brilho />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-        <div className="rounded-xl p-5 shadow-sm bg-red-600 text-white">
-          <p className="text-2xl font-bold mb-1"><Valor>{formatarReais(pagar.totalPendenteCentavos)}</Valor></p>
-          <p className="text-red-100 text-sm">
-            A pagar {pagar.atrasadas.length > 0 && `· ${pagar.atrasadas.length} atrasada(s)`}
-          </p>
-        </div>
-        <div className="rounded-xl p-5 shadow-sm bg-green-600 text-white">
-          <p className="text-2xl font-bold mb-1"><Valor>{formatarReais(receber.totalPendenteCentavos)}</Valor></p>
-          <p className="text-green-100 text-sm">
-            A receber {receber.atrasadas.length > 0 && `· ${receber.atrasadas.length} atrasada(s)`}
-          </p>
-        </div>
+        <CartaoEstatistica
+          icon={ArrowDownCircle}
+          label={`A pagar${pagar.atrasadas.length > 0 ? ` · ${pagar.atrasadas.length} atrasada(s)` : ""}`}
+          valor={<Valor>{formatarReais(pagar.totalPendenteCentavos)}</Valor>}
+          gradienteDe="var(--vermelho-premium)"
+          gradienteAte="var(--color-red-800)"
+        />
+        <CartaoEstatistica
+          icon={ArrowUpCircle}
+          label={`A receber${receber.atrasadas.length > 0 ? ` · ${receber.atrasadas.length} atrasada(s)` : ""}`}
+          valor={<Valor>{formatarReais(receber.totalPendenteCentavos)}</Valor>}
+          gradienteDe="var(--verde-esmeralda)"
+          gradienteAte="var(--color-emerald-700)"
+        />
       </div>
 
       <h2 className="text-lg font-semibold mb-3">Contas a pagar</h2>

@@ -16,8 +16,8 @@ export function ContaRow({ conta, atrasada }: { conta: ContaFinanceira; atrasada
 
   return (
     <div
-      className={`bg-white dark:bg-neutral-900 border rounded-xl p-4 shadow-sm ${
-        atrasada ? "border-red-300" : "border-neutral-200 dark:border-neutral-800"
+      className={`cartao-painel bg-white dark:bg-black/25 border rounded-2xl p-4 shadow-sm ${
+        atrasada ? "border-red-300" : "border-black/5 dark:border-white/10"
       } ${conta.status === "PAGO" ? "opacity-60" : ""}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -54,7 +54,7 @@ export function ContaRow({ conta, atrasada }: { conta: ContaFinanceira; atrasada
       </div>
 
       {pagando && (
-        <form action={formAction} className="mt-3 pt-3 border-t border-neutral-100 dark:border-neutral-800">
+        <form action={formAction} className="mt-3 pt-3 border-t border-black/5 dark:border-white/10">
           <p className="text-neutral-600 dark:text-neutral-300 text-sm font-medium mb-2">Forma de pagamento:</p>
           <div className="max-w-sm mb-2">
             <SeletorFormaPagamento />

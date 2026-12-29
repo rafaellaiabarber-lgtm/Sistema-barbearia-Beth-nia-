@@ -1,7 +1,9 @@
+import { GitCompare } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { formatarReais } from "@/lib/format";
 import { comissaoServicos } from "@/lib/comissao";
+import { TituloSecao } from "../ui/section-heading";
 import { Variacao } from "../variacao";
 import { Valor } from "../../valor";
 
@@ -70,15 +72,17 @@ export default async function ComparativoPage({
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-2">Comparativo de períodos</h1>
-      <p className="text-neutral-400 dark:text-neutral-500 text-sm mb-6">
-        Escolha duas datas (ou dois intervalos) pra comparar — por exemplo, hoje com o mesmo dia do mês passado, ou
-        uma semana com a semana equivalente do mês anterior.
-      </p>
+      <TituloSecao
+        icon={GitCompare}
+        titulo="Comparativo"
+        destaque="de períodos"
+        subtitulo="Escolha duas datas (ou dois intervalos) pra comparar — por exemplo, hoje com o mesmo dia do mês passado, ou uma semana com a semana equivalente do mês anterior."
+        brilho
+      />
 
       <form
         method="get"
-        className="flex flex-wrap items-end gap-6 mb-8 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm"
+        className="flex flex-wrap items-end gap-6 mb-8 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm"
       >
         <div className="flex flex-wrap items-end gap-3">
           <p className="w-full text-xs font-semibold text-neutral-500 dark:text-neutral-400">Período A</p>
@@ -88,7 +92,7 @@ export default async function ComparativoPage({
               type="date"
               name="dataInicioA"
               defaultValue={inicioAStr}
-              className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+              className="rounded-lg border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm bg-white dark:bg-black/30"
             />
           </div>
           <div>
@@ -97,7 +101,7 @@ export default async function ComparativoPage({
               type="date"
               name="dataFimA"
               defaultValue={fimAStr}
-              className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+              className="rounded-lg border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm bg-white dark:bg-black/30"
             />
           </div>
         </div>
@@ -110,7 +114,7 @@ export default async function ComparativoPage({
               type="date"
               name="dataInicioB"
               defaultValue={inicioBStr}
-              className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+              className="rounded-lg border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm bg-white dark:bg-black/30"
             />
           </div>
           <div>
@@ -119,26 +123,27 @@ export default async function ComparativoPage({
               type="date"
               name="dataFimB"
               defaultValue={fimBStr}
-              className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+              className="rounded-lg border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm bg-white dark:bg-black/30"
             />
           </div>
         </div>
 
         <button
           type="submit"
-          className="rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-semibold px-4 py-2 text-sm"
+          style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+          className="rounded-lg text-neutral-900 font-semibold px-4 py-2 text-sm"
         >
           Comparar
         </button>
       </form>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-4">Período A — {labelA}</p>
           <div className="space-y-4">
             <div>
               <p className="text-neutral-400 dark:text-neutral-500 text-xs">Faturamento</p>
-              <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">
+              <p className="text-2xl font-bold text-orange-600 dark:text-[var(--dourado)]">
                 <Valor>{formatarReais(metricasA.faturamentoCentavos)}</Valor>
               </p>
               <Variacao atual={metricasA.faturamentoCentavos} anterior={metricasB.faturamentoCentavos} />
@@ -165,7 +170,7 @@ export default async function ComparativoPage({
           </div>
         </div>
 
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-4">Período B — {labelB}</p>
           <div className="space-y-4">
             <div>

@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { PieChart } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { competenciaAtual, formatarCompetencia } from "@/lib/assinaturas";
 import { calcularPote } from "@/lib/pote";
 import { formatarReais } from "@/lib/format";
 import { excluirDistribuicaoPote } from "@/lib/actions/pote";
+import { TituloSecao } from "../ui/section-heading";
 import { DistribuirButton } from "./distribuir-button";
 import { SimuladorDistribuicao } from "./simulador-distribuicao";
 import { PercentualPoteForm } from "./percentual-pote-form";
@@ -69,15 +71,15 @@ export default async function RateioAssinaturaPage({
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-2">Distribuição das assinaturas</h1>
-      <p className="text-neutral-400 dark:text-neutral-500 text-sm mb-4">
-        Todo mês, {percentualAtual}% do valor recebido das assinaturas vira um fundo único, repartido entre os
-        barbeiros conforme as fichas dos serviços que cada um realizou no mês (o restante fica de lucro da
-        barbearia). Configure quantas fichas vale cada serviço em Serviços — todo atendimento lançado com esse
-        serviço já conta automaticamente, sem precisar marcar nada.
-      </p>
+      <TituloSecao
+        icon={PieChart}
+        titulo="Distribuição"
+        destaque="das assinaturas"
+        subtitulo={`Todo mês, ${percentualAtual}% do valor recebido das assinaturas vira um fundo único, repartido entre os barbeiros conforme as fichas dos serviços que cada um realizou no mês (o restante fica de lucro da barbearia). Configure quantas fichas vale cada serviço em Serviços — todo atendimento lançado com esse serviço já conta automaticamente, sem precisar marcar nada.`}
+        brilho
+      />
 
-      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm mb-6">
+      <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm mb-6">
         <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-2">
           Quanto % do valor da assinatura vira fundo dos barbeiros
         </p>
@@ -87,25 +89,25 @@ export default async function RateioAssinaturaPage({
       <div className="flex items-center justify-between mb-6">
         <Link
           href={`/admin/rateio-assinatura?competencia=${competenciaAdjacente(competencia, -1)}`}
-          className="text-orange-600 dark:text-orange-400 text-sm hover:underline"
+          className="text-orange-600 dark:text-[var(--dourado)] text-sm hover:underline"
         >
           ← mês anterior
         </Link>
         <h2 className="text-lg font-semibold capitalize">{formatarCompetencia(competencia)}</h2>
         <Link
           href={`/admin/rateio-assinatura?competencia=${competenciaAdjacente(competencia, 1)}`}
-          className="text-orange-600 dark:text-orange-400 text-sm hover:underline"
+          className="text-orange-600 dark:text-[var(--dourado)] text-sm hover:underline"
         >
           próximo mês →
         </Link>
       </div>
 
       {distribuicaoExistente ? (
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm mb-8">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm mb-8">
           <div className="flex items-start justify-between mb-4">
             <div>
               <p className="text-neutral-500 dark:text-neutral-400 text-sm">Fundo distribuído</p>
-              <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">
+              <p className="text-2xl font-bold text-orange-600 dark:text-[var(--dourado)]">
                 <Valor>{formatarReais(distribuicaoExistente.totalPoteCentavos)}</Valor>
               </p>
               <p className="text-neutral-400 dark:text-neutral-500 text-xs">
@@ -125,7 +127,7 @@ export default async function RateioAssinaturaPage({
             {distribuicaoExistente.itens.map((i) => (
               <div
                 key={i.id}
-                className="flex items-center justify-between text-sm border-t border-neutral-100 dark:border-neutral-800 pt-2"
+                className="flex items-center justify-between text-sm border-t border-black/5 dark:border-white/10 pt-2"
               >
                 <span className="font-medium">{i.barbeiro.nome}</span>
                 <span className="text-neutral-500 dark:text-neutral-400">{i.fichas} ficha(s)</span>
@@ -137,9 +139,9 @@ export default async function RateioAssinaturaPage({
           </div>
         </div>
       ) : (
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm mb-8">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm mb-8">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Fundo do mês (prévia)</p>
-          <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">
+          <p className="text-2xl font-bold text-orange-600 dark:text-[var(--dourado)]">
             <Valor>{formatarReais(preview!.totalPoteCentavos)}</Valor>
           </p>
           <p className="text-neutral-400 dark:text-neutral-500 text-xs mb-4">
@@ -152,11 +154,11 @@ export default async function RateioAssinaturaPage({
               {preview!.itens.map((i) => (
                 <div
                   key={i.barbeiroId}
-                  className="flex items-center justify-between text-sm border-t border-neutral-100 dark:border-neutral-800 pt-2"
+                  className="flex items-center justify-between text-sm border-t border-black/5 dark:border-white/10 pt-2"
                 >
                   <span className="font-medium">{i.nome}</span>
                   <span className="text-neutral-500 dark:text-neutral-400">{i.fichas} ficha(s)</span>
-                  <span className="font-semibold text-orange-600 dark:text-orange-400">
+                  <span className="font-semibold text-orange-600 dark:text-[var(--dourado)]">
                     <Valor>{formatarReais(i.valorCentavos)}</Valor>
                   </span>
                 </div>
@@ -173,7 +175,7 @@ export default async function RateioAssinaturaPage({
       )}
 
       {!distribuicaoExistente && pagamentos.length > 0 && (
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm mb-8">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm mb-8">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-1">Pagamentos que entram nesse fundo</p>
           <p className="text-neutral-400 dark:text-neutral-500 text-xs mb-4">
             Se algum pagamento foi registrado com a data errada e caiu no mês errado, corrija a data aqui.
@@ -182,7 +184,7 @@ export default async function RateioAssinaturaPage({
             {pagamentos.map((p) => (
               <div
                 key={p.id}
-                className="flex flex-wrap items-center justify-between gap-2 text-sm border-t border-neutral-100 dark:border-neutral-800 pt-2"
+                className="flex flex-wrap items-center justify-between gap-2 text-sm border-t border-black/5 dark:border-white/10 pt-2"
               >
                 <div>
                   <p className="font-medium">{p.assinatura.cliente.nome}</p>
@@ -191,7 +193,7 @@ export default async function RateioAssinaturaPage({
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="font-semibold text-orange-600 dark:text-orange-400">
+                  <span className="font-semibold text-orange-600 dark:text-[var(--dourado)]">
                     <Valor>{formatarReais(p.valorCentavos)}</Valor>
                   </span>
                   <EditarPagamento pagamentoId={p.id} dataAtual={p.pagoEm.toISOString().slice(0, 10)} />
@@ -211,11 +213,11 @@ export default async function RateioAssinaturaPage({
             {historico.map((d) => (
               <details
                 key={d.id}
-                className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm"
+                className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm"
               >
                 <summary className="cursor-pointer flex items-center justify-between text-sm">
                   <span className="font-semibold capitalize">{formatarCompetencia(d.competencia)}</span>
-                  <span className="text-orange-600 dark:text-orange-400 font-semibold">
+                  <span className="text-orange-600 dark:text-[var(--dourado)] font-semibold">
                     <Valor>{formatarReais(d.totalPoteCentavos)}</Valor>
                   </span>
                 </summary>

@@ -1,8 +1,10 @@
+import { TrendingUp } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { formatarReais, LABEL_FORMA_PAGAMENTO, LABEL_CATEGORIA_DESPESA, paraCampoDataHora } from "@/lib/format";
 import { type Periodo, calcularIntervalo, validarPeriodo } from "@/lib/periodo";
 import { comissaoServicos, comissaoProdutos } from "@/lib/comissao";
 import { requireSession } from "@/lib/session";
+import { TituloSecao } from "../ui/section-heading";
 import { FiltroRelatorio, normalizarServicoIds } from "../filtro-relatorio";
 import { BotaoExcluirAtendimento } from "../excluir-atendimento-button";
 import { EditarHorarioAtendimento } from "../editar-horario-atendimento";
@@ -127,7 +129,7 @@ export default async function FinanceiroPage({
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Financeiro</h1>
+      <TituloSecao icon={TrendingUp} titulo="Financeiro" brilho />
 
       <FiltroRelatorio
         basePath="/admin/financeiro"
@@ -141,25 +143,25 @@ export default async function FinanceiroPage({
       />
 
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Faturamento total</p>
-          <p className="text-2xl font-bold text-orange-600 dark:text-orange-400"><Valor>{formatarReais(totalCentavos)}</Valor></p>
+          <p className="text-2xl font-bold text-orange-600 dark:text-[var(--dourado)]"><Valor>{formatarReais(totalCentavos)}</Valor></p>
           <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">
             serviços <Valor>{formatarReais(totalServicosCentavos)}</Valor> · produtos <Valor>{formatarReais(totalProdutosCentavos)}</Valor>
           </p>
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Atendimentos concluídos</p>
-          <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{atendimentos.length}</p>
+          <p className="text-2xl font-bold text-orange-600 dark:text-[var(--dourado)]">{atendimentos.length}</p>
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Despesas no período</p>
           <p className="text-2xl font-bold text-red-600"><Valor>{formatarReais(totalDespesasCentavos)}</Valor></p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
           <h2 className="text-sm font-semibold text-neutral-700 dark:text-neutral-200 mb-3">Faturamento por forma de pagamento</h2>
           {porFormaPagamento.size === 0 ? (
             <p className="text-neutral-400 dark:text-neutral-500 text-sm">Sem lançamentos com forma de pagamento no período.</p>
@@ -169,7 +171,7 @@ export default async function FinanceiroPage({
                 <div key={forma}>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-neutral-600 dark:text-neutral-300">{LABEL_FORMA_PAGAMENTO[forma] ?? forma}</span>
-                    <span className="font-semibold text-orange-600 dark:text-orange-400"><Valor>{formatarReais(valor)}</Valor></span>
+                    <span className="font-semibold text-orange-600 dark:text-[var(--dourado)]"><Valor>{formatarReais(valor)}</Valor></span>
                   </div>
                   {forma === "CARTAO" && taxaCartaoEstimadaCentavos !== null && (
                     <div className="flex items-center justify-between text-xs text-neutral-400 dark:text-neutral-500 pl-2">
@@ -181,11 +183,11 @@ export default async function FinanceiroPage({
               ))}
             </div>
           )}
-          <div className="pt-3 border-t border-neutral-100 dark:border-neutral-800">
+          <div className="pt-3 border-t border-black/5 dark:border-white/10">
             <TaxaCartaoForm taxaCartaoPercentualX100={taxaCartaoPercentualX100} />
           </div>
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
           <h2 className="text-sm font-semibold text-neutral-700 dark:text-neutral-200 mb-3">Despesas por categoria</h2>
           {despesasPorCategoria.size === 0 ? (
             <p className="text-neutral-400 dark:text-neutral-500 text-sm">Nenhuma despesa lançada no período.</p>
@@ -207,14 +209,14 @@ export default async function FinanceiroPage({
         {[...porBarbeiro.values()].map((b) => (
           <div
             key={b.nome}
-            className="flex items-center justify-between bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm"
+            className="flex items-center justify-between cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm"
           >
             <div>
               <p className="font-semibold">{b.nome}</p>
               <p className="text-neutral-500 dark:text-neutral-400 text-sm">{b.qtd} atendimento(s)</p>
             </div>
             <div className="text-right">
-              <p className="text-orange-600 dark:text-orange-400 font-semibold"><Valor>{formatarReais(b.totalCentavos)}</Valor></p>
+              <p className="text-orange-600 dark:text-[var(--dourado)] font-semibold"><Valor>{formatarReais(b.totalCentavos)}</Valor></p>
               <p className="text-neutral-500 dark:text-neutral-400 text-sm">comissão: <Valor>{formatarReais(b.comissaoCentavos)}</Valor></p>
             </div>
           </div>
@@ -225,7 +227,7 @@ export default async function FinanceiroPage({
       <h2 className="text-lg font-semibold mb-3">Atendimentos</h2>
       <div className="space-y-2">
         {atendimentos.map((a) => (
-          <div key={a.id} className="flex flex-col gap-2 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-3 text-sm shadow-sm">
+          <div key={a.id} className="flex flex-col gap-2 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-3 text-sm shadow-sm">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <p className="text-neutral-800 dark:text-neutral-100">
@@ -236,7 +238,7 @@ export default async function FinanceiroPage({
                 </p>
               </div>
               <div className="flex items-center gap-3 shrink-0">
-                <p className="text-orange-600 dark:text-orange-400 font-semibold"><Valor>{formatarReais(a.precoTotalCentavos)}</Valor></p>
+                <p className="text-orange-600 dark:text-[var(--dourado)] font-semibold"><Valor>{formatarReais(a.precoTotalCentavos)}</Valor></p>
                 <BotaoExcluirAtendimento atendimentoId={a.id} />
               </div>
             </div>
@@ -246,7 +248,7 @@ export default async function FinanceiroPage({
               concluidoEmValor={a.concluidoEm ? paraCampoDataHora(a.concluidoEm) : ""}
             />
             {a.barbeiro && (
-              <div className="space-y-1 pt-1 border-t border-neutral-100 dark:border-neutral-800">
+              <div className="space-y-1 pt-1 border-t border-black/5 dark:border-white/10">
                 {a.servicos.map((s) => (
                   <div key={s.id} className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-neutral-400 dark:text-neutral-500 text-xs">

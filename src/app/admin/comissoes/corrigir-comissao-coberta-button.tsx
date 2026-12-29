@@ -30,7 +30,7 @@ export function CorrigirComissaoCobertaButton() {
         type="button"
         onClick={corrigir}
         disabled={pendente}
-        className="text-sm text-orange-600 dark:text-orange-400 hover:underline disabled:opacity-60"
+        className="text-sm text-orange-600 dark:text-[var(--dourado)] hover:underline disabled:opacity-60"
       >
         {pendente ? "Corrigindo..." : "Corrigir comissão de atendimentos antigos cobertos pela assinatura"}
       </button>

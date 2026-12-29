@@ -1,7 +1,9 @@
+import { Wallet } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { formatarReais, LABEL_FORMA_PAGAMENTO, LABEL_CATEGORIA_DESPESA } from "@/lib/format";
 import { excluirMovimentoCaixa } from "@/lib/actions/caixa";
+import { TituloSecao } from "../ui/section-heading";
 import { NovoMovimentoForm } from "./novo-movimento-form";
 import { NovoAtendimentoForm } from "./novo-atendimento-form";
 import { NovaVendaProdutoForm } from "./nova-venda-produto-form";
@@ -80,20 +82,20 @@ export default async function CaixaPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Caixa do dia</h1>
+      <TituloSecao icon={Wallet} titulo="Caixa" destaque="do dia" brilho />
 
       <NovoAtendimentoForm barbeiros={barbeiros} servicos={servicos} />
       <NovaVendaProdutoForm barbeiros={barbeiros} produtos={produtos} />
       <NovoMovimentoForm />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Total no caixa hoje</p>
-          <p className={`text-3xl font-bold ${totalDoDia < 0 ? "text-red-600" : "text-orange-600 dark:text-orange-400"}`}>
+          <p className={`text-3xl font-bold ${totalDoDia < 0 ? "text-red-600" : "text-orange-600 dark:text-[var(--dourado)]"}`}>
             <Valor>{formatarReais(totalDoDia)}</Valor>
           </p>
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
           <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-2">Entradas por forma de pagamento</p>
           {porFormaPagamento.size === 0 ? (
             <p className="text-neutral-400 dark:text-neutral-500 text-sm">Nenhuma entrada com forma de pagamento hoje.</p>
@@ -102,7 +104,7 @@ export default async function CaixaPage() {
               {[...porFormaPagamento.entries()].map(([forma, valor]) => (
                 <div key={forma} className="flex items-center justify-between text-sm">
                   <span className="text-neutral-600 dark:text-neutral-300">{LABEL_FORMA_PAGAMENTO[forma] ?? forma}</span>
-                  <span className="font-semibold text-orange-600 dark:text-orange-400"><Valor>{formatarReais(valor)}</Valor></span>
+                  <span className="font-semibold text-orange-600 dark:text-[var(--dourado)]"><Valor>{formatarReais(valor)}</Valor></span>
                 </div>
               ))}
             </div>
@@ -117,7 +119,7 @@ export default async function CaixaPage() {
           {linhas.map((l) => (
             <div
               key={`${l.tipo}-${l.id}`}
-              className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm"
+              className="flex flex-wrap items-center justify-between gap-3 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm"
             >
               <div>
                 <p className="font-medium">{l.descricao}</p>

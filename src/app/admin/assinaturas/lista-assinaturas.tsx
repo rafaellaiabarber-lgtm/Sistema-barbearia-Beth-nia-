@@ -128,7 +128,7 @@ export function ListaAssinaturas({
       )}
 
       <div className="relative mb-4 max-w-sm">
-        <Search className="absolute left-3 top-1/2 -tranneutral-y-1/2 text-neutral-400 dark:text-neutral-500" size={16} />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" size={16} />
         <input
           value={busca}
           onChange={(e) => setBusca(e.target.value)}

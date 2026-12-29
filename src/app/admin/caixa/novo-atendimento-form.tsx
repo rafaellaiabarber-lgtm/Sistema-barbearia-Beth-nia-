@@ -118,7 +118,7 @@ export function NovoAtendimentoForm({
   const totalCentavos = servicosSelecionados.reduce((soma, s) => soma + s.servico.precoCentavos * s.quantidade, 0);
 
   return (
-    <details className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 mb-6 shadow-sm">
+    <details className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 mb-6 shadow-sm">
       <summary className="cursor-pointer font-semibold text-neutral-800 dark:text-neutral-100 select-none">
         Lançar atendimento manual
       </summary>
@@ -132,7 +132,7 @@ export function NovoAtendimentoForm({
               placeholder="11999999999"
               value={telefone}
               onChange={(e) => setTelefone(e.target.value)}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-40"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm w-40"
             />
           </div>
           <div className="relative">
@@ -149,10 +149,10 @@ export function NovoAtendimentoForm({
               }}
               onFocus={() => setSugestoesAbertas(true)}
               onBlur={() => setTimeout(() => setSugestoesAbertas(false), 150)}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-48"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm w-48"
             />
             {buscaSugestoesAtiva && sugestoes.length > 0 && (
-              <div className="absolute z-10 mt-1 w-56 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-lg overflow-hidden">
+              <div className="absolute z-10 mt-1 w-56 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-xl shadow-lg overflow-hidden">
                 {sugestoes.map((s) => (
                   <button
                     type="button"
@@ -174,7 +174,7 @@ export function NovoAtendimentoForm({
               name="barbeiroId"
               required
               defaultValue=""
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm"
             >
               <option value="" disabled>
                 Escolha
@@ -189,7 +189,7 @@ export function NovoAtendimentoForm({
         </div>
 
         {clienteEncontrado && telefoneValido && (
-          <p className="text-orange-600 dark:text-orange-400 text-xs mb-3">Cliente já cadastrado — nome preenchido automaticamente.</p>
+          <p className="text-orange-600 dark:text-[var(--dourado)] text-xs mb-3">Cliente já cadastrado — nome preenchido automaticamente.</p>
         )}
 
         <p className="text-neutral-700 dark:text-neutral-200 text-sm font-semibold mb-2">Serviço(s) realizado(s):</p>
@@ -202,19 +202,19 @@ export function NovoAtendimentoForm({
                 className={`flex items-center justify-between gap-3 rounded-lg border-2 px-3 py-2 text-sm transition-colors ${
                   quantidade > 0
                     ? "border-orange-600 bg-orange-50 dark:bg-orange-950"
-                    : "border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900"
+                    : "border-black/5 dark:border-white/10 bg-white dark:bg-black/30"
                 }`}
               >
                 <div>
                   <span className="block text-neutral-900 dark:text-white font-medium">{s.nome}</span>
-                  <span className="block text-orange-600 dark:text-orange-400 text-xs"><Valor>{formatarReais(s.precoCentavos)}</Valor></span>
+                  <span className="block text-orange-600 dark:text-[var(--dourado)] text-xs"><Valor>{formatarReais(s.precoCentavos)}</Valor></span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() => ajustarQuantidade(s.id, -1)}
                     disabled={quantidade === 0}
-                    className="w-8 h-8 rounded-lg border border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-300 disabled:opacity-40 font-bold"
+                    className="w-8 h-8 rounded-lg border border-neutral-300 dark:border-white/10 text-neutral-600 dark:text-neutral-300 disabled:opacity-40 font-bold"
                   >
                     −
                   </button>
@@ -222,7 +222,7 @@ export function NovoAtendimentoForm({
                   <button
                     type="button"
                     onClick={() => ajustarQuantidade(s.id, 1)}
-                    className="w-8 h-8 rounded-lg border border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-300 font-bold"
+                    className="w-8 h-8 rounded-lg border border-neutral-300 dark:border-white/10 text-neutral-600 dark:text-neutral-300 font-bold"
                   >
                     +
                   </button>
@@ -239,7 +239,7 @@ export function NovoAtendimentoForm({
         ))}
 
         {totalCentavos > 0 && (
-          <p className="text-orange-600 dark:text-orange-400 font-semibold mb-3">Total: <Valor>{formatarReais(totalCentavos)}</Valor></p>
+          <p className="text-orange-600 dark:text-[var(--dourado)] font-semibold mb-3">Total: <Valor>{formatarReais(totalCentavos)}</Valor></p>
         )}
 
         <p className="text-neutral-700 dark:text-neutral-200 text-sm font-semibold mb-2">Forma de pagamento:</p>
@@ -252,7 +252,8 @@ export function NovoAtendimentoForm({
         <button
           type="submit"
           disabled={pendente}
-          className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-4 py-2 text-sm"
+          style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+          className="rounded-lg text-neutral-900 disabled:opacity-60 font-semibold px-4 py-2 text-sm"
         >
           {pendente ? "Lançando..." : "Lançar atendimento"}
         </button>

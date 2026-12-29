@@ -1,6 +1,8 @@
+import { Gauge } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { type Periodo, calcularIntervalo, validarPeriodo } from "@/lib/periodo";
+import { TituloSecao } from "../ui/section-heading";
 import { FiltroRelatorio } from "../filtro-relatorio";
 import { GraficoBarras } from "../grafico-barras";
 import { minutosDisponiveis, formatarJornada } from "@/lib/jornada";
@@ -137,7 +139,7 @@ export default async function EficienciaPage({
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Eficiência dos barbeiros</h1>
+      <TituloSecao icon={Gauge} titulo="Eficiência" destaque="dos barbeiros" brilho />
 
       <FiltroRelatorio
         basePath="/admin/eficiencia"
@@ -156,11 +158,11 @@ export default async function EficienciaPage({
       </p>
 
       <div className="grid grid-cols-2 gap-4 mb-6">
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
           <p className="text-neutral-500 dark:text-neutral-400 text-xs uppercase tracking-wide">Média da equipe — atendimento</p>
           <p className="text-2xl font-bold text-neutral-900 dark:text-white">{mediaEquipeAtendimento.toFixed(1)} min</p>
         </div>
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
           <p className="text-neutral-500 dark:text-neutral-400 text-xs uppercase tracking-wide">Média da equipe — espera</p>
           <p className="text-2xl font-bold text-neutral-900 dark:text-white">{mediaEquipeEspera.toFixed(1)} min</p>
         </div>
@@ -180,10 +182,10 @@ export default async function EficienciaPage({
         </div>
       )}
 
-      <div className="overflow-x-auto bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-sm">
+      <div className="overflow-x-auto cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl shadow-sm">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-neutral-200 dark:border-neutral-800 text-left text-neutral-500 dark:text-neutral-400">
+            <tr className="border-b border-black/5 dark:border-white/10 text-left text-neutral-500 dark:text-neutral-400">
               <th className="p-3 font-medium">Barbeiro</th>
               <th className="p-3 font-medium">Atendimentos</th>
               <th className="p-3 font-medium">Tempo médio de atendimento</th>
@@ -192,7 +194,7 @@ export default async function EficienciaPage({
           </thead>
           <tbody>
             {linhas.map((l) => (
-              <tr key={l.id} className="border-b border-neutral-100 dark:border-neutral-800 last:border-0">
+              <tr key={l.id} className="border-b border-black/5 dark:border-white/10 last:border-0">
                 <td className="p-3 font-semibold">{l.nome}</td>
                 <td className="p-3">{l.qtd}</td>
                 <td className="p-3">{l.mediaAtendimento.toFixed(1)} min</td>
@@ -227,10 +229,10 @@ export default async function EficienciaPage({
         </div>
       ))}
 
-      <div className="overflow-x-auto bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-sm mb-8">
+      <div className="overflow-x-auto cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl shadow-sm mb-8">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-neutral-200 dark:border-neutral-800 text-left text-neutral-500 dark:text-neutral-400">
+            <tr className="border-b border-black/5 dark:border-white/10 text-left text-neutral-500 dark:text-neutral-400">
               <th className="p-3 font-medium">Barbeiro</th>
               <th className="p-3 font-medium">Horas disponíveis</th>
               <th className="p-3 font-medium">Horas atendendo</th>
@@ -239,7 +241,7 @@ export default async function EficienciaPage({
           </thead>
           <tbody>
             {ocupacaoPorBarbeiro.map((o) => (
-              <tr key={o.id} className="border-b border-neutral-100 dark:border-neutral-800 last:border-0">
+              <tr key={o.id} className="border-b border-black/5 dark:border-white/10 last:border-0">
                 <td className="p-3">
                   <p className="font-semibold">{o.nome}</p>
                   <p className="text-neutral-400 dark:text-neutral-500 text-xs">{o.jornadaTexto}</p>
@@ -271,7 +273,7 @@ export default async function EficienciaPage({
         Quantidade de clientes que entraram na fila (pelo totem ou lançamento manual) em cada horário, considerando
         todos os barbeiros no período.
       </p>
-      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
+      <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
         {picoQtd > 0 ? (
           <>
             <GraficoBarras dados={dadosHistograma} formatarValor={(v) => `${v} cliente(s)`} />

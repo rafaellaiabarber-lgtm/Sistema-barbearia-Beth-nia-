@@ -18,10 +18,10 @@ export function GraficoBarras({
           return (
             <div key={i} className="flex-1 h-full flex items-end group relative">
               <div
-                className="w-full bg-orange-500 group-hover:bg-orange-600 rounded-t transition-colors"
-                style={{ height: alturaPx }}
+                className="w-full rounded-t transition-[filter] group-hover:brightness-110"
+                style={{ height: alturaPx, backgroundImage: "linear-gradient(to top, var(--dourado), var(--dourado-claro))" }}
               />
-              <div className="absolute bottom-full left-1/2 -tranneutral-x-1/2 mb-1 hidden group-hover:block bg-neutral-900 text-white text-xs rounded px-2 py-1 whitespace-nowrap z-10">
+              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 hidden group-hover:block bg-neutral-900 text-white text-xs rounded px-2 py-1 whitespace-nowrap z-10">
                 {d.label}: {formatarValor(d.valor)}
               </div>
             </div>

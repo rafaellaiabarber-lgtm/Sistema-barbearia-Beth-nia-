@@ -244,7 +244,7 @@ export function ListaClientes({ clientes, barbeiros }: { clientes: ClienteComDad
     <div>
       <div className="flex flex-wrap gap-3 mb-4">
         <div className="relative max-w-sm flex-1 min-w-[220px]">
-          <Search className="absolute left-3 top-1/2 -tranneutral-y-1/2 text-neutral-400 dark:text-neutral-500" size={16} />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" size={16} />
           <input
             value={busca}
             onChange={(e) => setBusca(e.target.value)}

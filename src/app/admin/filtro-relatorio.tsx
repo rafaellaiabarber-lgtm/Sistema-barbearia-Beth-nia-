@@ -31,14 +31,14 @@ export function FiltroRelatorio({
     <form
       method="get"
       action={basePath}
-      className="flex flex-wrap items-end gap-3 mb-6 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm"
+      className="flex flex-wrap items-end gap-3 mb-6 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm"
     >
       <div>
         <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">Período</label>
         <select
           name="periodo"
           defaultValue={periodo}
-          className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+          className="rounded-lg border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm bg-white dark:bg-black/30"
         >
           <option value="hoje">Hoje</option>
           <option value="dia">Um dia específico</option>
@@ -53,7 +53,7 @@ export function FiltroRelatorio({
           type="date"
           name="dataInicio"
           defaultValue={dataInicio}
-          className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+          className="rounded-lg border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm bg-white dark:bg-black/30"
         />
       </div>
       {periodo !== "dia" && (
@@ -63,7 +63,7 @@ export function FiltroRelatorio({
             type="date"
             name="dataFim"
             defaultValue={dataFim}
-            className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+            className="rounded-lg border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm bg-white dark:bg-black/30"
           />
         </div>
       )}
@@ -76,14 +76,14 @@ export function FiltroRelatorio({
             {servicos.map((s) => (
               <label
                 key={s.id}
-                className="flex items-center gap-1.5 rounded-lg border border-neutral-300 dark:border-neutral-600 px-2 py-1.5 text-sm cursor-pointer has-[:checked]:bg-orange-50 has-[:checked]:border-orange-400 dark:has-[:checked]:bg-orange-950"
+                className="flex items-center gap-1.5 rounded-lg border border-neutral-300 dark:border-white/10 px-2 py-1.5 text-sm cursor-pointer has-[:checked]:bg-orange-50 has-[:checked]:border-[var(--dourado)] dark:has-[:checked]:bg-[var(--dourado)]/10"
               >
                 <input
                   type="checkbox"
                   name="servicoId"
                   value={s.id}
                   defaultChecked={servicoIds.includes(s.id)}
-                  className="accent-orange-600"
+                  className="accent-[var(--dourado)]"
                 />
                 {s.nome}
               </label>
@@ -96,7 +96,7 @@ export function FiltroRelatorio({
         <select
           name="barbeiroId"
           defaultValue={barbeiroId ?? ""}
-          className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+          className="rounded-lg border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm bg-white dark:bg-black/30"
         >
           <option value="">Todos</option>
           {barbeiros.map((b) => (
@@ -109,7 +109,8 @@ export function FiltroRelatorio({
       </div>
       <button
         type="submit"
-        className="rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-semibold px-4 py-2 text-sm"
+        style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+        className="rounded-lg text-neutral-900 font-semibold px-4 py-2 text-sm"
       >
         Buscar
       </button>
