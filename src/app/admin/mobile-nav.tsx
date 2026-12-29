@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { logout } from "@/lib/actions/auth";
 import type { NavGrupo } from "./nav-links";
 import { ICONES_NAV } from "./nav-icones";
@@ -51,7 +51,27 @@ export function MobileNav({
       </div>
 
       {aberto && (
-        <nav className="absolute left-0 top-full z-10 w-64 max-h-[80vh] overflow-y-auto bg-neutral-950 border border-orange-500/10 rounded-br-xl shadow-xl flex flex-col gap-3 p-3">
+        <button
+          type="button"
+          aria-label="Fechar menu"
+          onClick={() => setAberto(false)}
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-[2px]"
+        />
+      )}
+
+      {aberto && (
+        <nav className="fixed left-0 top-0 bottom-0 z-50 w-72 max-w-[85vw] overflow-y-auto bg-neutral-950 border-r border-orange-500/10 shadow-2xl flex flex-col gap-3 p-4">
+          <div className="flex items-center justify-between mb-2">
+            <p className="font-bold text-white">{nomeBarbearia}</p>
+            <button
+              type="button"
+              onClick={() => setAberto(false)}
+              aria-label="Fechar menu"
+              className="text-orange-300 hover:text-white p-1"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
           {grupos.map((g) => (
             <div key={g.titulo ?? "raiz"}>
               {g.titulo && (

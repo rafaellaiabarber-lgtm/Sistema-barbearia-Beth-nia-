@@ -84,36 +84,37 @@ export function GraficoFaturamento({ dados30, dadosMensais }: { dados30: Ponto[]
         </div>
 
         <div className="relative flex-1" style={{ height: altura }}>
-          {/* halo luminoso por trás da linha inteira, ambiente */}
-          <div
-            className="hidden dark:block absolute inset-x-[10%] top-0 h-2/3 rounded-full blur-3xl pointer-events-none opacity-25"
-            style={{ backgroundColor: "var(--dourado)" }}
-          />
           <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
             {[...ticks].reverse().map((_, i) => (
               <div key={i} className="border-t border-neutral-200/70 dark:border-white/[0.06]" />
             ))}
           </div>
 
-          {ativo && (
-            <div
-              className="absolute -translate-x-1/2 -translate-y-full z-10 pointer-events-none transition-all duration-150"
-              style={{ left: `${coordenadas[indiceAtivo].x}%`, top: coordenadas[indiceAtivo].y - 10 }}
-            >
-              <div className="flex flex-col items-center">
+          {ativo &&
+            (() => {
+              const x = coordenadas[indiceAtivo].x;
+              // perto das bordas, desloca a caixa do tooltip pra não cortar no card (a seta continua no ponto certo)
+              const boxShift = x > 85 ? "-92%" : x < 15 ? "-8%" : "-50%";
+              return (
                 <div
-                  className="rounded-lg text-neutral-900 text-xs font-bold px-3 py-1.5 shadow-[0_10px_25px_-6px_rgba(255,185,40,0.55)] border border-white/30 whitespace-nowrap"
-                  style={{ backgroundImage: "linear-gradient(135deg, var(--dourado-claro), var(--dourado))" }}
+                  className="absolute -translate-y-full z-10 pointer-events-none transition-all duration-150"
+                  style={{ left: `${x}%`, top: coordenadas[indiceAtivo].y - 10 }}
                 >
-                  {formatarReais(ativo.valor)}
+                  <div style={{ transform: `translateX(${boxShift})` }}>
+                    <div
+                      className="rounded-lg text-neutral-900 text-xs font-bold px-3 py-1.5 shadow-[0_10px_25px_-6px_rgba(255,185,40,0.55)] border border-white/30 whitespace-nowrap w-fit"
+                      style={{ backgroundImage: "linear-gradient(135deg, var(--dourado-claro), var(--dourado))" }}
+                    >
+                      {formatarReais(ativo.valor)}
+                    </div>
+                  </div>
+                  <div
+                    className="absolute left-1/2 -translate-x-1/2 w-2.5 h-2.5 rotate-45 border-r border-b border-white/30"
+                    style={{ backgroundImage: "linear-gradient(135deg, var(--dourado-claro), var(--dourado))" }}
+                  />
                 </div>
-                <div
-                  className="w-2.5 h-2.5 -mt-[5px] rotate-45 border-r border-b border-white/30"
-                  style={{ backgroundImage: "linear-gradient(135deg, var(--dourado-claro), var(--dourado))" }}
-                />
-              </div>
-            </div>
-          )}
+              );
+            })()}
 
           <svg viewBox={`0 0 100 ${altura}`} preserveAspectRatio="none" className="w-full h-full overflow-visible">
             <defs>
@@ -123,15 +124,13 @@ export function GraficoFaturamento({ dados30, dadosMensais }: { dados30: Ponto[]
                 <stop offset="100%" stopColor="var(--dourado)" />
               </linearGradient>
               <linearGradient id="areaFaturamento" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--dourado-claro)" stopOpacity="0.75" />
-                <stop offset="45%" stopColor="var(--dourado)" stopOpacity="0.32" />
+                <stop offset="0%" stopColor="var(--dourado-claro)" stopOpacity="0.55" />
+                <stop offset="55%" stopColor="var(--dourado)" stopOpacity="0.16" />
                 <stop offset="100%" stopColor="var(--dourado)" stopOpacity="0" />
               </linearGradient>
               <filter id="brilhoLinha" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stdDeviation="1.6" result="blurFino" />
-                <feGaussianBlur stdDeviation="5.5" result="blurGrosso" />
+                <feGaussianBlur stdDeviation="1.8" result="blurFino" />
                 <feMerge>
-                  <feMergeNode in="blurGrosso" />
                   <feMergeNode in="blurFino" />
                   <feMergeNode in="SourceGraphic" />
                 </feMerge>

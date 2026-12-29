@@ -18,7 +18,7 @@ export function TituloSecao({
 }) {
   return (
     <div
-      className={`relative mb-6 ${
+      className={`relative mb-4 ${
         brilho ? "rounded-2xl px-4 py-4 -mx-4 dark:bg-[var(--bg-secundario)]/60 dark:border-b dark:border-white/[0.06]" : "pb-2"
       }`}
     >

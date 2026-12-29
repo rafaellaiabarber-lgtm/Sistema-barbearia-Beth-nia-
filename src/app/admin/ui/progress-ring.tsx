@@ -22,15 +22,8 @@ export function AnelProgresso({
     >
       <svg width={tamanho} height={tamanho} className="-rotate-90 overflow-visible">
         <defs>
-          <filter id={`brilho-anel-${idBase}`} x="-60%" y="-60%" width="220%" height="220%">
-            <feGaussianBlur stdDeviation="3" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
           <linearGradient id={`gradiente-anel-${idBase}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor={cor} stopOpacity="0.65" />
+            <stop offset="0%" stopColor={cor} stopOpacity="0.85" />
             <stop offset="100%" stopColor={cor} />
           </linearGradient>
         </defs>
@@ -53,7 +46,6 @@ export function AnelProgresso({
           strokeDasharray={circunferencia}
           strokeDashoffset={offset}
           strokeLinecap="round"
-          filter={`url(#brilho-anel-${idBase})`}
           style={{ transition: "stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1)" }}
         />
       </svg>
