@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShoppingCart, BarChart3, ThumbsUp, ThumbsDown, Scissors, Package, Sparkles } from "lucide-react";
+import { ShoppingCart, BarChart3, ThumbsUp, ThumbsDown, Scissors, Package, Sparkles, LayoutGrid, Calendar, Award } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { formatarReais } from "@/lib/format";
@@ -12,6 +12,9 @@ import { CartaoEstatistica } from "./ui/stat-card";
 import { CartaoVidro } from "./ui/glass-card";
 import { AnelProgresso } from "./ui/progress-ring";
 import { GraficoFaturamento } from "./ui/grafico-faturamento";
+import { AvatarPessoa } from "./ui/avatar";
+
+const MEDALHAS = ["bg-gradient-to-br from-amber-300 to-amber-600", "bg-gradient-to-br from-neutral-300 to-neutral-500", "bg-gradient-to-br from-orange-700 to-orange-900"];
 
 const MESES_ABREV = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
@@ -142,15 +145,16 @@ export default async function AdminHomePage() {
   const ticketMedioMesAnterior =
     qtdAtendimentosMesAnterior > 0 ? Math.round(faturamentoMesAnterior / qtdAtendimentosMesAnterior) : 0;
 
-  const porBarbeiro = new Map<string, { nome: string; totalCentavos: number; qtd: number }>();
+  const porBarbeiro = new Map<string, { nome: string; fotoUrl: string | null; totalCentavos: number; qtd: number }>();
   for (const a of atendimentosMes) {
     if (!a.barbeiro) continue;
-    const atual = porBarbeiro.get(a.barbeiro.id) ?? { nome: a.barbeiro.nome, totalCentavos: 0, qtd: 0 };
+    const atual = porBarbeiro.get(a.barbeiro.id) ?? { nome: a.barbeiro.nome, fotoUrl: a.barbeiro.fotoUrl, totalCentavos: 0, qtd: 0 };
     atual.totalCentavos += a.precoTotalCentavos;
     atual.qtd += 1;
     porBarbeiro.set(a.barbeiro.id, atual);
   }
   const rankingBarbeiros = [...porBarbeiro.values()].sort((a, b) => b.totalCentavos - a.totalCentavos);
+  const totalRankingBarbeiros = rankingBarbeiros.reduce((s, b) => s + b.totalCentavos, 0);
 
   const rankingServicosMap = new Map<string, { nome: string; qtd: number; totalCentavos: number }>();
   for (const a of atendimentosMes) {
@@ -201,12 +205,25 @@ export default async function AdminHomePage() {
   const totalMotoresHoje = motorPrincipalHojeCentavos + motorProdutosHojeCentavos + motorExtraHojeCentavos;
   const shareMotor = (valor: number) => (totalMotoresHoje > 0 ? (valor / totalMotoresHoje) * 100 : 0);
 
+  const fimExibido = agora < mes.fim ? agora : mes.fim;
+  const periodoTexto = `De ${mes.inicio.getDate().toString().padStart(2, "0")} a ${fimExibido
+    .getDate()
+    .toString()
+    .padStart(2, "0")} de ${MESES_ABREV[mes.inicio.getMonth()]}. de ${mes.inicio.getFullYear()}`;
+
   return (
     <div>
       <TituloSecao
+        icon={LayoutGrid}
         titulo="Visão"
         destaque="geral"
         subtitulo="Acompanhe os principais indicadores da sua barbearia."
+        acao={
+          <span className="inline-flex items-center gap-2 rounded-full border border-neutral-200 dark:border-white/10 bg-white dark:bg-white/5 px-4 py-2 text-sm font-medium text-neutral-600 dark:text-neutral-300">
+            <Calendar className="w-4 h-4 text-orange-500" />
+            {periodoTexto}
+          </span>
+        }
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -214,16 +231,18 @@ export default async function AdminHomePage() {
           icon={ShoppingCart}
           label="Faturamento hoje"
           valor={<Valor>{formatarReais(faturamentoHoje)}</Valor>}
-          gradienteDe="var(--color-blue-600)"
-          gradienteAte="var(--color-purple-600)"
+          gradienteDe="var(--color-amber-400)"
+          gradienteVia="var(--color-orange-500)"
+          gradienteAte="var(--color-orange-700)"
           extra={<Variacao atual={faturamentoHoje} anterior={faturamentoDiaAnterior} pilula comparativo="vs. ontem" />}
         />
         <CartaoEstatistica
           icon={BarChart3}
           label="Faturamento do mês"
           valor={<Valor>{formatarReais(faturamentoMes)}</Valor>}
-          gradienteDe="var(--color-amber-400)"
-          gradienteAte="var(--color-orange-600)"
+          gradienteDe="var(--color-blue-500)"
+          gradienteVia="var(--color-blue-600)"
+          gradienteAte="var(--color-indigo-700)"
           extra={<Variacao atual={faturamentoMes} anterior={faturamentoMesAnterior} pilula comparativo="vs. mês anterior" />}
         />
         <Link href="/admin/assinaturas" className="block">
@@ -232,7 +251,8 @@ export default async function AdminHomePage() {
             label="Assinaturas ativas"
             valor={assinaturasAtivas}
             gradienteDe="var(--color-green-500)"
-            gradienteAte="var(--color-emerald-700)"
+            gradienteVia="var(--color-emerald-600)"
+            gradienteAte="var(--color-emerald-800)"
           />
         </Link>
         <Link href="/admin/assinaturas" className="block">
@@ -240,96 +260,109 @@ export default async function AdminHomePage() {
             icon={ThumbsDown}
             label="Inadimplências"
             valor={inadimplentes.length}
-            gradienteDe="var(--color-red-500)"
-            gradienteAte="var(--color-rose-700)"
+            gradienteDe="var(--color-red-600)"
+            gradienteVia="var(--color-red-700)"
+            gradienteAte="var(--color-red-950)"
           />
         </Link>
       </div>
 
-      <TituloSecao titulo="Os 3 motores" destaque="— hoje" />
+      <TituloSecao icon={Sparkles} titulo="Os 3 motores" destaque="— hoje" />
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 -mt-4">
-        <CartaoVidro className="flex items-start justify-between">
-          <div>
-            <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-1">Corte &amp; Barba</p>
-            <p className="text-neutral-400 dark:text-neutral-500 text-xs">Bruto</p>
-            <p className="text-lg font-bold text-orange-600 dark:text-orange-400">
-              <Valor>{formatarReais(motorPrincipalHojeCentavos)}</Valor>
-            </p>
-            <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">Comissão dos barbeiros</p>
-            <p className="text-lg font-bold text-orange-600 dark:text-orange-400">
-              <Valor>{formatarReais(motorPrincipalComissaoHojeCentavos)}</Valor>
-            </p>
-            <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">Margem líquida de lucro</p>
-            <p className="text-lg font-bold text-orange-600 dark:text-orange-400">
-              <Valor>{formatarReais(motorPrincipalHojeCentavos - motorPrincipalComissaoHojeCentavos)}</Valor>
-            </p>
-          </div>
-          <div className="flex flex-col items-center gap-2 shrink-0">
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-orange-500/10 text-orange-500">
+        <CartaoVidro>
+          <div className="flex items-center gap-2 mb-4">
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-orange-500/10 text-orange-500 shrink-0">
               <Scissors className="w-5 h-5" />
             </span>
-            <AnelProgresso percentual={shareMotor(motorPrincipalHojeCentavos)} cor="var(--color-orange-500)" tamanho={52} />
-            <span className="text-[9px] text-neutral-400 dark:text-neutral-500 text-center leading-tight">
-              do faturamento
-              <br />
-              de hoje
-            </span>
+            <p className="font-semibold text-neutral-800 dark:text-neutral-100">Corte &amp; Barba</p>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-neutral-400 dark:text-neutral-500 text-xs">Bruto</p>
+              <p className="text-lg font-bold text-orange-600 dark:text-orange-400">
+                <Valor>{formatarReais(motorPrincipalHojeCentavos)}</Valor>
+              </p>
+              <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">Comissão dos barbeiros</p>
+              <p className="text-lg font-bold text-orange-600 dark:text-orange-400">
+                <Valor>{formatarReais(motorPrincipalComissaoHojeCentavos)}</Valor>
+              </p>
+              <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">Margem líquida de lucro</p>
+              <p className="text-lg font-bold text-orange-600 dark:text-orange-400">
+                <Valor>{formatarReais(motorPrincipalHojeCentavos - motorPrincipalComissaoHojeCentavos)}</Valor>
+              </p>
+            </div>
+            <div className="flex flex-col items-center gap-1.5 shrink-0">
+              <AnelProgresso percentual={shareMotor(motorPrincipalHojeCentavos)} cor="var(--color-orange-500)" tamanho={80} espessura={8} />
+              <span className="text-[9px] text-neutral-400 dark:text-neutral-500 text-center leading-tight">
+                do faturamento
+                <br />
+                de hoje
+              </span>
+            </div>
           </div>
         </CartaoVidro>
-        <CartaoVidro className="flex items-start justify-between">
-          <div>
-            <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-1">Produtos</p>
-            <p className="text-neutral-400 dark:text-neutral-500 text-xs">Bruto</p>
-            <p className="text-lg font-bold text-blue-600 dark:text-blue-400">
-              <Valor>{formatarReais(motorProdutosHojeCentavos)}</Valor>
-            </p>
-            <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">Comissão dos barbeiros</p>
-            <p className="text-lg font-bold text-blue-600 dark:text-blue-400">
-              <Valor>{formatarReais(motorProdutosComissaoHojeCentavos)}</Valor>
-            </p>
-            <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">Margem líquida de lucro</p>
-            <p className="text-lg font-bold text-blue-600 dark:text-blue-400">
-              <Valor>{formatarReais(motorProdutosHojeCentavos - motorProdutosComissaoHojeCentavos)}</Valor>
-            </p>
-          </div>
-          <div className="flex flex-col items-center gap-2 shrink-0">
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-blue-500/10 text-blue-500">
+        <CartaoVidro>
+          <div className="flex items-center gap-2 mb-4">
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-blue-500/10 text-blue-500 shrink-0">
               <Package className="w-5 h-5" />
             </span>
-            <AnelProgresso percentual={shareMotor(motorProdutosHojeCentavos)} cor="var(--color-blue-500)" tamanho={52} />
-            <span className="text-[9px] text-neutral-400 dark:text-neutral-500 text-center leading-tight">
-              do faturamento
-              <br />
-              de hoje
-            </span>
+            <p className="font-semibold text-neutral-800 dark:text-neutral-100">Produtos</p>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-neutral-400 dark:text-neutral-500 text-xs">Bruto</p>
+              <p className="text-lg font-bold text-blue-600 dark:text-blue-400">
+                <Valor>{formatarReais(motorProdutosHojeCentavos)}</Valor>
+              </p>
+              <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">Comissão dos barbeiros</p>
+              <p className="text-lg font-bold text-blue-600 dark:text-blue-400">
+                <Valor>{formatarReais(motorProdutosComissaoHojeCentavos)}</Valor>
+              </p>
+              <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">Margem líquida de lucro</p>
+              <p className="text-lg font-bold text-blue-600 dark:text-blue-400">
+                <Valor>{formatarReais(motorProdutosHojeCentavos - motorProdutosComissaoHojeCentavos)}</Valor>
+              </p>
+            </div>
+            <div className="flex flex-col items-center gap-1.5 shrink-0">
+              <AnelProgresso percentual={shareMotor(motorProdutosHojeCentavos)} cor="var(--color-blue-500)" tamanho={80} espessura={8} />
+              <span className="text-[9px] text-neutral-400 dark:text-neutral-500 text-center leading-tight">
+                do faturamento
+                <br />
+                de hoje
+              </span>
+            </div>
           </div>
         </CartaoVidro>
-        <CartaoVidro className="flex items-start justify-between">
-          <div>
-            <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-1">Serviços extras</p>
-            <p className="text-neutral-400 dark:text-neutral-500 text-xs">Bruto</p>
-            <p className="text-lg font-bold text-purple-600 dark:text-purple-400">
-              <Valor>{formatarReais(motorExtraHojeCentavos)}</Valor>
-            </p>
-            <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">Comissão dos barbeiros</p>
-            <p className="text-lg font-bold text-purple-600 dark:text-purple-400">
-              <Valor>{formatarReais(motorExtraComissaoHojeCentavos)}</Valor>
-            </p>
-            <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">Margem líquida de lucro</p>
-            <p className="text-lg font-bold text-purple-600 dark:text-purple-400">
-              <Valor>{formatarReais(motorExtraHojeCentavos - motorExtraComissaoHojeCentavos)}</Valor>
-            </p>
-          </div>
-          <div className="flex flex-col items-center gap-2 shrink-0">
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-purple-500/10 text-purple-500">
+        <CartaoVidro>
+          <div className="flex items-center gap-2 mb-4">
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-purple-500/10 text-purple-500 shrink-0">
               <Sparkles className="w-5 h-5" />
             </span>
-            <AnelProgresso percentual={shareMotor(motorExtraHojeCentavos)} cor="var(--color-purple-500)" tamanho={52} />
-            <span className="text-[9px] text-neutral-400 dark:text-neutral-500 text-center leading-tight">
-              do faturamento
-              <br />
-              de hoje
-            </span>
+            <p className="font-semibold text-neutral-800 dark:text-neutral-100">Serviços extras</p>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-neutral-400 dark:text-neutral-500 text-xs">Bruto</p>
+              <p className="text-lg font-bold text-purple-600 dark:text-purple-400">
+                <Valor>{formatarReais(motorExtraHojeCentavos)}</Valor>
+              </p>
+              <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">Comissão dos barbeiros</p>
+              <p className="text-lg font-bold text-purple-600 dark:text-purple-400">
+                <Valor>{formatarReais(motorExtraComissaoHojeCentavos)}</Valor>
+              </p>
+              <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">Margem líquida de lucro</p>
+              <p className="text-lg font-bold text-purple-600 dark:text-purple-400">
+                <Valor>{formatarReais(motorExtraHojeCentavos - motorExtraComissaoHojeCentavos)}</Valor>
+              </p>
+            </div>
+            <div className="flex flex-col items-center gap-1.5 shrink-0">
+              <AnelProgresso percentual={shareMotor(motorExtraHojeCentavos)} cor="var(--color-purple-500)" tamanho={80} espessura={8} />
+              <span className="text-[9px] text-neutral-400 dark:text-neutral-500 text-center leading-tight">
+                do faturamento
+                <br />
+                de hoje
+              </span>
+            </div>
           </div>
         </CartaoVidro>
       </div>
@@ -341,17 +374,29 @@ export default async function AdminHomePage() {
           <GraficoFaturamento dados30={dadosGrafico} />
         </CartaoVidro>
         <CartaoVidro>
-          <h2 className="text-sm font-semibold text-neutral-700 dark:text-neutral-200 mb-3">Serviços mais vendidos (mês)</h2>
-          <div className="space-y-2">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-neutral-700 dark:text-neutral-200 mb-3">
+            <Award className="w-4 h-4 text-orange-500" />
+            Serviços mais vendidos (mês)
+          </h2>
+          <div className="space-y-3">
             {rankingServicos.map((r, i) => (
               <div key={r.nome} className="flex items-center justify-between text-sm">
-                <div className="flex items-center gap-2">
-                  <span className="text-orange-600 dark:text-orange-400 font-bold w-5 text-center">{i + 1}º</span>
-                  <span className="font-medium">{r.nome}</span>
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-bold text-white shrink-0 ${
+                      MEDALHAS[i] ?? "bg-neutral-400 dark:bg-neutral-700"
+                    }`}
+                  >
+                    {i + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-medium truncate">{r.nome}</p>
+                    <p className="text-neutral-400 dark:text-neutral-500 text-xs">{r.qtd} atendimentos</p>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <p className="font-semibold">{r.qtd}x</p>
-                </div>
+                <p className="font-semibold shrink-0">
+                  <Valor>{formatarReais(r.totalCentavos)}</Valor>
+                </p>
               </div>
             ))}
             {rankingServicos.length === 0 && (
@@ -419,17 +464,27 @@ export default async function AdminHomePage() {
 
       <div>
         <h2 className="text-lg font-semibold mb-3">Faturamento por barbeiro (mês)</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {rankingBarbeiros.map((b) => (
             <div
               key={b.nome}
-              className="cartao-painel flex items-center justify-between bg-white dark:bg-white/[0.04] dark:backdrop-blur-xl border border-black/5 dark:border-white/10 rounded-xl p-3 text-sm shadow-sm"
+              className="cartao-painel flex items-center justify-between gap-3 bg-white dark:bg-white/[0.04] dark:backdrop-blur-xl border border-black/5 dark:border-white/10 rounded-2xl p-4 text-sm shadow-sm"
             >
-              <span className="font-medium">{b.nome}</span>
-              <div className="text-right">
-                <p className="font-semibold text-orange-600 dark:text-orange-400"><Valor>{formatarReais(b.totalCentavos)}</Valor></p>
-                <p className="text-neutral-400 dark:text-neutral-500 text-xs">{b.qtd} atendimento(s)</p>
+              <div className="flex items-center gap-3 min-w-0">
+                <AvatarPessoa nome={b.nome} fotoUrl={b.fotoUrl} tamanho={40} />
+                <div className="min-w-0">
+                  <p className="font-medium truncate">{b.nome}</p>
+                  <p className="font-semibold text-orange-600 dark:text-orange-400">
+                    <Valor>{formatarReais(b.totalCentavos)}</Valor>
+                  </p>
+                </div>
               </div>
+              <AnelProgresso
+                percentual={totalRankingBarbeiros > 0 ? (b.totalCentavos / totalRankingBarbeiros) * 100 : 0}
+                cor="var(--color-blue-500)"
+                tamanho={48}
+                espessura={5}
+              />
             </div>
           ))}
           {rankingBarbeiros.length === 0 && (
