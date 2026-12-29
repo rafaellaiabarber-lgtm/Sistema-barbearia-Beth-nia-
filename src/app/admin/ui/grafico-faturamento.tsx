@@ -36,7 +36,7 @@ export function GraficoFaturamento({ dados30 }: { dados30: Ponto[] }) {
   }
 
   const coordenadas = dados.map((d, i) => ({
-    x: dados.length > 1 ? (i / (dados.length - 1)) * 100 : 50,
+    x: dados.length > 1 ? 4 + (i / (dados.length - 1)) * 92 : 50,
     y: pontoY(d.valor),
     ...d,
   }));
@@ -47,7 +47,7 @@ export function GraficoFaturamento({ dados30 }: { dados30: Ponto[] }) {
   return (
     <div>
       <div className="flex items-center justify-end mb-2">
-        <div className="inline-flex rounded-full bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 p-1 text-xs font-semibold">
+        <div className="inline-flex rounded-full bg-neutral-100 dark:bg-white/[0.06] border border-neutral-200 dark:border-white/10 p-1 text-xs font-semibold shadow-sm dark:shadow-[0_4px_14px_-6px_rgba(0,0,0,0.5)]">
           {([7, 30] as const).map((p) => (
             <button
               key={p}
@@ -69,7 +69,7 @@ export function GraficoFaturamento({ dados30 }: { dados30: Ponto[] }) {
       </div>
 
       <div className="flex gap-2">
-        <div className="flex flex-col justify-between text-right text-[11px] text-neutral-400 dark:text-neutral-500 shrink-0" style={{ height: altura }}>
+        <div className="flex flex-col justify-between text-right text-[11px] text-neutral-500 dark:text-neutral-400 shrink-0" style={{ height: altura }}>
           {[...ticks].reverse().map((t, i) => (
             <span key={i}>{formatarEixo(t)}</span>
           ))}
@@ -172,7 +172,7 @@ export function GraficoFaturamento({ dados30 }: { dados30: Ponto[] }) {
         {coordenadas.map((p, i) => (
           <div
             key={i}
-            className="flex-1 text-center text-[11px] text-neutral-400 dark:text-neutral-500 truncate"
+            className="flex-1 text-center text-[11px] text-neutral-500 dark:text-neutral-400 truncate"
             style={{ fontWeight: i === indiceAtivo ? 700 : 400 }}
           >
             {p.label}
