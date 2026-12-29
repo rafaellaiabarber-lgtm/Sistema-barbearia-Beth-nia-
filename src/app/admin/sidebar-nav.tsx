@@ -32,17 +32,17 @@ export function SidebarNav({ grupos }: { grupos: NavGrupo[] }) {
   return (
     <div className="flex flex-col flex-1 min-h-0">
       <div className="relative mb-4">
-        <Search className="absolute left-2.5 top-1/2 -tranneutral-y-1/2 w-4 h-4 text-orange-400" />
+        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-orange-400/80" />
         <input
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Procurar opção do menu..."
-          className="w-full rounded-lg bg-white/5 border border-orange-500/20 pl-9 pr-3 py-2 text-sm text-white placeholder:text-orange-400/60 focus:outline-none focus:ring-2 focus:ring-orange-400"
+          className="w-full rounded-xl bg-white/[0.04] border border-white/10 pl-9 pr-3 py-2 text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500/40 transition-all"
         />
       </div>
 
-      <nav className="flex flex-col gap-1 flex-1 overflow-y-auto">
-        {gruposFiltrados.map((g) => {
+      <nav className="flex flex-col gap-0.5 flex-1 overflow-y-auto">
+        {gruposFiltrados.map((g, idxGrupo) => {
           const temMultiplos = g.links.length > 1;
           const colapsado = !!colapsados[g.titulo ?? ""] && !busca.trim();
 
@@ -54,10 +54,10 @@ export function SidebarNav({ grupos }: { grupos: NavGrupo[] }) {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150 ${
+                className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-150 ${idxGrupo > 0 ? "mt-1" : ""} ${
                   ativo
-                    ? "bg-gradient-to-r from-orange-600 to-orange-500 text-white shadow-md shadow-orange-950/40"
-                    : "text-orange-100/80 hover:bg-orange-500/10 hover:text-white hover:translate-x-0.5"
+                    ? "bg-gradient-to-r from-orange-600 to-orange-500 text-white shadow-[0_4px_16px_-4px_rgba(234,88,12,0.6)]"
+                    : "text-orange-100/70 hover:bg-white/[0.06] hover:text-white hover:translate-x-0.5"
                 }`}
               >
                 <Icone className="w-4 h-4 shrink-0" />
@@ -70,22 +70,22 @@ export function SidebarNav({ grupos }: { grupos: NavGrupo[] }) {
           const algumAtivo = g.links.some((l) => l.href === pathname);
 
           return (
-            <div key={g.titulo}>
+            <div key={g.titulo} className={idxGrupo > 0 ? "mt-1" : ""}>
               <button
                 type="button"
                 onClick={() => alternarGrupo(g.titulo ?? "")}
-                className={`w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150 ${
+                className={`w-full flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-bold uppercase tracking-wide transition-all duration-150 ${
                   algumAtivo && colapsado
-                    ? "bg-orange-500/15 text-white"
-                    : "text-orange-100/80 hover:bg-orange-500/10 hover:text-white hover:translate-x-0.5"
+                    ? "bg-white/[0.06] text-orange-300"
+                    : "text-neutral-500 hover:bg-white/[0.06] hover:text-orange-300"
                 }`}
               >
                 <Icone className="w-4 h-4 shrink-0" />
                 <span className="flex-1 text-left">{g.titulo}</span>
-                {colapsado ? <ChevronRight className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                {colapsado ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
               </button>
               {!colapsado && (
-                <div className="flex flex-col gap-1 mt-1 ml-4 pl-3 border-l border-orange-500/20">
+                <div className="flex flex-col gap-0.5 mt-1 ml-4 pl-3 border-l border-white/10">
                   {g.links.map((l) => {
                     const ativo = pathname === l.href;
                     const IconeLink = ICONES_NAV[l.icone];
@@ -93,10 +93,10 @@ export function SidebarNav({ grupos }: { grupos: NavGrupo[] }) {
                       <Link
                         key={l.href}
                         href={l.href}
-                        className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm transition-all duration-150 ${
+                        className={`flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm transition-all duration-150 ${
                           ativo
-                            ? "bg-gradient-to-r from-orange-600 to-orange-500 text-white font-medium shadow-sm shadow-orange-950/40"
-                            : "text-orange-200/80 hover:bg-orange-500/10 hover:text-white hover:translate-x-0.5"
+                            ? "bg-gradient-to-r from-orange-600 to-orange-500 text-white font-medium shadow-[0_4px_14px_-4px_rgba(234,88,12,0.55)]"
+                            : "text-orange-200/70 hover:bg-white/[0.06] hover:text-white hover:translate-x-0.5"
                         }`}
                       >
                         <IconeLink className="w-3.5 h-3.5 shrink-0" />
