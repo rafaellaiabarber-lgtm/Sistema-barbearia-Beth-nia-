@@ -33,15 +33,21 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="relative min-h-screen bg-neutral-50 dark:bg-[var(--bg-principal)] text-neutral-900 dark:text-neutral-100 flex flex-col md:flex-row">
       {/* Iluminação ambiente do fundo — camadas de gradiente, sem imagem estática */}
       <div
-        className="hidden dark:block fixed -z-10 inset-x-0 top-0 h-[26rem] pointer-events-none"
+        className="hidden dark:block fixed -z-10 inset-x-0 top-0 h-[34rem] pointer-events-none"
         style={{
           backgroundImage:
-            "radial-gradient(ellipse 60% 100% at 70% 0%, color-mix(in srgb, var(--dourado) 16%, transparent), transparent 70%)",
+            "radial-gradient(ellipse 65% 100% at 75% 0%, color-mix(in srgb, var(--dourado) 26%, transparent), transparent 70%), radial-gradient(ellipse 45% 70% at 15% 0%, color-mix(in srgb, var(--dourado-claro) 14%, transparent), transparent 65%)",
         }}
       />
       <div className="hidden dark:block fixed -z-10 top-[-10%] right-[-5%] w-[32rem] h-[32rem] rounded-full bg-[var(--azul-eletrico)]/[0.08] blur-[110px] pointer-events-none" />
       <div className="hidden dark:block fixed -z-10 top-[30%] left-[20%] w-[28rem] h-[28rem] rounded-full bg-[var(--roxo-premium)]/[0.07] blur-[110px] pointer-events-none" />
-      <div className="hidden dark:block fixed -z-10 bottom-[-10%] right-[20%] w-[26rem] h-[26rem] rounded-full bg-[var(--dourado)]/[0.08] blur-[110px] pointer-events-none" />
+      <div
+        className="hidden dark:block fixed -z-10 inset-x-0 bottom-0 h-[20rem] pointer-events-none"
+        style={{
+          backgroundImage:
+            "radial-gradient(ellipse 50% 100% at 85% 100%, color-mix(in srgb, var(--dourado) 18%, transparent), transparent 70%), radial-gradient(ellipse 40% 90% at 10% 100%, color-mix(in srgb, var(--dourado) 12%, transparent), transparent 65%)",
+        }}
+      />
 
       <MobileNav grupos={grupos} nome={session.nome} nomeBarbearia={minhaBarbearia?.nome ?? "Barbearia"} logoUrl={logoUrl} />
 

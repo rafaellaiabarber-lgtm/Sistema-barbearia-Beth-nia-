@@ -84,6 +84,11 @@ export function GraficoFaturamento({ dados30, dadosMensais }: { dados30: Ponto[]
         </div>
 
         <div className="relative flex-1" style={{ height: altura }}>
+          {/* halo luminoso por trás da linha inteira, ambiente */}
+          <div
+            className="hidden dark:block absolute inset-x-[10%] top-0 h-2/3 rounded-full blur-3xl pointer-events-none opacity-25"
+            style={{ backgroundColor: "var(--dourado)" }}
+          />
           <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
             {[...ticks].reverse().map((_, i) => (
               <div key={i} className="border-t border-neutral-200/70 dark:border-white/[0.06]" />
@@ -112,13 +117,13 @@ export function GraficoFaturamento({ dados30, dadosMensais }: { dados30: Ponto[]
                 <stop offset="100%" stopColor="var(--dourado)" />
               </linearGradient>
               <linearGradient id="areaFaturamento" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--dourado-claro)" stopOpacity="0.55" />
-                <stop offset="55%" stopColor="var(--dourado)" stopOpacity="0.18" />
+                <stop offset="0%" stopColor="var(--dourado-claro)" stopOpacity="0.75" />
+                <stop offset="45%" stopColor="var(--dourado)" stopOpacity="0.32" />
                 <stop offset="100%" stopColor="var(--dourado)" stopOpacity="0" />
               </linearGradient>
               <filter id="brilhoLinha" x="-50%" y="-50%" width="200%" height="200%">
                 <feGaussianBlur stdDeviation="1.6" result="blurFino" />
-                <feGaussianBlur stdDeviation="6" result="blurGrosso" />
+                <feGaussianBlur stdDeviation="8" result="blurGrosso" />
                 <feMerge>
                   <feMergeNode in="blurGrosso" />
                   <feMergeNode in="blurFino" />
@@ -168,13 +173,13 @@ export function GraficoFaturamento({ dados30, dadosMensais }: { dados30: Ponto[]
               <span
                 className="absolute inset-0 m-auto rounded-full ring-2 ring-white/80 dark:ring-neutral-950"
                 style={{
-                  width: i === indiceAtivo ? 11 : 8,
-                  height: i === indiceAtivo ? 11 : 8,
-                  backgroundColor: "var(--dourado)",
+                  width: i === indiceAtivo ? 13 : 10,
+                  height: i === indiceAtivo ? 13 : 10,
+                  backgroundImage: "linear-gradient(135deg, var(--dourado-claro), var(--dourado))",
                   boxShadow:
                     i === indiceAtivo
-                      ? "0 0 12px 2px color-mix(in srgb, var(--dourado) 70%, transparent)"
-                      : "0 0 6px 0 color-mix(in srgb, var(--dourado) 50%, transparent)",
+                      ? "0 0 20px 4px color-mix(in srgb, var(--dourado) 80%, transparent)"
+                      : "0 0 12px 1px color-mix(in srgb, var(--dourado) 65%, transparent)",
                 }}
               />
             </div>

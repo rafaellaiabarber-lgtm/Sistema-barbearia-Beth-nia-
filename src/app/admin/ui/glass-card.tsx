@@ -20,12 +20,13 @@ export function CartaoVidro({
           : undefined
       }
     >
+      {/* reflexo concentrado numa região do cartão (canto onde fica o ícone), não espalhado por tudo */}
       <div
         className="hidden dark:block absolute inset-0 pointer-events-none"
         style={
           tintColor
             ? {
-                backgroundImage: `linear-gradient(145deg, color-mix(in srgb, ${tintColor} 20%, transparent) 0%, color-mix(in srgb, ${tintColor} 6%, transparent) 45%, transparent 75%)`,
+                backgroundImage: `radial-gradient(ellipse 65% 55% at 12% 8%, color-mix(in srgb, ${tintColor} 30%, transparent) 0%, color-mix(in srgb, ${tintColor} 10%, transparent) 35%, transparent 60%)`,
               }
             : {
                 backgroundImage:
@@ -33,6 +34,15 @@ export function CartaoVidro({
               }
         }
       />
+      {tintColor && (
+        <div
+          className="hidden dark:block absolute top-0 left-6 w-20 h-28 pointer-events-none opacity-60"
+          style={{
+            backgroundImage: `linear-gradient(to bottom, color-mix(in srgb, ${tintColor} 35%, transparent), transparent)`,
+            filter: "blur(10px)",
+          }}
+        />
+      )}
       <div
         className="hidden dark:block absolute inset-x-0 top-0 h-px pointer-events-none"
         style={{
@@ -43,7 +53,7 @@ export function CartaoVidro({
       />
       {tintColor && (
         <div
-          className="hidden dark:block absolute -top-16 -right-16 w-48 h-48 rounded-full blur-3xl pointer-events-none opacity-30"
+          className="hidden dark:block absolute -top-14 -left-10 w-40 h-40 rounded-full blur-3xl pointer-events-none opacity-40"
           style={{ backgroundColor: tintColor }}
         />
       )}
