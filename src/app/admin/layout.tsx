@@ -31,24 +31,25 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="relative min-h-screen bg-neutral-50 dark:bg-[var(--bg-principal)] text-neutral-900 dark:text-neutral-100 flex flex-col md:flex-row">
-      {/* Iluminação ambiente do fundo — camadas de gradiente, sem imagem estática */}
-      <div
-        className="hidden dark:block fixed -z-10 inset-x-0 top-0 h-80 pointer-events-none"
-        style={{
-          backgroundImage:
-            "radial-gradient(ellipse 65% 100% at 75% 0%, color-mix(in srgb, var(--dourado) 18%, transparent), transparent 70%), radial-gradient(ellipse 45% 70% at 15% 0%, color-mix(in srgb, var(--dourado-claro) 10%, transparent), transparent 65%)",
-        }}
-      />
-      {/* faixa de luz dourada atravessando a região superior, como um reflexo metálico */}
-      <div
-        className="hidden dark:block fixed -z-10 inset-x-0 top-0 h-36 pointer-events-none"
-        style={{
-          backgroundImage:
-            "linear-gradient(115deg, transparent 0%, transparent 35%, color-mix(in srgb, var(--dourado) 9%, transparent) 50%, color-mix(in srgb, var(--dourado-claro) 15%, transparent) 58%, color-mix(in srgb, var(--dourado) 9%, transparent) 66%, transparent 80%, transparent 100%)",
-        }}
-      />
-      <div className="hidden dark:block fixed -z-10 top-[-10%] right-[-5%] w-[32rem] h-[32rem] rounded-full bg-[var(--azul-eletrico)]/[0.08] blur-[110px] pointer-events-none" />
-      <div className="hidden dark:block fixed -z-10 top-[30%] left-[20%] w-[28rem] h-[28rem] rounded-full bg-[var(--roxo-premium)]/[0.07] blur-[110px] pointer-events-none" />
+      {/* Arco de luz dourado no topo — como um horizonte eclipsado */}
+      <div className="hidden dark:block fixed -z-10 inset-x-0 top-0 h-[18rem] overflow-hidden pointer-events-none">
+        <div
+          className="absolute inset-x-0 top-0 h-full"
+          style={{
+            backgroundImage:
+              "radial-gradient(ellipse 75% 180px at 50% -10px, color-mix(in srgb, var(--dourado) 32%, transparent), transparent 72%)",
+          }}
+        />
+        <div
+          className="absolute inset-x-0 top-0 h-full"
+          style={{
+            backgroundImage:
+              "radial-gradient(ellipse 90% 150px at 50% -10px, transparent 55%, color-mix(in srgb, var(--dourado) 70%, transparent) 59%, var(--dourado-claro) 61%, color-mix(in srgb, var(--dourado) 70%, transparent) 63%, transparent 68%)",
+          }}
+        />
+      </div>
+      <div className="hidden dark:block fixed -z-10 top-24 right-[-5%] w-[32rem] h-[32rem] rounded-full bg-[var(--azul-eletrico)]/[0.07] blur-[110px] pointer-events-none" />
+      <div className="hidden dark:block fixed -z-10 top-[38%] left-[20%] w-[28rem] h-[28rem] rounded-full bg-[var(--roxo-premium)]/[0.07] blur-[110px] pointer-events-none" />
       <div className="hidden dark:block fixed -z-10 top-[55%] right-[8%] w-[24rem] h-[24rem] rounded-full bg-[var(--verde-esmeralda)]/[0.07] blur-[110px] pointer-events-none" />
       <div
         className="hidden dark:block fixed -z-10 inset-x-0 bottom-0 h-[20rem] pointer-events-none"
