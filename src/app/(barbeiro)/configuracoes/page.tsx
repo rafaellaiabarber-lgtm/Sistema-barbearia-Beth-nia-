@@ -13,7 +13,8 @@ export default async function ConfiguracoesPage() {
       <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
         <p className="font-semibold text-neutral-900 dark:text-white mb-1">Tema de cores</p>
         <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-4">
-          Escolha a cor de destaque do sistema. Fica salvo só nesse aparelho.
+          Escolha qualquer cor de destaque do sistema — ou use um dos atalhos abaixo. Fica salvo só
+          nesse aparelho.
         </p>
         <CorTemaPicker />
       </div>

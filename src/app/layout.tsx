@@ -28,9 +28,50 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               if (localStorage.getItem('valoresOcultos') === 'sim') {
                 document.documentElement.classList.add('ocultar-valores');
               }
-              var corTema = localStorage.getItem('corTema');
-              if (corTema === 'azul' || corTema === 'roxo') {
-                document.documentElement.setAttribute('data-cor-tema', corTema);
+              var corHex = localStorage.getItem('corTemaHex');
+              if (!corHex) {
+                var corTemaAntigo = localStorage.getItem('corTema');
+                if (corTemaAntigo === 'azul') corHex = '#2563eb';
+                else if (corTemaAntigo === 'roxo') corHex = '#7c3aed';
+              }
+              if (corHex && /^#[0-9a-fA-F]{6}$/.test(corHex)) {
+                var r = parseInt(corHex.slice(1, 3), 16) / 255;
+                var g = parseInt(corHex.slice(3, 5), 16) / 255;
+                var b = parseInt(corHex.slice(5, 7), 16) / 255;
+                var max = Math.max(r, g, b), min = Math.min(r, g, b);
+                var l = (max + min) / 2, h = 0, s = 0;
+                if (max !== min) {
+                  var d = max - min;
+                  s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                  if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+                  else if (max === g) h = ((b - r) / d + 2) * 60;
+                  else h = ((r - g) / d + 4) * 60;
+                }
+                var paraHex = function (v) {
+                  return Math.round(v * 255).toString(16).padStart(2, '0');
+                };
+                var hslParaHex = function (hh, ss, ll) {
+                  ss = Math.min(1, Math.max(0, ss));
+                  ll = Math.min(1, Math.max(0, ll));
+                  var c = (1 - Math.abs(2 * ll - 1)) * ss;
+                  var x = c * (1 - Math.abs(((hh / 60) % 2) - 1));
+                  var m = ll - c / 2, rr = 0, gg = 0, bb = 0;
+                  if (hh < 60) { rr = c; gg = x; bb = 0; }
+                  else if (hh < 120) { rr = x; gg = c; bb = 0; }
+                  else if (hh < 180) { rr = 0; gg = c; bb = x; }
+                  else if (hh < 240) { rr = 0; gg = x; bb = c; }
+                  else if (hh < 300) { rr = x; gg = 0; bb = c; }
+                  else { rr = c; gg = 0; bb = x; }
+                  return '#' + paraHex(rr + m) + paraHex(gg + m) + paraHex(bb + m);
+                };
+                var deltas = { '50': 0.483, '100': 0.436, '200': 0.349, '300': 0.242, '400': 0.128, '500': 0.049, '600': 0, '700': -0.078, '800': -0.145, '900': -0.204, '950': -0.337 };
+                var raiz = document.documentElement.style;
+                for (var degrau in deltas) {
+                  var ll2 = Math.min(0.98, Math.max(0.02, l + deltas[degrau]));
+                  raiz.setProperty('--color-orange-' + degrau, hslParaHex(h, s, ll2));
+                }
+                raiz.setProperty('--dourado', corHex);
+                raiz.setProperty('--dourado-claro', hslParaHex(h, s, Math.min(0.95, l + 0.1)));
               }
             } catch (e) {}`,
           }}
