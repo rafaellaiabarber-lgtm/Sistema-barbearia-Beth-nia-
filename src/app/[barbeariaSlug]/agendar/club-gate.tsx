@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { Calendar, Percent, Crown, Star, Scissors, Tag, Infinity as InfinityIcon } from "lucide-react";
 import { consultarClubeCliente, solicitarAssinatura, type InfoAssinaturaCliente } from "@/lib/actions/marketing";
 import { formatarReais, aplicarMascaraTelefone } from "@/lib/format";
 import { formatarDiasSemana } from "@/lib/assinaturas";
@@ -82,32 +83,66 @@ function JaPagueiForm({ barbeariaSlug, planoId }: { barbeariaSlug: string; plano
 
 function CardPlano({ plano, onVerDetalhe }: { plano: Plano; onVerDetalhe: () => void }) {
   const esgotado = plano.vagasLimite !== null && (plano.vagasRestantes ?? 0) <= 0;
+  const destaque = plano.maisVendido;
 
   return (
-    <div className="border border-neutral-700 rounded-xl p-4 relative bg-neutral-950/60 shadow-lg shadow-black/30">
-      {plano.maisVendido && (
-        <span className="absolute -top-2.5 left-4 bg-blue-600 text-white text-[10px] font-bold uppercase px-2 py-0.5 rounded">
-          Mais vendido
+    <div
+      className="relative rounded-2xl p-4 pt-5"
+      style={{
+        backgroundColor: "rgba(10, 10, 12, 0.6)",
+        border: destaque ? "1.5px solid var(--cor-app)" : "1px solid rgba(255,255,255,0.12)",
+        boxShadow: destaque
+          ? "0 0 0 1px color-mix(in srgb, var(--cor-app) 35%, transparent), 0 10px 28px -10px color-mix(in srgb, var(--cor-app) 55%, transparent)"
+          : "0 6px 18px -10px rgba(0,0,0,0.5)",
+      }}
+    >
+      {destaque && (
+        <span
+          className="absolute -top-3 left-4 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide"
+          style={{ ...gradienteCorApp(), color: "var(--cor-app-texto)" }}
+        >
+          <Star className="w-3 h-3" fill="currentColor" /> Mais vendido
         </span>
       )}
-      <div className="flex items-start justify-between mt-1 mb-2">
-        <div>
-          <p className="font-bold text-lg">{plano.nome}</p>
-          <p className="text-neutral-400 text-sm">
-            Equivale a {plano.servicosIncluidosPorMes} serviço{plano.servicosIncluidosPorMes === 1 ? "" : "s"}/mês
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start gap-3 min-w-0">
+          <span
+            className="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"
+            style={{
+              backgroundColor: destaque ? "color-mix(in srgb, var(--cor-app) 20%, transparent)" : "rgba(255,255,255,0.08)",
+              color: destaque ? "var(--cor-app)" : "#d4d4d4",
+            }}
+          >
+            <Scissors className="w-4 h-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="font-bold text-white leading-tight">{plano.nome}</p>
+            <p className="text-neutral-400 text-xs mt-0.5">
+              Equivale a {plano.servicosIncluidosPorMes} serviço{plano.servicosIncluidosPorMes === 1 ? "" : "s"}/mês
+            </p>
+          </div>
+        </div>
+        <div className="text-right shrink-0">
+          <p className="text-lg font-extrabold leading-tight" style={{ color: destaque ? "var(--cor-app)" : "#fff" }}>
+            {formatarReais(plano.precoCentavos)}
           </p>
+          <p className="text-neutral-500 text-[11px]">/mês</p>
         </div>
       </div>
-      <p className="text-2xl font-bold text-[var(--cor-app)]">
-        {formatarReais(plano.precoCentavos)}
-        <span className="text-neutral-400 text-sm font-normal">/mês</span>
-      </p>
       {plano.vagasLimite !== null && (
-        <p className={`text-sm font-bold mt-2 ${esgotado ? "text-red-500" : "text-red-400"}`}>
-          {esgotado ? "Vagas esgotadas" : `Resta(m) ${plano.vagasRestantes} vaga(s) para esse plano.`}
-        </p>
+        <span
+          className={`inline-block mt-3 rounded-full px-2.5 py-1 text-xs font-bold ${
+            esgotado ? "bg-red-950 text-red-400" : "bg-red-500/15 text-red-400"
+          }`}
+        >
+          {esgotado ? "Vagas esgotadas" : `Resta(m) ${plano.vagasRestantes} vaga(s)`}
+        </span>
       )}
-      <button type="button" onClick={onVerDetalhe} className="flex items-center gap-1 text-sm font-semibold text-white mt-3">
+      <button
+        type="button"
+        onClick={onVerDetalhe}
+        className="inline-flex items-center gap-1.5 rounded-full border border-white/15 text-sm font-semibold text-white px-3.5 py-1.5 mt-3 hover:border-[var(--cor-app)] hover:text-[var(--cor-app)]"
+      >
         Confira as vantagens <span>→</span>
       </button>
       {plano.termosUrl && (
@@ -345,40 +380,139 @@ export function ClubGate({
   }
 
   // etapa === "clube"
+  const fotoHero = banners[0] ?? null;
+  const fotosExtra = banners.slice(1);
+
   return (
-    <div className="w-full max-w-md bg-neutral-900 border border-white/10 shadow-xl shadow-black/40 rounded-2xl p-6 text-white max-h-[90vh] overflow-y-auto">
-      <h1 className="text-xl font-bold mb-1">{titulo || "Conheça o nosso Clube"}</h1>
-      {descricao && <p className="text-neutral-400 text-sm mb-4 whitespace-pre-wrap">{descricao}</p>}
-
-      {banners.length > 0 && (
-        <div className="grid grid-cols-3 gap-2 mb-5">
-          {banners.map((url) => (
+    <div className="w-full max-w-md bg-neutral-900 border border-white/10 shadow-xl shadow-black/40 rounded-2xl text-white max-h-[90vh] overflow-y-auto">
+      {/* hero — foto do clube (se tiver) + nome/título/benefícios por cima, igual a página de vendas */}
+      <div className="relative overflow-hidden rounded-t-2xl">
+        <div className="absolute inset-0">
+          {fotoHero && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={url} src={url} alt="" className="w-full h-24 object-cover rounded-lg" />
-          ))}
-        </div>
-      )}
-
-      <div className="space-y-4">
-        {planos.map((p) => (
-          <CardPlano
-            key={p.id}
-            plano={p}
-            onVerDetalhe={() => {
-              setPlanoSelecionado(p);
-              setEtapa("detalhe");
+            <img src={fotoHero} alt="" className="w-full h-full object-cover" />
+          )}
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage: fotoHero
+                ? "linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.75) 55%, #171717 100%)"
+                : "linear-gradient(180deg, #000 0%, #171717 100%)",
             }}
           />
-        ))}
+          <div
+            className="absolute -top-20 -right-16 w-64 h-64 rounded-full blur-3xl opacity-30 pointer-events-none"
+            style={{ backgroundColor: "var(--cor-app)" }}
+          />
+        </div>
+
+        <div className="relative p-6 pb-5">
+          {wizardProps.logoUrl ? (
+            <div className="flex items-center gap-2 mb-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={wizardProps.logoUrl} alt="" className="h-8 w-8 object-contain rounded" />
+              <p className="font-bold text-sm">{wizardProps.barbeariaNome}</p>
+            </div>
+          ) : (
+            <p className="font-bold text-sm mb-4">{wizardProps.barbeariaNome}</p>
+          )}
+
+          <h1 className="text-2xl font-extrabold mb-1">{titulo || `Clube ${wizardProps.barbeariaNome}`}</h1>
+          <p className="text-neutral-300 text-sm mb-4 whitespace-pre-wrap">
+            {descricao || "Seu estilo sempre em dia, com vantagens exclusivas."}
+          </p>
+
+          <div className="flex items-center gap-4 text-[11px] text-neutral-300">
+            <span className="flex items-center gap-1.5">
+              <span
+                className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+                style={{ backgroundColor: "color-mix(in srgb, var(--cor-app) 22%, transparent)", color: "var(--cor-app)" }}
+              >
+                <Calendar className="w-3.5 h-3.5" />
+              </span>
+              Mais praticidade
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span
+                className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+                style={{ backgroundColor: "color-mix(in srgb, var(--cor-app) 22%, transparent)", color: "var(--cor-app)" }}
+              >
+                <Percent className="w-3.5 h-3.5" />
+              </span>
+              Mais economia
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span
+                className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+                style={{ backgroundColor: "color-mix(in srgb, var(--cor-app) 22%, transparent)", color: "var(--cor-app)" }}
+              >
+                <Crown className="w-3.5 h-3.5" />
+              </span>
+              Benefícios exclusivos
+            </span>
+          </div>
+        </div>
       </div>
 
-      <button
-        type="button"
-        onClick={() => setEtapa("wizard")}
-        className="w-full text-center text-neutral-400 text-sm mt-5 hover:text-white"
-      >
-        Só quero agendar meu horário
-      </button>
+      <div className="p-6 pt-5">
+        {fotosExtra.length > 0 && (
+          <div className="grid grid-cols-2 gap-2 mb-5">
+            {fotosExtra.map((url) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={url} src={url} alt="" className="w-full h-20 object-cover rounded-lg" />
+            ))}
+          </div>
+        )}
+
+        <div className="space-y-4">
+          {planos.map((p) => (
+            <CardPlano
+              key={p.id}
+              plano={p}
+              onVerDetalhe={() => {
+                setPlanoSelecionado(p);
+                setEtapa("detalhe");
+              }}
+            />
+          ))}
+        </div>
+
+        {planos.length === 1 && (
+          <button
+            type="button"
+            onClick={() => {
+              setPlanoSelecionado(planos[0]);
+              setEtapa("detalhe");
+            }}
+            style={gradienteCorApp()}
+            className="w-full flex items-center justify-center gap-2 rounded-full text-[var(--cor-app-texto)] font-bold px-4 py-3 mt-5"
+          >
+            <Crown className="w-4 h-4" /> Confira as vantagens <span>→</span>
+          </button>
+        )}
+
+        <div className="grid grid-cols-4 gap-2 mt-6 text-center">
+          {[
+            { icon: Calendar, texto: "Corte e barba sempre em dia" },
+            { icon: Star, texto: "Atendimento prioritário" },
+            { icon: Tag, texto: "Condições especiais" },
+            { icon: InfinityIcon, texto: "Sem fidelidade" },
+          ].map(({ icon: Icon, texto }) => (
+            <div key={texto} className="flex flex-col items-center gap-1.5">
+              <Icon className="w-4 h-4" style={{ color: "var(--cor-app)" }} />
+              <p className="text-neutral-400 text-[10px] leading-tight">{texto}</p>
+            </div>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setEtapa("wizard")}
+          className="w-full text-center text-neutral-400 text-sm mt-6 hover:text-white"
+        >
+          Só quero agendar meu horário
+        </button>
+      </div>
     </div>
   );
 }
