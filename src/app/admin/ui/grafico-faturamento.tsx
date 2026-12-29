@@ -100,11 +100,17 @@ export function GraficoFaturamento({ dados30, dadosMensais }: { dados30: Ponto[]
               className="absolute -translate-x-1/2 -translate-y-full z-10 pointer-events-none transition-all duration-150"
               style={{ left: `${coordenadas[indiceAtivo].x}%`, top: coordenadas[indiceAtivo].y - 10 }}
             >
-              <div
-                className="rounded-lg text-neutral-900 text-xs font-bold px-3 py-1.5 shadow-[0_10px_25px_-6px_rgba(255,185,40,0.55)] border border-white/30 whitespace-nowrap"
-                style={{ backgroundImage: "linear-gradient(135deg, var(--dourado-claro), var(--dourado))" }}
-              >
-                {formatarReais(ativo.valor)}
+              <div className="flex flex-col items-center">
+                <div
+                  className="rounded-lg text-neutral-900 text-xs font-bold px-3 py-1.5 shadow-[0_10px_25px_-6px_rgba(255,185,40,0.55)] border border-white/30 whitespace-nowrap"
+                  style={{ backgroundImage: "linear-gradient(135deg, var(--dourado-claro), var(--dourado))" }}
+                >
+                  {formatarReais(ativo.valor)}
+                </div>
+                <div
+                  className="w-2.5 h-2.5 -mt-[5px] rotate-45 border-r border-b border-white/30"
+                  style={{ backgroundImage: "linear-gradient(135deg, var(--dourado-claro), var(--dourado))" }}
+                />
               </div>
             </div>
           )}

@@ -36,16 +36,25 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         className="hidden dark:block fixed -z-10 inset-x-0 top-0 h-[34rem] pointer-events-none"
         style={{
           backgroundImage:
-            "radial-gradient(ellipse 65% 100% at 75% 0%, color-mix(in srgb, var(--dourado) 26%, transparent), transparent 70%), radial-gradient(ellipse 45% 70% at 15% 0%, color-mix(in srgb, var(--dourado-claro) 14%, transparent), transparent 65%)",
+            "radial-gradient(ellipse 65% 100% at 75% 0%, color-mix(in srgb, var(--dourado) 28%, transparent), transparent 70%), radial-gradient(ellipse 45% 70% at 15% 0%, color-mix(in srgb, var(--dourado-claro) 16%, transparent), transparent 65%)",
+        }}
+      />
+      {/* faixa de luz dourada atravessando a região superior, como um reflexo metálico */}
+      <div
+        className="hidden dark:block fixed -z-10 inset-x-0 top-0 h-56 pointer-events-none"
+        style={{
+          backgroundImage:
+            "linear-gradient(115deg, transparent 0%, transparent 35%, color-mix(in srgb, var(--dourado) 14%, transparent) 50%, color-mix(in srgb, var(--dourado-claro) 22%, transparent) 58%, color-mix(in srgb, var(--dourado) 14%, transparent) 66%, transparent 80%, transparent 100%)",
         }}
       />
       <div className="hidden dark:block fixed -z-10 top-[-10%] right-[-5%] w-[32rem] h-[32rem] rounded-full bg-[var(--azul-eletrico)]/[0.08] blur-[110px] pointer-events-none" />
       <div className="hidden dark:block fixed -z-10 top-[30%] left-[20%] w-[28rem] h-[28rem] rounded-full bg-[var(--roxo-premium)]/[0.07] blur-[110px] pointer-events-none" />
+      <div className="hidden dark:block fixed -z-10 top-[55%] right-[8%] w-[24rem] h-[24rem] rounded-full bg-[var(--verde-esmeralda)]/[0.07] blur-[110px] pointer-events-none" />
       <div
         className="hidden dark:block fixed -z-10 inset-x-0 bottom-0 h-[20rem] pointer-events-none"
         style={{
           backgroundImage:
-            "radial-gradient(ellipse 50% 100% at 85% 100%, color-mix(in srgb, var(--dourado) 18%, transparent), transparent 70%), radial-gradient(ellipse 40% 90% at 10% 100%, color-mix(in srgb, var(--dourado) 12%, transparent), transparent 65%)",
+            "radial-gradient(ellipse 50% 100% at 85% 100%, color-mix(in srgb, var(--dourado) 20%, transparent), transparent 70%), radial-gradient(ellipse 40% 90% at 10% 100%, color-mix(in srgb, var(--dourado) 14%, transparent), transparent 65%)",
         }}
       />
 

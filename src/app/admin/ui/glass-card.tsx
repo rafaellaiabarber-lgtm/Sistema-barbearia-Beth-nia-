@@ -26,7 +26,7 @@ export function CartaoVidro({
         style={
           tintColor
             ? {
-                backgroundImage: `radial-gradient(ellipse 65% 55% at 12% 8%, color-mix(in srgb, ${tintColor} 30%, transparent) 0%, color-mix(in srgb, ${tintColor} 10%, transparent) 35%, transparent 60%)`,
+                backgroundImage: `radial-gradient(ellipse 70% 60% at 12% 8%, color-mix(in srgb, ${tintColor} 38%, transparent) 0%, color-mix(in srgb, ${tintColor} 14%, transparent) 38%, transparent 62%)`,
               }
             : {
                 backgroundImage:
@@ -36,9 +36,9 @@ export function CartaoVidro({
       />
       {tintColor && (
         <div
-          className="hidden dark:block absolute top-0 left-6 w-20 h-28 pointer-events-none opacity-60"
+          className="hidden dark:block absolute top-0 left-6 w-24 h-32 pointer-events-none opacity-70"
           style={{
-            backgroundImage: `linear-gradient(to bottom, color-mix(in srgb, ${tintColor} 35%, transparent), transparent)`,
+            backgroundImage: `linear-gradient(to bottom, color-mix(in srgb, ${tintColor} 45%, transparent), transparent)`,
             filter: "blur(10px)",
           }}
         />
