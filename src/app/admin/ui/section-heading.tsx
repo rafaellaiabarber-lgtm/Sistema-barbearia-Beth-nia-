@@ -22,12 +22,12 @@ export function TituloSecao({
     >
       {brilho && (
         <div
-          className="hidden dark:block absolute -inset-4 pointer-events-none dark:bg-[var(--bg-secundario)]/60 [mask-image:radial-gradient(ellipse_80%_75%_at_50%_50%,black_35%,transparent_100%)] [-webkit-mask-image:radial-gradient(ellipse_80%_75%_at_50%_50%,black_35%,transparent_100%)]"
+          className="hidden dark:block absolute inset-x-0 -top-4 -bottom-4 pointer-events-none dark:bg-[var(--bg-secundario)]/60 [mask-image:radial-gradient(ellipse_80%_75%_at_50%_50%,black_35%,transparent_100%)] [-webkit-mask-image:radial-gradient(ellipse_80%_75%_at_50%_50%,black_35%,transparent_100%)]"
         />
       )}
       {brilho && (
         <div
-          className="hidden dark:block absolute top-0 right-0 w-full max-w-xl h-20 rounded-2xl pointer-events-none"
+          className="hidden dark:block absolute top-0 right-0 w-full max-w-xl h-20 pointer-events-none [mask-image:radial-gradient(ellipse_70%_60%_at_80%_40%,black_30%,transparent_100%)] [-webkit-mask-image:radial-gradient(ellipse_70%_60%_at_80%_40%,black_30%,transparent_100%)]"
           style={{
             backgroundImage:
               "linear-gradient(100deg, transparent 0%, transparent 58%, rgba(255,185,40,0.22) 72%, rgba(255,212,90,0.5) 80%, rgba(255,185,40,0.22) 88%, transparent 100%)",
