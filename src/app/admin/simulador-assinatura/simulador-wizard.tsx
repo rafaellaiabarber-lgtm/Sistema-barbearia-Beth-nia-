@@ -220,7 +220,7 @@ export function SimuladorWizard({
                 i < indiceEtapa
                   ? "bg-green-600 text-white"
                   : i === indiceEtapa
-                    ? "text-neutral-900"
+                    ? "text-[var(--dourado-contraste)]"
                     : "bg-neutral-200 dark:bg-neutral-700 text-neutral-500 dark:text-neutral-400"
               }`}
               style={i === indiceEtapa ? { backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" } : undefined}
@@ -257,7 +257,7 @@ export function SimuladorWizard({
               type="button"
               onClick={() => irPara("numeros")}
               style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-              className="mt-5 w-full sm:w-auto rounded-xl text-neutral-900 font-semibold px-6 py-3"
+              className="mt-5 w-full sm:w-auto rounded-xl text-[var(--dourado-contraste)] font-semibold px-6 py-3"
             >
               Próximo
             </button>
@@ -340,7 +340,7 @@ export function SimuladorWizard({
                 type="button"
                 onClick={() => irPara("diagnostico")}
                 style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-                className="rounded-xl text-neutral-900 font-semibold px-6 py-3"
+                className="rounded-xl text-[var(--dourado-contraste)] font-semibold px-6 py-3"
               >
                 Ver diagnóstico
               </button>
@@ -391,7 +391,7 @@ export function SimuladorWizard({
                 type="button"
                 onClick={() => irPara("plano")}
                 style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-                className="rounded-xl text-neutral-900 font-semibold px-6 py-3"
+                className="rounded-xl text-[var(--dourado-contraste)] font-semibold px-6 py-3"
               >
                 Montar o plano
               </button>
@@ -484,7 +484,7 @@ export function SimuladorWizard({
                 type="button"
                 onClick={() => irPara("comparativo")}
                 style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-                className="rounded-xl text-neutral-900 font-semibold px-6 py-3"
+                className="rounded-xl text-[var(--dourado-contraste)] font-semibold px-6 py-3"
               >
                 Ver comparativo
               </button>

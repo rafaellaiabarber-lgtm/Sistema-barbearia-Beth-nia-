@@ -60,7 +60,7 @@ export default async function TaxaRetornoPage({
             style={dias === p ? { backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" } : undefined}
             className={`rounded-lg px-3 py-1.5 text-sm font-medium border ${
               dias === p
-                ? "border-transparent text-neutral-900"
+                ? "border-transparent text-[var(--dourado-contraste)]"
                 : "bg-white dark:bg-black/30 border-neutral-300 dark:border-white/10 text-neutral-600 dark:text-neutral-300 hover:border-[var(--dourado)]/60"
             }`}
           >
@@ -81,7 +81,7 @@ export default async function TaxaRetornoPage({
           <button
             type="submit"
             style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-            className="rounded-lg text-neutral-900 text-sm font-medium px-3 py-1.5"
+            className="rounded-lg text-[var(--dourado-contraste)] text-sm font-medium px-3 py-1.5"
           >
             Filtrar
           </button>

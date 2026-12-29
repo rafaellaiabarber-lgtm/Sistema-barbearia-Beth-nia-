@@ -104,7 +104,7 @@ export function BarbeiroRow({ barbeiro }: { barbeiro: Barbeiro & { usuario: Usua
             type="submit"
             disabled={pendente}
             style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-            className="rounded-lg text-neutral-900 text-sm font-semibold px-3 py-2 disabled:opacity-60"
+            className="rounded-lg text-[var(--dourado-contraste)] text-sm font-semibold px-3 py-2 disabled:opacity-60"
           >
             {pendente ? "Salvando..." : "Salvar"}
           </button>

@@ -273,7 +273,7 @@ export default async function GerenteVirtualPage({
             <button
               type="submit"
               style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-              className="rounded-lg text-neutral-900 text-sm font-medium px-3 py-1.5"
+              className="rounded-lg text-[var(--dourado-contraste)] text-sm font-medium px-3 py-1.5"
             >
               Filtrar
             </button>

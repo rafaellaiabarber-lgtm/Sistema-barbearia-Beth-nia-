@@ -14,13 +14,14 @@ const PRESETS = [
 ];
 
 function aplicarCor(hex: string) {
-  const { ramp, dourado, douradoClaro } = gerarPaletaTema(hex);
+  const { ramp, dourado, douradoClaro, douradoContraste } = gerarPaletaTema(hex);
   const raiz = document.documentElement.style;
   for (const [degrau, valor] of Object.entries(ramp)) {
     raiz.setProperty(`--color-orange-${degrau}`, valor);
   }
   raiz.setProperty("--dourado", dourado);
   raiz.setProperty("--dourado-claro", douradoClaro);
+  raiz.setProperty("--dourado-contraste", douradoContraste);
 }
 
 function limparCor() {
@@ -30,6 +31,7 @@ function limparCor() {
   }
   raiz.removeProperty("--dourado");
   raiz.removeProperty("--dourado-claro");
+  raiz.removeProperty("--dourado-contraste");
 }
 
 export function CorTemaPicker() {

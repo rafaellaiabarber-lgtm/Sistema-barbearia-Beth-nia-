@@ -14,6 +14,9 @@
    */
   --dourado: #ffb928;
   --dourado-claro: #ffd45a;
+  /* Cor do texto/ícone em cima do dourado — recalculada em JS (ver src/lib/cor.ts) sempre que a
+     pessoa escolhe outra cor em Configurações, pra nunca ficar letra invisível (ex.: cor branca). */
+  --dourado-contraste: #171717;
   --azul-eletrico: #278bff;
   --verde-esmeralda: #00d68f;
   --vermelho-premium: #ff304f;

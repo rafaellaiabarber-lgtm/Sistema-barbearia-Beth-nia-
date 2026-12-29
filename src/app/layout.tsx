@@ -72,6 +72,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 }
                 raiz.setProperty('--dourado', corHex);
                 raiz.setProperty('--dourado-claro', hslParaHex(h, s, Math.min(0.95, l + 0.1)));
+                var rr2 = parseInt(corHex.slice(1, 3), 16), gg2 = parseInt(corHex.slice(3, 5), 16), bb2 = parseInt(corHex.slice(5, 7), 16);
+                var luminancia = (0.299 * rr2 + 0.587 * gg2 + 0.114 * bb2) / 255;
+                raiz.setProperty('--dourado-contraste', luminancia > 0.6 ? '#000000' : '#ffffff');
               }
             } catch (e) {}`,
           }}

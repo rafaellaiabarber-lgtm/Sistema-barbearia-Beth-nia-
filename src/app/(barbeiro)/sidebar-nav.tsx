@@ -19,7 +19,7 @@ export function BarbeiroSidebarNav({ links }: { links: BarbeiroNavLink[] }) {
             href={l.href}
             style={ativo ? { backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" } : undefined}
             className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-              ativo ? "text-neutral-900" : "text-orange-100/80 hover:bg-orange-500/10 hover:text-white hover:translate-x-0.5"
+              ativo ? "text-[var(--dourado-contraste)]" : "text-orange-100/80 hover:bg-orange-500/10 hover:text-white hover:translate-x-0.5"
             }`}
           >
             <Icone className="w-4 h-4 shrink-0" />

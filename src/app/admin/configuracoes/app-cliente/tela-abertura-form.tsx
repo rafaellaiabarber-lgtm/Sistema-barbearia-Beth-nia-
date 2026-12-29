@@ -115,7 +115,7 @@ export function TelaAberturaForm({
             type="submit"
             disabled={pendenteTexto}
             style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-            className="rounded-lg disabled:opacity-60 text-neutral-900 font-semibold px-3 py-1.5 text-sm"
+            className="rounded-lg disabled:opacity-60 text-[var(--dourado-contraste)] font-semibold px-3 py-1.5 text-sm"
           >
             {pendenteTexto ? "Salvando..." : "Salvar"}
           </button>

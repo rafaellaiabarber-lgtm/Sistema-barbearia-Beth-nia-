@@ -227,7 +227,7 @@ export function PlanoRow({
             type="submit"
             disabled={pendente}
             style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-            className="rounded-lg disabled:opacity-60 text-neutral-900 text-sm font-semibold px-3 py-2"
+            className="rounded-lg disabled:opacity-60 text-[var(--dourado-contraste)] text-sm font-semibold px-3 py-2"
           >
             {pendente ? "Salvando..." : "Salvar"}
           </button>

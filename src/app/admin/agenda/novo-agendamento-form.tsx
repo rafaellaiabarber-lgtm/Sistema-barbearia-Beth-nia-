@@ -143,7 +143,7 @@ function NovoAgendamentoFormInner({
             type="button"
             onClick={aoAgendarDeNovo}
             style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-            className="rounded-lg text-neutral-900 font-semibold text-sm px-3 py-1.5"
+            className="rounded-lg text-[var(--dourado-contraste)] font-semibold text-sm px-3 py-1.5"
           >
             + Marcar outro
           </button>
@@ -228,7 +228,7 @@ function NovoAgendamentoFormInner({
                 style={slotSelecionado === s ? { backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" } : undefined}
                 className={`rounded-lg px-3 py-1.5 text-sm font-medium border ${
                   slotSelecionado === s
-                    ? "border-transparent text-neutral-900"
+                    ? "border-transparent text-[var(--dourado-contraste)]"
                     : "bg-white dark:bg-black/25 border-neutral-300 dark:border-white/10 text-neutral-700 dark:text-neutral-200 hover:border-orange-400 dark:hover:border-[var(--dourado)]/50"
                 }`}
               >
@@ -296,7 +296,7 @@ function NovoAgendamentoFormInner({
         type="submit"
         disabled={pendente || !slotSelecionado}
         style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-        className="rounded-lg disabled:opacity-60 text-neutral-900 font-semibold px-4 py-2 text-sm"
+        className="rounded-lg disabled:opacity-60 text-[var(--dourado-contraste)] font-semibold px-4 py-2 text-sm"
       >
         {pendente ? "Agendando..." : "Confirmar agendamento"}
       </button>
@@ -325,7 +325,7 @@ export function NovoAgendamentoForm({
         onClick={() => setAberto(true)}
         disabled={barbeiros.length === 0 || servicos.length === 0}
         style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-        className="rounded-lg disabled:opacity-60 text-neutral-900 font-semibold text-sm px-3 py-1.5 mb-4"
+        className="rounded-lg disabled:opacity-60 text-[var(--dourado-contraste)] font-semibold text-sm px-3 py-1.5 mb-4"
       >
         + Novo agendamento
       </button>

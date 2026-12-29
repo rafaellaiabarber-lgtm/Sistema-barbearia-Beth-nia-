@@ -55,7 +55,7 @@ export function EditarComissaoServico({
         type="submit"
         disabled={pendente}
         style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-        className="rounded-lg text-neutral-900 disabled:opacity-60 font-semibold px-2 py-1 text-xs"
+        className="rounded-lg text-[var(--dourado-contraste)] disabled:opacity-60 font-semibold px-2 py-1 text-xs"
       >
         {pendente ? "Salvando..." : "Salvar"}
       </button>

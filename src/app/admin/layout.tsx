@@ -65,7 +65,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <img src={logoUrl} alt="" className="h-10 w-auto max-w-10 rounded-lg object-contain shrink-0 ring-1 ring-white/10" />
             ) : (
               <span
-                className="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center font-extrabold text-neutral-900 shadow-[0_4px_14px_-4px_rgba(255,185,40,0.55)]"
+                className="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center font-extrabold text-[var(--dourado-contraste)] shadow-[0_4px_14px_-4px_rgba(255,185,40,0.55)]"
                 style={{ backgroundImage: "linear-gradient(145deg, var(--dourado-claro), var(--dourado))" }}
               >
                 {(minhaBarbearia?.nome ?? "B").charAt(0).toUpperCase()}

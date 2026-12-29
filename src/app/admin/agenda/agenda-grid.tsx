@@ -81,7 +81,7 @@ function BlocoAgendamentoView({ bloco, readOnly }: { bloco: BlocoAgendamento; re
                 type="submit"
                 title="Iniciar atendimento"
                 style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-                className="w-4 h-4 flex items-center justify-center rounded text-neutral-900 text-[9px] leading-none"
+                className="w-4 h-4 flex items-center justify-center rounded text-[var(--dourado-contraste)] text-[9px] leading-none"
               >
                 ▶
               </button>

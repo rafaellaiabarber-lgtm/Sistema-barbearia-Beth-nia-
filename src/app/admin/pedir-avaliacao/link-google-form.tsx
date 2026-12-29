@@ -46,7 +46,7 @@ export function LinkGoogleForm({ linkAtual }: { linkAtual: string | null }) {
             type="submit"
             disabled={pendente}
             style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-            className="rounded-lg text-neutral-900 disabled:opacity-60 font-semibold px-4 py-2 text-sm"
+            className="rounded-lg text-[var(--dourado-contraste)] disabled:opacity-60 font-semibold px-4 py-2 text-sm"
           >
             {pendente ? "Salvando..." : "Salvar"}
           </button>

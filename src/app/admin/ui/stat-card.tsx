@@ -10,6 +10,10 @@ export function CartaoEstatistica({
   gradienteAte,
   extra,
   className = "",
+  // Cor do texto/ícone — branco por padrão (sempre contrasta bem com as cores fixas do sistema:
+  // dourado, vermelho, azul, verde, roxo). Só precisa mudar quando o cartão usa a cor de destaque
+  // escolhida livremente pela pessoa (var(--dourado)) — passe "var(--dourado-contraste)" nesse caso.
+  corTexto = "#ffffff",
 }: {
   icon: LucideIcon;
   label: string;
@@ -19,6 +23,7 @@ export function CartaoEstatistica({
   gradienteAte: string;
   extra?: ReactNode;
   className?: string;
+  corTexto?: string;
 }) {
   return (
     <div className={`relative ${className}`}>
@@ -32,8 +37,9 @@ export function CartaoEstatistica({
         style={{ backgroundColor: gradienteAte }}
       />
       <div
-        className="anim-entrada group relative z-10 overflow-hidden rounded-2xl p-4 sm:p-5 text-white transition-all duration-300 hover:-translate-y-1 hover:brightness-[1.06] border border-white/35"
+        className="anim-entrada group relative z-10 overflow-hidden rounded-2xl p-4 sm:p-5 transition-all duration-300 hover:-translate-y-1 hover:brightness-[1.06] border border-white/35"
         style={{
+          color: corTexto,
           backgroundImage: `linear-gradient(150deg, color-mix(in srgb, ${gradienteDe} 100%, white 22%) 0%, ${gradienteDe} 20%, ${
             gradienteVia ?? gradienteDe
           } 52%, ${gradienteAte} 80%, color-mix(in srgb, ${gradienteAte} 100%, black 35%) 100%)`,
@@ -58,9 +64,11 @@ export function CartaoEstatistica({
 
         <div className="relative flex items-center gap-2 mb-3 sm:mb-4">
           <span className="inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-white/15 ring-1 ring-white/20">
-            <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
+            <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" style={{ color: corTexto }} />
           </span>
-          <span className="text-xs sm:text-[13px] font-medium text-white/85">{label}</span>
+          <span className="text-xs sm:text-[13px] font-medium" style={{ color: corTexto, opacity: 0.85 }}>
+            {label}
+          </span>
         </div>
         <div className="relative flex items-center justify-between gap-2">
           <p

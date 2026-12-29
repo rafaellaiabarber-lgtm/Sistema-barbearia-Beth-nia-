@@ -36,7 +36,7 @@ export function DateNav({
         style={dataISO === hojeISO ? { backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" } : undefined}
         className={`rounded-lg border px-3 py-1.5 text-sm transition-colors ${
           dataISO === hojeISO
-            ? "border-transparent text-neutral-900 font-semibold shadow-[0_6px_16px_-6px_rgba(255,185,40,0.5)]"
+            ? "border-transparent text-[var(--dourado-contraste)] font-semibold shadow-[0_6px_16px_-6px_rgba(255,185,40,0.5)]"
             : "border-neutral-300 dark:border-white/10 bg-white dark:bg-black/25 hover:bg-neutral-50 dark:hover:bg-white/[0.06]"
         }`}
       >
@@ -58,7 +58,7 @@ export function DateNav({
         <button
           type="submit"
           style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-          className="rounded-lg text-neutral-900 font-semibold px-3 py-1.5 text-sm"
+          className="rounded-lg text-[var(--dourado-contraste)] font-semibold px-3 py-1.5 text-sm"
         >
           Ir
         </button>

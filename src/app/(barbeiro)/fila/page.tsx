@@ -446,7 +446,7 @@ export default async function FilaPage({
                     }
                     className={`rounded-full px-3 py-1.5 transition-colors ${
                       !personalizado && periodoFila === p
-                        ? "text-neutral-900 shadow-sm font-bold"
+                        ? "text-[var(--dourado-contraste)] shadow-sm font-bold"
                         : "text-neutral-500 dark:text-neutral-300 hover:text-neutral-700 dark:hover:text-white"
                     }`}
                   >
@@ -485,7 +485,7 @@ export default async function FilaPage({
                   <button
                     type="submit"
                     style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-                    className="rounded-lg text-neutral-900 font-semibold px-4 py-2 text-sm"
+                    className="rounded-lg text-[var(--dourado-contraste)] font-semibold px-4 py-2 text-sm"
                   >
                     Ver por data
                   </button>
@@ -509,8 +509,9 @@ export default async function FilaPage({
                       style={{ backgroundColor: "var(--color-orange-700)" }}
                     />
                     <details
-                      className="anim-entrada group relative z-10 overflow-hidden rounded-2xl p-5 text-white transition-all duration-300 hover:brightness-[1.06] border border-white/35"
+                      className="anim-entrada group relative z-10 overflow-hidden rounded-2xl p-5 transition-all duration-300 hover:brightness-[1.06] border border-white/35"
                       style={{
+                        color: "var(--dourado-contraste)",
                         backgroundImage:
                           "linear-gradient(150deg, color-mix(in srgb, var(--dourado-claro) 100%, white 22%) 0%, var(--dourado-claro) 20%, var(--dourado) 52%, var(--color-orange-700) 80%, color-mix(in srgb, var(--color-orange-700) 100%, black 35%) 100%)",
                         boxShadow:
@@ -524,27 +525,33 @@ export default async function FilaPage({
 
                       <summary className="relative flex items-start justify-between gap-2 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
                         <div>
-                          <p className="text-[13px] font-medium text-white/85 mb-1">Sua comissão líquida ({labelPeriodoFila})</p>
+                          <p className="text-[13px] font-medium mb-1" style={{ opacity: 0.85 }}>
+                            Sua comissão líquida ({labelPeriodoFila})
+                          </p>
                           <p
                             className="text-[32px] leading-none font-extrabold tracking-tight tabular-nums"
                             style={{ textShadow: "0 1px 0 rgba(0,0,0,0.2)" }}
                           >
                             <Valor>{formatarReais(comissaoPeriodo.comissaoCentavos)}</Valor>
                           </p>
-                          <p className="text-white/70 text-xs mt-2">{comissaoPeriodo.qtd} atendimento(s)</p>
+                          <p className="text-xs mt-2" style={{ opacity: 0.7 }}>
+                            {comissaoPeriodo.qtd} atendimento(s)
+                          </p>
                         </div>
                         <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/15 ring-1 ring-white/20 shrink-0">
-                          <Wallet className="w-4 h-4 text-white" />
+                          <Wallet className="w-4 h-4" />
                         </span>
                       </summary>
                       <div className="relative mt-3 pt-3 border-t border-white/25 space-y-1.5">
                         {comissaoPeriodo.clientes.length === 0 ? (
-                          <p className="text-white/80 text-sm">Nenhum atendimento nesse período.</p>
+                          <p className="text-sm" style={{ opacity: 0.8 }}>
+                            Nenhum atendimento nesse período.
+                          </p>
                         ) : (
                           comissaoPeriodo.clientes.map((c, i) => (
                             <div key={i} className="text-sm flex items-center justify-between gap-2">
                               <span>{c.nome}</span>
-                              <span className="text-white/75 text-xs text-right">
+                              <span className="text-xs text-right" style={{ opacity: 0.75 }}>
                                 {c.servicos.join(", ")} · <Valor>{formatarReais(c.comissaoAtendimentoCentavos)}</Valor>
                               </span>
                             </div>
@@ -609,7 +616,7 @@ export default async function FilaPage({
                 <button
                   disabled={aguardando.length === 0}
                   style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-                  className="rounded-xl disabled:opacity-40 disabled:cursor-not-allowed text-neutral-900 font-bold px-6 py-4 text-lg shadow-[0_10px_25px_-6px_rgba(255,185,40,0.45)]"
+                  className="rounded-xl disabled:opacity-40 disabled:cursor-not-allowed text-[var(--dourado-contraste)] font-bold px-6 py-4 text-lg shadow-[0_10px_25px_-6px_rgba(255,185,40,0.45)]"
                 >
                   Chamar próximo cliente
                 </button>
@@ -718,7 +725,7 @@ export default async function FilaPage({
                         <form action={chamarCliente.bind(null, a.id)}>
                           <button
                             style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-                            className="rounded-lg text-neutral-900 font-semibold text-sm px-3 py-1.5"
+                            className="rounded-lg text-[var(--dourado-contraste)] font-semibold text-sm px-3 py-1.5"
                           >
                             Atender
                           </button>

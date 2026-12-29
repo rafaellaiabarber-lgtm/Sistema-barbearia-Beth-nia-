@@ -119,7 +119,7 @@ export default async function BarbeirosPage({
                 href={`/admin/barbeiros?periodo=${p}`}
                 className={`rounded-full px-3 py-1.5 transition-colors ${
                   periodo === p
-                    ? "text-neutral-900 shadow-sm font-bold"
+                    ? "text-[var(--dourado-contraste)] shadow-sm font-bold"
                     : "text-neutral-500 dark:text-neutral-300 hover:text-neutral-700 dark:hover:text-white"
                 }`}
                 style={periodo === p ? { backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" } : undefined}

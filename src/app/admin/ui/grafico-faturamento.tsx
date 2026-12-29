@@ -65,7 +65,7 @@ export function GraficoFaturamento({ dados30, dadosMensais }: { dados30: Ponto[]
               }}
               className={`rounded-full px-3 py-1 transition-colors ${
                 periodo === op.valor
-                  ? "text-neutral-900 shadow-sm font-bold"
+                  ? "text-[var(--dourado-contraste)] shadow-sm font-bold"
                   : "text-neutral-500 dark:text-neutral-300 hover:text-neutral-700 dark:hover:text-white"
               }`}
               style={periodo === op.valor ? { backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" } : undefined}
@@ -102,7 +102,7 @@ export function GraficoFaturamento({ dados30, dadosMensais }: { dados30: Ponto[]
                 >
                   <div style={{ transform: `translateX(${boxShift})` }}>
                     <div
-                      className="rounded-lg text-neutral-900 text-xs font-bold px-3 py-1.5 shadow-[0_10px_25px_-6px_rgba(255,185,40,0.55)] border border-white/30 whitespace-nowrap w-fit"
+                      className="rounded-lg text-[var(--dourado-contraste)] text-xs font-bold px-3 py-1.5 shadow-[0_10px_25px_-6px_rgba(255,185,40,0.55)] border border-white/30 whitespace-nowrap w-fit"
                       style={{ backgroundImage: "linear-gradient(135deg, var(--dourado-claro), var(--dourado))" }}
                     >
                       {formatarReais(ativo.valor)}

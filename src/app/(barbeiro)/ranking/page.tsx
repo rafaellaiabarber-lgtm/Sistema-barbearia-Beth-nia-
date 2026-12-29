@@ -148,7 +148,7 @@ export default async function RankingPage({
           <button
             type="submit"
             style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-            className="rounded-lg text-neutral-900 font-semibold px-4 py-2 text-sm"
+            className="rounded-lg text-[var(--dourado-contraste)] font-semibold px-4 py-2 text-sm"
           >
             Ver ranking
           </button>

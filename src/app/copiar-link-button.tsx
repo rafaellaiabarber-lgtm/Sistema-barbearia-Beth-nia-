@@ -20,7 +20,7 @@ export function CopiarLinkButton({ url }: { url: string }) {
       type="button"
       onClick={copiar}
       style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-      className="text-sm rounded-lg text-neutral-900 font-semibold px-3 py-1.5"
+      className="text-sm rounded-lg text-[var(--dourado-contraste)] font-semibold px-3 py-1.5"
     >
       {copiado ? "Copiado! ✓" : "Copiar link"}
     </button>

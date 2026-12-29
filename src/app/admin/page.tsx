@@ -259,6 +259,7 @@ export default async function AdminHomePage() {
           gradienteDe="var(--dourado-claro)"
           gradienteVia="var(--dourado)"
           gradienteAte="var(--color-orange-700)"
+          corTexto="var(--dourado-contraste)"
           extra={<Variacao atual={faturamentoHoje} anterior={faturamentoDiaAnterior} pilula comparativo="vs. ontem" />}
         />
         <CartaoEstatistica

@@ -62,7 +62,7 @@ export function EditarHorarioAtendimento({
         type="submit"
         disabled={pendente}
         style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-        className="rounded-lg text-neutral-900 disabled:opacity-60 font-semibold px-3 py-1.5 text-sm"
+        className="rounded-lg text-[var(--dourado-contraste)] disabled:opacity-60 font-semibold px-3 py-1.5 text-sm"
       >
         {pendente ? "Salvando..." : "Salvar"}
       </button>

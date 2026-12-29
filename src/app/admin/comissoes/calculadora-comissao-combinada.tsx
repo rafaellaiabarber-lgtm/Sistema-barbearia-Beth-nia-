@@ -86,7 +86,7 @@ export function CalculadoraComissaoCombinada({
           onClick={exportarPdf}
           disabled={!podeExportar || gerandoPdf}
           style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-          className="rounded-lg text-neutral-900 disabled:opacity-50 font-semibold px-4 py-2 text-sm"
+          className="rounded-lg text-[var(--dourado-contraste)] disabled:opacity-50 font-semibold px-4 py-2 text-sm"
         >
           {gerandoPdf ? "Gerando..." : "Exportar PDF"}
         </button>

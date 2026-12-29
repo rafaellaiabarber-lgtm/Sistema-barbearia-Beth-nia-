@@ -92,5 +92,8 @@ export function gerarPaletaTema(corBase: string) {
   }
   const dourado = corBase;
   const douradoClaro = hslParaHex(base.h, base.s, Math.min(0.95, base.l + 0.1));
-  return { ramp, dourado, douradoClaro };
+  // Cor do texto/ícone que fica em cima do dourado (botões, menu ativo etc.) — preto ou branco,
+  // o que der mais contraste com a cor escolhida, pra nunca ficar "letra invisível".
+  const douradoContraste = corTextoContraste(dourado);
+  return { ramp, dourado, douradoClaro, douradoContraste };
 }

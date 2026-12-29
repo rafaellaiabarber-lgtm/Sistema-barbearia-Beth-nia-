@@ -65,7 +65,7 @@ export function ProdutoRow({ produto }: { produto: Produto }) {
             type="submit"
             disabled={pendente}
             style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-            className="rounded-lg text-neutral-900 disabled:opacity-60 text-sm font-semibold px-3 py-2"
+            className="rounded-lg text-[var(--dourado-contraste)] disabled:opacity-60 text-sm font-semibold px-3 py-2"
           >
             {pendente ? "Salvando..." : "Salvar"}
           </button>

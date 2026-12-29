@@ -172,7 +172,7 @@ export function AtendendoAgora({
         type="button"
         onClick={() => setFinalizando(true)}
         style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-        className="w-full max-w-sm rounded-xl text-neutral-900 font-bold text-lg py-4 mb-3 transition-all hover:brightness-[1.06] shadow-[0_10px_25px_-6px_rgba(255,185,40,0.45)]"
+        className="w-full max-w-sm rounded-xl text-[var(--dourado-contraste)] font-bold text-lg py-4 mb-3 transition-all hover:brightness-[1.06] shadow-[0_10px_25px_-6px_rgba(255,185,40,0.45)]"
       >
         Finalizar atendimento
       </button>

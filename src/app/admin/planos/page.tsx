@@ -152,6 +152,7 @@ export default async function PlanosPage() {
           valor={<Valor>{formatarReais(mrrTotalCentavos)}</Valor>}
           gradienteDe="var(--dourado)"
           gradienteAte="var(--dourado-claro)"
+          corTexto="var(--dourado-contraste)"
         />
         <CartaoEstatistica
           icon={Users}

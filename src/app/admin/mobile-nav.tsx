@@ -91,7 +91,7 @@ export function MobileNav({
                       style={ativo ? { backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" } : undefined}
                       className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                         ativo
-                          ? "text-neutral-900 shadow-[0_4px_16px_-4px_rgba(255,185,40,0.55)]"
+                          ? "text-[var(--dourado-contraste)] shadow-[0_4px_16px_-4px_rgba(255,185,40,0.55)]"
                           : "text-orange-100/80 hover:bg-orange-500/10 hover:text-white"
                       }`}
                     >

@@ -70,7 +70,7 @@ function LinhaCandidato({ candidato }: { candidato: CandidatoImportacaoAsaas }) 
             onClick={confirmar}
             disabled={!podeConfirmar || pendente}
             style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-            className="rounded-lg disabled:opacity-40 disabled:cursor-not-allowed text-neutral-900 font-semibold px-3 py-1.5 text-sm shrink-0"
+            className="rounded-lg disabled:opacity-40 disabled:cursor-not-allowed text-[var(--dourado-contraste)] font-semibold px-3 py-1.5 text-sm shrink-0"
           >
             {pendente ? "Vinculando..." : "Confirmar vínculo"}
           </button>
@@ -102,7 +102,7 @@ export function ImportarAssinaturas() {
         onClick={buscar}
         disabled={carregando}
         style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-        className="rounded-lg disabled:opacity-60 text-neutral-900 font-semibold px-4 py-2 text-sm mb-4"
+        className="rounded-lg disabled:opacity-60 text-[var(--dourado-contraste)] font-semibold px-4 py-2 text-sm mb-4"
       >
         {carregando ? "Buscando no Asaas..." : "Buscar assinaturas no Asaas"}
       </button>

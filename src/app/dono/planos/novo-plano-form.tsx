@@ -69,7 +69,7 @@ export function NovoPlanoForm() {
         type="submit"
         disabled={pendente}
         style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
-        className="rounded-lg disabled:opacity-60 text-neutral-900 text-sm font-semibold px-4 py-2"
+        className="rounded-lg disabled:opacity-60 text-[var(--dourado-contraste)] text-sm font-semibold px-4 py-2"
       >
         {pendente ? "Adicionando..." : "Adicionar plano"}
       </button>
