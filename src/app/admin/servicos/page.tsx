@@ -1,5 +1,7 @@
+import { Tag } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
+import { TituloSecao } from "../ui/section-heading";
 import { NovoServicoForm } from "./novo-servico-form";
 import { ServicoRow } from "./servico-row";
 import { ClassificarServicosButton } from "./classificar-servicos-button";
@@ -20,7 +22,7 @@ export default async function ServicosPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Serviços</h1>
+      <TituloSecao icon={Tag} titulo="Serviços" brilho />
 
       <NovoServicoForm />
 

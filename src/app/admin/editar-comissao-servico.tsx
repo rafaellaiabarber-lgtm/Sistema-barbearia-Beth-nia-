@@ -35,7 +35,7 @@ export function EditarComissaoServico({
       <button
         type="button"
         onClick={() => setAberto(true)}
-        className="text-neutral-400 dark:text-neutral-500 hover:text-orange-600 dark:hover:text-orange-400 text-xs"
+        className="text-neutral-400 dark:text-neutral-500 hover:text-orange-600 dark:hover:text-[var(--dourado)] text-xs"
       >
         Corrigir valor
       </button>
@@ -49,12 +49,13 @@ export function EditarComissaoServico({
         name="valor"
         required
         defaultValue={(valorAtualCentavos / 100).toFixed(2).replace(".", ",")}
-        className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-2 py-1 text-xs w-20"
+        className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-2 py-1 text-xs w-20"
       />
       <button
         type="submit"
         disabled={pendente}
-        className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-2 py-1 text-xs"
+        style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+        className="rounded-lg text-neutral-900 disabled:opacity-60 font-semibold px-2 py-1 text-xs"
       >
         {pendente ? "Salvando..." : "Salvar"}
       </button>

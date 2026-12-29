@@ -50,7 +50,7 @@ export function ServicoRow({ servico, comissoesPadrao }: { servico: Servico; com
   return (
     <div
       ref={rowRef}
-      className={`flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm scroll-mt-20 ${
+      className={`flex flex-wrap items-center justify-between gap-3 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm scroll-mt-20 ${
         !servico.ativo ? "opacity-50" : ""
       }`}
     >
@@ -62,7 +62,7 @@ export function ServicoRow({ servico, comissoesPadrao }: { servico: Servico; com
               name="nome"
               required
               defaultValue={servico.nome}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full sm:w-40"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm w-full sm:w-40"
             />
           </div>
           <div>
@@ -71,7 +71,7 @@ export function ServicoRow({ servico, comissoesPadrao }: { servico: Servico; com
               name="preco"
               required
               defaultValue={(servico.precoCentavos / 100).toFixed(2).replace(".", ",")}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-24"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm w-24"
             />
           </div>
           <div>
@@ -80,13 +80,14 @@ export function ServicoRow({ servico, comissoesPadrao }: { servico: Servico; com
               name="duracao"
               type="number"
               defaultValue={servico.duracaoMinutos}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-20"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm w-20"
             />
           </div>
           <button
             type="submit"
             disabled={pendente}
-            className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white text-sm font-semibold px-3 py-2"
+            style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+            className="rounded-lg text-neutral-900 disabled:opacity-60 text-sm font-semibold px-3 py-2"
           >
             {pendente ? "Salvando..." : "Salvar"}
           </button>
@@ -154,11 +155,11 @@ export function ServicoRow({ servico, comissoesPadrao }: { servico: Servico; com
               </span>
               <FichasServicoForm servicoId={servico.id} fichas={servico.fichas} />
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <button
                 type="button"
                 onClick={() => setEditando(true)}
-                className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-orange-400"
+                className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-[var(--dourado)]"
               >
                 Editar
               </button>
@@ -170,7 +171,7 @@ export function ServicoRow({ servico, comissoesPadrao }: { servico: Servico; com
                 )}
               >
                 <button
-                  className={`text-sm ${servico.categoria === "EXTRA" ? "text-amber-600 dark:text-amber-400 hover:text-amber-800" : "text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-orange-400"}`}
+                  className={`text-sm ${servico.categoria === "EXTRA" ? "text-amber-600 dark:text-amber-400 hover:text-amber-800" : "text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-[var(--dourado)]"}`}
                   title="Usado no resumo dos '3 motores' na Visão geral: Corte/Barba, Produtos e Serviços extras"
                 >
                   {servico.categoria === "EXTRA" ? "Marcar como principal" : "Marcar como extra"}
@@ -178,7 +179,7 @@ export function ServicoRow({ servico, comissoesPadrao }: { servico: Servico; com
               </form>
               <form action={alternarPontuaRanking.bind(null, servico.id, !servico.pontuaRanking)}>
                 <button
-                  className={`flex items-center gap-1 text-sm ${servico.pontuaRanking ? "text-orange-600 dark:text-orange-400 hover:text-orange-800" : "text-neutral-400 dark:text-neutral-500 hover:text-orange-600 dark:hover:text-orange-400"}`}
+                  className={`flex items-center gap-1 text-sm ${servico.pontuaRanking ? "text-orange-600 dark:text-[var(--dourado)] hover:text-orange-800" : "text-neutral-400 dark:text-neutral-500 hover:text-orange-600 dark:hover:text-[var(--dourado)]"}`}
                   title="Se conta pontos no Ranking dos barbeiros quando esse serviço é feito"
                 >
                   {servico.pontuaRanking && <Trophy className="w-3.5 h-3.5" />}
@@ -187,7 +188,7 @@ export function ServicoRow({ servico, comissoesPadrao }: { servico: Servico; com
               </form>
               <form action={alternarOcultarValorCliente.bind(null, servico.id, !servico.ocultarValorCliente)}>
                 <button
-                  className={`flex items-center gap-1 text-sm ${servico.ocultarValorCliente ? "text-blue-600 dark:text-blue-400 hover:text-blue-800" : "text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-orange-400"}`}
+                  className={`flex items-center gap-1 text-sm ${servico.ocultarValorCliente ? "text-blue-600 dark:text-blue-400 hover:text-blue-800" : "text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-[var(--dourado)]"}`}
                   title="No agendamento público o cliente vê R$ 0,00 pra esse serviço — pra equipe (admin, comissão, relatórios) o valor continua normal"
                 >
                   {servico.ocultarValorCliente && <Lock className="w-3.5 h-3.5" />}
@@ -195,7 +196,7 @@ export function ServicoRow({ servico, comissoesPadrao }: { servico: Servico; com
                 </button>
               </form>
               <form action={alternarAtivoServico.bind(null, servico.id, !servico.ativo)}>
-                <button className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-orange-400">
+                <button className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-[var(--dourado)]">
                   {servico.ativo ? "Desativar" : "Ativar"}
                 </button>
               </form>

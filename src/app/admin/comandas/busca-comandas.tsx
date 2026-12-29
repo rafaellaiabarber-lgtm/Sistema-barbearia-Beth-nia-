@@ -66,10 +66,10 @@ export function BuscaComandas() {
           onBlur={() => setTimeout(() => setSugestoesAbertas(false), 150)}
           autoComplete="off"
           placeholder="Buscar cliente por nome..."
-          className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 pl-9 pr-3 py-2 text-sm"
+          className="w-full rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 pl-9 pr-3 py-2 text-sm"
         />
         {buscaAtiva && sugestoes.length > 0 && (
-          <div className="absolute z-10 mt-1 w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-lg overflow-hidden">
+          <div className="absolute z-10 mt-1 w-full bg-white dark:bg-black/90 border border-black/5 dark:border-white/10 rounded-lg shadow-lg overflow-hidden">
             {sugestoes.map((s) => (
               <button
                 type="button"
@@ -99,20 +99,20 @@ export function BuscaComandas() {
           {atendimentos.map((a) => (
             <div
               key={a.id}
-              className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-3 text-sm shadow-sm"
+              className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-3 text-sm shadow-sm"
             >
               <div className="flex items-center justify-between gap-2 mb-1">
                 <p className="text-neutral-400 dark:text-neutral-500">
                   {a.barbeiro?.nome ?? "—"} · {a.concluidoEm?.toLocaleString("pt-BR")}
                 </p>
-                <p className="text-orange-600 dark:text-orange-400 font-semibold shrink-0">
+                <p className="text-orange-600 dark:text-[var(--dourado)] font-semibold shrink-0">
                   <Valor>{formatarReais(a.precoTotalCentavos)}</Valor>
                 </p>
               </div>
               {a.cobertoPorAssinatura && (
                 <p className="text-neutral-400 dark:text-neutral-500 text-xs mb-1">Coberto pela assinatura</p>
               )}
-              <div className="space-y-1 pt-1 border-t border-neutral-100 dark:border-neutral-800">
+              <div className="space-y-1 pt-1 border-t border-black/5 dark:border-white/10">
                 {a.servicos.map((s) => (
                   <div key={s.id} className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-neutral-600 dark:text-neutral-300 text-xs">

@@ -128,7 +128,7 @@ function BloqueioBarbeiros({ clienteId, barbeiros, bloqueadosIniciais }: {
   }
 
   return (
-    <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg p-3">
+    <div className="border border-black/5 dark:border-white/10 rounded-lg p-3">
       <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-2">
         Marcado = esse cliente não consegue agendar sozinho (link público) com esse barbeiro. Só aparecem os outros
         pra ele. Você ainda pode lançar manualmente, se precisar.
@@ -145,7 +145,7 @@ function BloqueioBarbeiros({ clienteId, barbeiros, bloqueadosIniciais }: {
               className={`flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm font-medium disabled:opacity-60 ${
                 bloqueado
                   ? "bg-red-600 border-red-600 text-white"
-                  : "border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200"
+                  : "border-neutral-300 dark:border-white/15 text-neutral-700 dark:text-neutral-200"
               }`}
             >
               {bloqueado && <Ban className="w-3.5 h-3.5" />}
@@ -184,7 +184,7 @@ function CadastrarClienteForm({ busca }: { busca: string }) {
           required
           defaultValue={ehTelefone ? "" : busca}
           placeholder="Nome do cliente"
-          className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-48"
+          className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm w-48"
         />
       </div>
       <div>
@@ -193,13 +193,14 @@ function CadastrarClienteForm({ busca }: { busca: string }) {
           name="telefone"
           defaultValue={ehTelefone ? busca : ""}
           placeholder="11999999999"
-          className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-40"
+          className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm w-40"
         />
       </div>
       <button
         type="submit"
         disabled={pendente}
-        className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-semibold px-4 py-2 text-sm"
+        style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+        className="rounded-lg text-neutral-900 disabled:opacity-60 font-semibold px-4 py-2 text-sm"
       >
         {pendente ? "Cadastrando..." : "Cadastrar cliente"}
       </button>
@@ -248,14 +249,14 @@ export function ListaClientes({ clientes, barbeiros }: { clientes: ClienteComDad
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Buscar por nome ou telefone..."
-            className="w-full rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 pl-9 pr-3 py-2 text-sm"
+            className="w-full rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 pl-9 pr-3 py-2 text-sm"
           />
         </div>
         {servicosDisponiveis.length > 0 && (
           <select
             value={servicoFiltro}
             onChange={(e) => setServicoFiltro(e.target.value)}
-            className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm"
+            className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm"
           >
             <option value="">Todos os serviços já feitos</option>
             {servicosDisponiveis.map((nome) => (
@@ -271,7 +272,7 @@ export function ListaClientes({ clientes, barbeiros }: { clientes: ClienteComDad
         {clientesFiltrados.map((c) => {
           const totalGasto = c.atendimentos.reduce((s, a) => s + a.precoTotalCentavos, 0);
           return (
-            <details key={c.id} className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+            <details key={c.id} className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
               <summary className="cursor-pointer flex items-center justify-between gap-3">
                 <span className="flex items-center gap-2 flex-wrap">
                   <span className="font-semibold">{c.nome}</span>{" "}
@@ -301,7 +302,7 @@ export function ListaClientes({ clientes, barbeiros }: { clientes: ClienteComDad
                 ) : c.telefone ? (
                   <a
                     href={`/admin/assinaturas?telefone=${encodeURIComponent(c.telefone)}&nome=${encodeURIComponent(c.nome)}`}
-                    className="inline-block text-sm text-orange-600 dark:text-orange-400 hover:underline"
+                    className="inline-block text-sm text-orange-600 dark:text-[var(--dourado)] hover:underline"
                   >
                     + Adicionar assinatura
                   </a>
@@ -322,7 +323,7 @@ export function ListaClientes({ clientes, barbeiros }: { clientes: ClienteComDad
                   <p className="text-neutral-400 dark:text-neutral-500 text-sm">Sem atendimentos concluídos ainda.</p>
                 )}
                 {c.atendimentos.map((a) => (
-                  <div key={a.id} className="text-sm border-t border-neutral-200 dark:border-neutral-800 pt-2">
+                  <div key={a.id} className="text-sm border-t border-black/5 dark:border-white/10 pt-2">
                     <p className="text-neutral-700 dark:text-neutral-200">
                       {a.concluidoEm?.toLocaleDateString("pt-BR")} — {a.barbeiro?.nome ?? "—"} —{" "}
                       <Valor>{formatarReais(a.precoTotalCentavos)}</Valor>
@@ -341,7 +342,7 @@ export function ListaClientes({ clientes, barbeiros }: { clientes: ClienteComDad
           <p className="text-neutral-400 dark:text-neutral-500">Nenhum cliente já fez esse serviço.</p>
         )}
         {clientesFiltrados.length === 0 && clientes.length > 0 && busca.trim() !== "" && (
-          <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm">
+          <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
             <p className="text-neutral-500 dark:text-neutral-400 text-sm">
               Esse cliente não foi encontrado. Quer cadastrar ele?
             </p>

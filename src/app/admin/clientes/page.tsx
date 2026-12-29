@@ -1,5 +1,7 @@
+import { Users } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
+import { TituloSecao } from "../ui/section-heading";
 import { ListaClientes } from "./lista-clientes";
 
 export default async function ClientesPage() {
@@ -23,7 +25,7 @@ export default async function ClientesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Clientes</h1>
+      <TituloSecao icon={Users} titulo="Clientes" brilho />
       <ListaClientes clientes={clientes} barbeiros={barbeiros.map((b) => ({ id: b.id, nome: b.nome }))} />
     </div>
   );

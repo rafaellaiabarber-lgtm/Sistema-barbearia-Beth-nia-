@@ -1,5 +1,7 @@
+import { Package } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
+import { TituloSecao } from "../ui/section-heading";
 import { NovoProdutoForm } from "./novo-produto-form";
 import { ProdutoRow } from "./produto-row";
 
@@ -12,7 +14,7 @@ export default async function ProdutosPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Produtos</h1>
+      <TituloSecao icon={Package} titulo="Produtos" brilho />
 
       <NovoProdutoForm />
 

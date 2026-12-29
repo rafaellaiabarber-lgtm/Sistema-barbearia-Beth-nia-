@@ -30,7 +30,7 @@ export function ClassificarServicosButton() {
         type="button"
         onClick={classificar}
         disabled={pendente}
-        className="text-sm text-orange-600 dark:text-orange-400 hover:underline disabled:opacity-60"
+        className="text-sm text-orange-600 dark:text-[var(--dourado)] hover:underline disabled:opacity-60"
       >
         {pendente ? "Classificando..." : "Classificar serviços automaticamente (Corte/Barba = principal, resto = extra)"}
       </button>

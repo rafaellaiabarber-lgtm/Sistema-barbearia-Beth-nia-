@@ -29,7 +29,7 @@ export function ProdutoRow({ produto }: { produto: Produto }) {
   return (
     <div
       ref={rowRef}
-      className={`flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 shadow-sm scroll-mt-20 ${
+      className={`flex flex-wrap items-center justify-between gap-3 cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm scroll-mt-20 ${
         !produto.ativo ? "opacity-50" : ""
       }`}
     >
@@ -41,7 +41,7 @@ export function ProdutoRow({ produto }: { produto: Produto }) {
               name="nome"
               required
               defaultValue={produto.nome}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-full sm:w-40"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm w-full sm:w-40"
             />
           </div>
           <div>
@@ -50,7 +50,7 @@ export function ProdutoRow({ produto }: { produto: Produto }) {
               name="preco"
               required
               defaultValue={(produto.precoCentavos / 100).toFixed(2).replace(".", ",")}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-24"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm w-24"
             />
           </div>
           <div>
@@ -58,13 +58,14 @@ export function ProdutoRow({ produto }: { produto: Produto }) {
             <input
               name="custo"
               defaultValue={(produto.custoCentavos / 100).toFixed(2).replace(".", ",")}
-              className="rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 px-3 py-2 text-sm w-24"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm w-24"
             />
           </div>
           <button
             type="submit"
             disabled={pendente}
-            className="rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white text-sm font-semibold px-3 py-2"
+            style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+            className="rounded-lg text-neutral-900 disabled:opacity-60 text-sm font-semibold px-3 py-2"
           >
             {pendente ? "Salvando..." : "Salvar"}
           </button>
@@ -100,12 +101,12 @@ export function ProdutoRow({ produto }: { produto: Produto }) {
             <button
               type="button"
               onClick={() => setEditando(true)}
-              className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-orange-400"
+              className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-[var(--dourado)]"
             >
               Editar
             </button>
             <form action={alternarAtivoProduto.bind(null, produto.id, !produto.ativo)}>
-              <button className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-orange-400">
+              <button className="text-sm text-neutral-600 dark:text-neutral-300 hover:text-orange-600 dark:hover:text-[var(--dourado)]">
                 {produto.ativo ? "Desativar" : "Ativar"}
               </button>
             </form>
