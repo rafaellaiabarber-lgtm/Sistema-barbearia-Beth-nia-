@@ -30,7 +30,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     : gruposNav;
 
   return (
-    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 flex flex-col md:flex-row">
+    <div className="relative min-h-screen bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 flex flex-col md:flex-row">
+      <div className="hidden dark:block fixed -z-10 top-[-10%] right-[-5%] w-[32rem] h-[32rem] rounded-full bg-blue-700/10 blur-[110px] pointer-events-none" />
+      <div className="hidden dark:block fixed -z-10 top-[30%] left-[20%] w-[28rem] h-[28rem] rounded-full bg-purple-700/10 blur-[110px] pointer-events-none" />
+      <div className="hidden dark:block fixed -z-10 bottom-[-10%] right-[20%] w-[26rem] h-[26rem] rounded-full bg-amber-600/10 blur-[110px] pointer-events-none" />
+
       <MobileNav grupos={grupos} nome={session.nome} nomeBarbearia={minhaBarbearia?.nome ?? "Barbearia"} logoUrl={logoUrl} />
 
       <aside className="hidden md:flex w-64 shrink-0 relative overflow-hidden bg-gradient-to-b from-neutral-950 via-neutral-900 to-neutral-950 border-r border-orange-500/10 p-5 flex-col">

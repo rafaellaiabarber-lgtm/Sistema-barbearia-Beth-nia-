@@ -104,8 +104,12 @@ textarea:focus {
 }
 
 /*
- * Pacote "visual dinâmico" (demo pedida pelo Rafael): entrada suave dos cartões do painel e
- * leve "flutuada" no hover, pra dar sensação de profundidade sem exigir reescrever cada tela.
+ * Pacote "visual dinâmico" (pedido do Rafael: gradiente, sombreamento, animação em tudo).
+ * Não existe um componente <Card>/<Button> central no sistema — cada tela repete a mesma
+ * receita de classes Tailwind (ex: "rounded-xl ... shadow-sm" pra cartão, "bg-orange-600
+ * hover:bg-orange-700" pra botão principal). Em vez de editar centena(s) de arquivos um por
+ * um, a gente intercepta essas combinações de classe aqui — então todo cartão e todo botão do
+ * sistema ganha o visual novo de uma vez, incluindo telas futuras que seguirem o mesmo padrão.
  */
 @keyframes entrada-fade {
   from {
@@ -122,27 +126,152 @@ textarea:focus {
   animation: entrada-fade 0.45s ease-out both;
 }
 
-.cartao-painel {
+.cartao-painel,
+.rounded-xl.shadow-sm,
+.rounded-2xl.shadow-sm {
+  animation: entrada-fade 0.4s ease-out both;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 1px 3px rgba(0, 0, 0, 0.08),
+    0 0 0 1px rgba(0, 0, 0, 0.04);
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
 }
 
-.cartao-painel:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.18);
+.dark .cartao-painel,
+.dark .rounded-xl.shadow-sm,
+.dark .rounded-2xl.shadow-sm {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 1px 3px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
-.dark .cartao-painel:hover {
-  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.6);
+.cartao-painel:hover,
+.rounded-xl.shadow-sm:hover,
+.rounded-2xl.shadow-sm:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 12px 28px -10px rgba(0, 0, 0, 0.18),
+    0 0 0 1px rgba(0, 0, 0, 0.04);
+}
+
+.dark .cartao-painel:hover,
+.dark .rounded-xl.shadow-sm:hover,
+.dark .rounded-2xl.shadow-sm:hover {
+  box-shadow:
+    0 12px 28px -10px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/*
+ * Botões de ação coloridos (orange/green/red/blue/amber + o próximo tom escuro no hover, o
+ * padrão usado em todo o sistema): viram gradiente com brilho em vez de cor chapada. Usa as
+ * variáveis de cor do Tailwind, então acompanha sozinho o tema de cor (laranja/azul/roxo).
+ */
+.bg-orange-600.hover\:bg-orange-700 {
+  background-image: linear-gradient(135deg, var(--color-orange-500), var(--color-orange-700));
+  box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--color-orange-600) 55%, transparent);
+}
+.bg-orange-600.hover\:bg-orange-700:hover {
+  background-image: linear-gradient(135deg, var(--color-orange-400), var(--color-orange-600));
+}
+
+.bg-green-600.hover\:bg-green-700 {
+  background-image: linear-gradient(135deg, var(--color-green-500), var(--color-green-700));
+  box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--color-green-600) 55%, transparent);
+}
+.bg-green-600.hover\:bg-green-700:hover {
+  background-image: linear-gradient(135deg, var(--color-green-400), var(--color-green-600));
+}
+
+.bg-red-600.hover\:bg-red-700 {
+  background-image: linear-gradient(135deg, var(--color-red-500), var(--color-red-700));
+  box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--color-red-600) 55%, transparent);
+}
+.bg-red-600.hover\:bg-red-700:hover {
+  background-image: linear-gradient(135deg, var(--color-red-400), var(--color-red-600));
+}
+
+.bg-blue-600.hover\:bg-blue-700 {
+  background-image: linear-gradient(135deg, var(--color-blue-500), var(--color-blue-700));
+  box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--color-blue-600) 55%, transparent);
+}
+.bg-blue-600.hover\:bg-blue-700:hover {
+  background-image: linear-gradient(135deg, var(--color-blue-400), var(--color-blue-600));
+}
+
+.bg-amber-500.hover\:bg-amber-600 {
+  background-image: linear-gradient(135deg, var(--color-amber-400), var(--color-amber-600));
+  box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--color-amber-500) 55%, transparent);
+}
+.bg-amber-500.hover\:bg-amber-600:hover {
+  background-image: linear-gradient(135deg, var(--color-amber-300), var(--color-amber-500));
+}
+
+/*
+ * Cartões "hero" de cor sólida (resumos/alertas em destaque: faturamento, inadimplência etc,
+ * padrão "rounded-xl shadow-sm bg-X-600 text-white"): ganham gradiente + sombra colorida +
+ * um brilho discreto no canto, igual à prévia da Visão geral.
+ */
+.rounded-xl.shadow-sm.text-white.bg-orange-600,
+.rounded-xl.shadow-sm.text-white.bg-green-600,
+.rounded-xl.shadow-sm.text-white.bg-red-600,
+.rounded-xl.shadow-sm.text-white.bg-amber-500,
+.rounded-xl.shadow-sm.text-white.bg-blue-600 {
+  position: relative;
+  overflow: hidden;
+}
+
+.rounded-xl.shadow-sm.text-white.bg-orange-600 {
+  background-image: linear-gradient(135deg, var(--color-orange-500), var(--color-orange-700));
+  box-shadow: 0 10px 25px -8px color-mix(in srgb, var(--color-orange-700) 45%, transparent);
+}
+.rounded-xl.shadow-sm.text-white.bg-green-600 {
+  background-image: linear-gradient(135deg, var(--color-green-500), var(--color-green-700));
+  box-shadow: 0 10px 25px -8px color-mix(in srgb, var(--color-green-700) 45%, transparent);
+}
+.rounded-xl.shadow-sm.text-white.bg-red-600 {
+  background-image: linear-gradient(135deg, var(--color-red-500), var(--color-red-700));
+  box-shadow: 0 10px 25px -8px color-mix(in srgb, var(--color-red-700) 45%, transparent);
+}
+.rounded-xl.shadow-sm.text-white.bg-amber-500 {
+  background-image: linear-gradient(135deg, var(--color-amber-400), var(--color-amber-600));
+  box-shadow: 0 10px 25px -8px color-mix(in srgb, var(--color-amber-600) 45%, transparent);
+}
+.rounded-xl.shadow-sm.text-white.bg-blue-600 {
+  background-image: linear-gradient(135deg, var(--color-blue-500), var(--color-blue-700));
+  box-shadow: 0 10px 25px -8px color-mix(in srgb, var(--color-blue-700) 45%, transparent);
+}
+
+.rounded-xl.shadow-sm.text-white.bg-orange-600::after,
+.rounded-xl.shadow-sm.text-white.bg-green-600::after,
+.rounded-xl.shadow-sm.text-white.bg-red-600::after,
+.rounded-xl.shadow-sm.text-white.bg-amber-500::after,
+.rounded-xl.shadow-sm.text-white.bg-blue-600::after {
+  content: "";
+  position: absolute;
+  top: -1.5rem;
+  right: -1.5rem;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+  filter: blur(20px);
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .anim-entrada {
+  .anim-entrada,
+  .cartao-painel,
+  .rounded-xl.shadow-sm,
+  .rounded-2xl.shadow-sm {
     animation: none;
   }
-  .cartao-painel,
-  .cartao-painel:hover {
+  .cartao-painel:hover,
+  .rounded-xl.shadow-sm:hover,
+  .rounded-2xl.shadow-sm:hover {
     transform: none;
   }
 }
