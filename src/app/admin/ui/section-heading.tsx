@@ -7,16 +7,26 @@ export function TituloSecao({
   destaque,
   subtitulo,
   acao,
+  brilho = false,
 }: {
   icon?: LucideIcon;
   titulo: string;
   destaque?: string;
   subtitulo?: string;
   acao?: ReactNode;
+  brilho?: boolean;
 }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl mb-6">
-      <div className="hidden dark:block absolute -z-10 -top-20 -right-10 w-[28rem] h-40 rotate-[-10deg] bg-gradient-to-r from-transparent via-amber-400/25 to-transparent blur-2xl pointer-events-none" />
+    <div className="relative mb-6 pb-2">
+      {brilho && (
+        <div
+          className="hidden dark:block absolute top-0 right-0 w-full max-w-xl h-20 pointer-events-none"
+          style={{
+            backgroundImage:
+              "linear-gradient(100deg, transparent 0%, transparent 58%, rgba(251,191,36,0.22) 72%, rgba(252,211,77,0.55) 80%, rgba(251,191,36,0.22) 88%, transparent 100%)",
+          }}
+        />
+      )}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="flex items-center gap-2 text-2xl md:text-3xl font-extrabold tracking-tight text-neutral-900 dark:text-white">

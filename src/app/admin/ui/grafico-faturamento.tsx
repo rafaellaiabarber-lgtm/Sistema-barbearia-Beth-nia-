@@ -69,7 +69,7 @@ export function GraficoFaturamento({ dados30 }: { dados30: Ponto[] }) {
       </div>
 
       <div className="flex gap-2">
-        <div className="flex flex-col justify-between text-right text-[10px] text-neutral-400 dark:text-neutral-500 shrink-0" style={{ height: altura }}>
+        <div className="flex flex-col justify-between text-right text-[11px] text-neutral-400 dark:text-neutral-500 shrink-0" style={{ height: altura }}>
           {[...ticks].reverse().map((t, i) => (
             <span key={i}>{formatarEixo(t)}</span>
           ))}
@@ -107,7 +107,7 @@ export function GraficoFaturamento({ dados30 }: { dados30: Ponto[] }) {
               </linearGradient>
               <filter id="brilhoLinha" x="-50%" y="-50%" width="200%" height="200%">
                 <feGaussianBlur stdDeviation="1.6" result="blurFino" />
-                <feGaussianBlur stdDeviation="4.5" result="blurGrosso" />
+                <feGaussianBlur stdDeviation="6" result="blurGrosso" />
                 <feMerge>
                   <feMergeNode in="blurGrosso" />
                   <feMergeNode in="blurFino" />
@@ -120,7 +120,7 @@ export function GraficoFaturamento({ dados30 }: { dados30: Ponto[] }) {
               d={linha}
               fill="none"
               stroke="url(#linhaFaturamento)"
-              strokeWidth={3}
+              strokeWidth={3.5}
               strokeLinecap="round"
               strokeLinejoin="round"
               filter="url(#brilhoLinha)"
@@ -172,7 +172,7 @@ export function GraficoFaturamento({ dados30 }: { dados30: Ponto[] }) {
         {coordenadas.map((p, i) => (
           <div
             key={i}
-            className="flex-1 text-center text-[10px] text-neutral-400 dark:text-neutral-500 truncate"
+            className="flex-1 text-center text-[11px] text-neutral-400 dark:text-neutral-500 truncate"
             style={{ fontWeight: i === indiceAtivo ? 700 : 400 }}
           >
             {p.label}

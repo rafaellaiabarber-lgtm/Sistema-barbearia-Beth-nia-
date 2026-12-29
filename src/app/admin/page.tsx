@@ -218,9 +218,10 @@ export default async function AdminHomePage() {
         titulo="Visão"
         destaque="geral"
         subtitulo="Acompanhe os principais indicadores da sua barbearia."
+        brilho
         acao={
-          <span className="inline-flex items-center gap-2 rounded-full border border-neutral-200 dark:border-white/10 bg-white dark:bg-white/5 px-4 py-2 text-sm font-medium text-neutral-600 dark:text-neutral-300">
-            <Calendar className="w-4 h-4 text-orange-500" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-neutral-200 dark:border-white/15 bg-white dark:bg-white/[0.06] dark:backdrop-blur-sm px-4 py-2.5 text-sm font-semibold text-neutral-600 dark:text-neutral-200 shadow-sm dark:shadow-[0_4px_16px_-6px_rgba(0,0,0,0.5)]">
+            <Calendar className="w-4 h-4 text-orange-500 dark:text-orange-400" />
             {periodoTexto}
           </span>
         }
@@ -292,7 +293,7 @@ export default async function AdminHomePage() {
               </p>
             </div>
             <div className="flex flex-col items-center gap-1.5 shrink-0">
-              <AnelProgresso percentual={shareMotor(motorPrincipalHojeCentavos)} cor="var(--color-orange-500)" tamanho={80} espessura={8} />
+              <AnelProgresso percentual={shareMotor(motorPrincipalHojeCentavos)} cor="var(--color-orange-500)" tamanho={96} espessura={9} />
               <span className="text-[9px] text-neutral-400 dark:text-neutral-500 text-center leading-tight">
                 do faturamento
                 <br />
@@ -324,7 +325,7 @@ export default async function AdminHomePage() {
               </p>
             </div>
             <div className="flex flex-col items-center gap-1.5 shrink-0">
-              <AnelProgresso percentual={shareMotor(motorProdutosHojeCentavos)} cor="var(--color-blue-500)" tamanho={80} espessura={8} />
+              <AnelProgresso percentual={shareMotor(motorProdutosHojeCentavos)} cor="var(--color-blue-500)" tamanho={96} espessura={9} />
               <span className="text-[9px] text-neutral-400 dark:text-neutral-500 text-center leading-tight">
                 do faturamento
                 <br />
@@ -356,7 +357,7 @@ export default async function AdminHomePage() {
               </p>
             </div>
             <div className="flex flex-col items-center gap-1.5 shrink-0">
-              <AnelProgresso percentual={shareMotor(motorExtraHojeCentavos)} cor="var(--color-purple-500)" tamanho={80} espessura={8} />
+              <AnelProgresso percentual={shareMotor(motorExtraHojeCentavos)} cor="var(--color-purple-500)" tamanho={96} espessura={9} />
               <span className="text-[9px] text-neutral-400 dark:text-neutral-500 text-center leading-tight">
                 do faturamento
                 <br />
