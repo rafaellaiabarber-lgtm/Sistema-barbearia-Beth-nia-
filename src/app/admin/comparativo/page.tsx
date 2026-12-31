@@ -1,9 +1,10 @@
-import { GitCompare } from "lucide-react";
+import { GitCompare, BarChart3, Scissors, Users, UserPlus, RotateCcw, HandCoins, Wallet, Receipt, CalendarDays, TrendingUp } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { formatarReais } from "@/lib/format";
 import { comissaoServicos, comissaoProdutos } from "@/lib/comissao";
 import { TituloSecao } from "../ui/section-heading";
+import { CartaoEstatistica } from "../ui/stat-card";
 import { Variacao } from "../variacao";
 import { Valor } from "../../valor";
 
@@ -106,115 +107,104 @@ async function buscarMetricas(barbeariaId: string, inicio: Date, fim: Date, nume
 
 type Metricas = Awaited<ReturnType<typeof buscarMetricas>>;
 
-function Linha({
-  label,
-  valor,
-  atual,
-  anterior,
-  comparar,
-  grande,
-}: {
-  label: string;
-  valor: string;
-  atual: number;
-  anterior?: number;
-  comparar: boolean;
-  grande?: boolean;
-}) {
-  return (
-    <div>
-      <p className="text-neutral-400 dark:text-neutral-500 text-xs">{label}</p>
-      <p
-        className={
-          grande
-            ? "text-2xl font-bold text-orange-600 dark:text-[var(--dourado)]"
-            : "text-xl font-semibold text-neutral-800 dark:text-neutral-100"
-        }
-      >
-        {valor}
-      </p>
-      {comparar && anterior !== undefined && <Variacao atual={atual} anterior={anterior} />}
-    </div>
-  );
-}
-
 function CardPeriodo({ titulo, m, comparar }: { titulo: string; m: Metricas; comparar?: Metricas }) {
   const ehA = comparar !== undefined;
+
   return (
-    <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
-      <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-1">{titulo}</p>
-      <p className="text-neutral-400 dark:text-neutral-500 text-[11px] mb-3">Faturamento conta serviços + produtos.</p>
-      <div className="space-y-4">
-        <Linha
-          label="Faturamento"
-          valor={formatarReais(m.faturamentoCentavos)}
-          atual={m.faturamentoCentavos}
-          anterior={comparar?.faturamentoCentavos}
-          comparar={ehA}
-          grande
-        />
-        <Linha
+    <div>
+      <p className="text-neutral-500 dark:text-neutral-400 text-sm font-semibold mb-3">{titulo}</p>
+
+      <CartaoEstatistica
+        icon={BarChart3}
+        label="Faturamento (serviços + produtos)"
+        valor={<Valor>{formatarReais(m.faturamentoCentavos)}</Valor>}
+        gradienteDe="var(--dourado)"
+        gradienteAte="var(--dourado-claro)"
+        corTexto="var(--dourado-contraste)"
+        className="mb-3"
+        extra={ehA ? <Variacao atual={m.faturamentoCentavos} anterior={comparar!.faturamentoCentavos} pilula /> : undefined}
+      />
+
+      <div className="grid grid-cols-2 gap-3 mb-5">
+        <CartaoEstatistica
+          icon={Scissors}
           label="Atendimentos"
-          valor={String(m.qtd)}
-          atual={m.qtd}
-          anterior={comparar?.qtd}
-          comparar={ehA}
+          valor={m.qtd}
+          gradienteDe="var(--azul-eletrico)"
+          gradienteAte="var(--color-blue-700)"
+          extra={ehA ? <Variacao atual={m.qtd} anterior={comparar!.qtd} pilula /> : undefined}
         />
-        <Linha
-          label="Comissões (serviços + produtos)"
-          valor={formatarReais(m.comissaoCentavos)}
-          atual={m.comissaoCentavos}
-          anterior={comparar?.comissaoCentavos}
-          comparar={ehA}
+        <CartaoEstatistica
+          icon={Users}
+          label="Clientes únicos"
+          valor={m.clientesUnicos}
+          gradienteDe="var(--roxo-premium)"
+          gradienteAte="var(--color-purple-800)"
+          extra={ehA ? <Variacao atual={m.clientesUnicos} anterior={comparar!.clientesUnicos} pilula /> : undefined}
         />
-        <Linha
-          label="Clientes únicos atendidos"
-          valor={String(m.clientesUnicos)}
-          atual={m.clientesUnicos}
-          anterior={comparar?.clientesUnicos}
-          comparar={ehA}
-        />
-        <Linha
+        <CartaoEstatistica
+          icon={UserPlus}
           label="Clientes novos"
-          valor={String(m.clientesNovos)}
-          atual={m.clientesNovos}
-          anterior={comparar?.clientesNovos}
-          comparar={ehA}
+          valor={m.clientesNovos}
+          gradienteDe="var(--verde-esmeralda)"
+          gradienteAte="var(--color-emerald-700)"
+          extra={ehA ? <Variacao atual={m.clientesNovos} anterior={comparar!.clientesNovos} pilula /> : undefined}
         />
-        <Linha
+        <CartaoEstatistica
+          icon={RotateCcw}
           label="Clientes recorrentes"
-          valor={String(m.clientesRecorrentes)}
-          atual={m.clientesRecorrentes}
-          anterior={comparar?.clientesRecorrentes}
-          comparar={ehA}
+          valor={m.clientesRecorrentes}
+          gradienteDe="var(--azul-eletrico)"
+          gradienteAte="var(--color-blue-900)"
+          extra={ehA ? <Variacao atual={m.clientesRecorrentes} anterior={comparar!.clientesRecorrentes} pilula /> : undefined}
         />
-        <Linha
+      </div>
+
+      <h3 className="flex items-center gap-1.5 text-sm font-semibold text-neutral-700 dark:text-neutral-200 mb-2">
+        <HandCoins className="w-4 h-4 text-orange-500 dark:text-[var(--dourado)]" /> Indicadores financeiros
+      </h3>
+      <div className="grid grid-cols-2 gap-3">
+        <CartaoEstatistica
+          icon={HandCoins}
+          label="Comissões"
+          valor={<Valor>{formatarReais(m.comissaoCentavos)}</Valor>}
+          gradienteDe="var(--vermelho-premium)"
+          gradienteAte="var(--color-red-800)"
+          extra={ehA ? <Variacao atual={m.comissaoCentavos} anterior={comparar!.comissaoCentavos} pilula /> : undefined}
+        />
+        <CartaoEstatistica
+          icon={Wallet}
           label="Ticket médio (por cliente)"
-          valor={formatarReais(m.ticketMedioClienteCentavos)}
-          atual={m.ticketMedioClienteCentavos}
-          anterior={comparar?.ticketMedioClienteCentavos}
-          comparar={ehA}
+          valor={<Valor>{formatarReais(m.ticketMedioClienteCentavos)}</Valor>}
+          gradienteDe="var(--roxo-premium)"
+          gradienteAte="var(--color-purple-700)"
+          extra={ehA ? <Variacao atual={m.ticketMedioClienteCentavos} anterior={comparar!.ticketMedioClienteCentavos} pilula /> : undefined}
         />
-        <Linha
-          label="Faturamento médio por atendimento"
-          valor={formatarReais(m.ticketMedioAtendimentoCentavos)}
-          atual={m.ticketMedioAtendimentoCentavos}
-          anterior={comparar?.ticketMedioAtendimentoCentavos}
-          comparar={ehA}
+        <CartaoEstatistica
+          icon={Receipt}
+          label="Faturamento por atendimento"
+          valor={<Valor>{formatarReais(m.ticketMedioAtendimentoCentavos)}</Valor>}
+          gradienteDe="var(--azul-eletrico)"
+          gradienteAte="var(--color-blue-800)"
+          extra={ehA ? <Variacao atual={m.ticketMedioAtendimentoCentavos} anterior={comparar!.ticketMedioAtendimentoCentavos} pilula /> : undefined}
         />
-        <Linha
+        <CartaoEstatistica
+          icon={CalendarDays}
           label="Média de faturamento por dia"
-          valor={formatarReais(m.mediaFaturamentoPorDiaCentavos)}
-          atual={m.mediaFaturamentoPorDiaCentavos}
-          anterior={comparar?.mediaFaturamentoPorDiaCentavos}
-          comparar={ehA}
+          valor={<Valor>{formatarReais(m.mediaFaturamentoPorDiaCentavos)}</Valor>}
+          gradienteDe="var(--verde-esmeralda)"
+          gradienteAte="var(--color-emerald-800)"
+          extra={ehA ? <Variacao atual={m.mediaFaturamentoPorDiaCentavos} anterior={comparar!.mediaFaturamentoPorDiaCentavos} pilula /> : undefined}
         />
-        <Linha
+        <CartaoEstatistica
+          icon={CalendarDays}
           label="Média de atendimentos por dia"
           valor={m.mediaAtendimentosPorDia.toFixed(1)}
-          atual={m.mediaAtendimentosPorDia}
-          anterior={comparar?.mediaAtendimentosPorDia}
-          comparar={ehA}
+          gradienteDe="var(--dourado)"
+          gradienteAte="var(--color-orange-800)"
+          corTexto="var(--dourado-contraste)"
+          className="col-span-2 sm:col-span-1"
+          extra={ehA ? <Variacao atual={m.mediaAtendimentosPorDia} anterior={comparar!.mediaAtendimentosPorDia} pilula /> : undefined}
         />
       </div>
 
@@ -236,6 +226,77 @@ function CardPeriodo({ titulo, m, comparar }: { titulo: string; m: Metricas; com
           </div>
         </details>
       )}
+    </div>
+  );
+}
+
+function EvolucaoFaturamento({
+  labelAnterior,
+  valorAnteriorCentavos,
+  labelAtual,
+  valorAtualCentavos,
+}: {
+  labelAnterior: string;
+  valorAnteriorCentavos: number;
+  labelAtual: string;
+  valorAtualCentavos: number;
+}) {
+  const max = Math.max(valorAnteriorCentavos, valorAtualCentavos, 1);
+  const alturaMax = 160;
+  const alturaAnterior = Math.max(6, Math.round((valorAnteriorCentavos / max) * alturaMax));
+  const alturaAtual = Math.max(6, Math.round((valorAtualCentavos / max) * alturaMax));
+  const crescimento = valorAnteriorCentavos > 0 ? ((valorAtualCentavos - valorAnteriorCentavos) / valorAnteriorCentavos) * 100 : null;
+  const positivo = crescimento !== null && crescimento >= 0;
+  const mostrarNovo = crescimento === null && valorAtualCentavos > 0;
+
+  return (
+    <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm mt-8">
+      <h3 className="flex items-center gap-1.5 font-semibold mb-5">
+        <TrendingUp className="w-4 h-4 text-orange-500 dark:text-[var(--dourado)]" /> Evolução do faturamento
+      </h3>
+      <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-6">
+        <div className="flex-1 min-w-0 flex items-end justify-center gap-10 sm:gap-16" style={{ height: alturaMax + 48 }}>
+          <div className="flex flex-col items-center gap-2 justify-end h-full">
+            <span className="text-sm font-semibold text-neutral-600 dark:text-neutral-300 whitespace-nowrap">
+              <Valor>{formatarReais(valorAnteriorCentavos)}</Valor>
+            </span>
+            <div className="w-14 sm:w-20 rounded-t-lg bg-neutral-300 dark:bg-white/15" style={{ height: alturaAnterior }} />
+            <span className="text-xs text-neutral-500 dark:text-neutral-400 whitespace-nowrap">{labelAnterior}</span>
+          </div>
+          <div className="flex flex-col items-center gap-2 justify-end h-full">
+            <span className="text-sm font-bold text-orange-600 dark:text-[var(--dourado)] whitespace-nowrap">
+              <Valor>{formatarReais(valorAtualCentavos)}</Valor>
+            </span>
+            <div
+              className="w-14 sm:w-20 rounded-t-lg"
+              style={{ height: alturaAtual, backgroundImage: "linear-gradient(to top, var(--dourado), var(--dourado-claro))" }}
+            />
+            <span className="text-xs text-neutral-500 dark:text-neutral-400 whitespace-nowrap">{labelAtual}</span>
+          </div>
+        </div>
+        {crescimento !== null && (
+          <div
+            className="shrink-0 rounded-xl px-3 py-2.5 text-center"
+            style={{ backgroundColor: `color-mix(in srgb, ${positivo ? "var(--verde-esmeralda)" : "var(--vermelho-premium)"} 15%, transparent)` }}
+          >
+            <p className={`font-bold ${positivo ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>
+              {positivo ? "▲" : "▼"} {Math.abs(crescimento).toFixed(0)}%
+            </p>
+            <p className="text-neutral-500 dark:text-neutral-400 text-[11px] whitespace-nowrap">
+              {positivo ? "de crescimento" : "de queda"}
+            </p>
+          </div>
+        )}
+        {mostrarNovo && (
+          <div
+            className="shrink-0 rounded-xl px-3 py-2.5 text-center"
+            style={{ backgroundColor: "color-mix(in srgb, var(--verde-esmeralda) 15%, transparent)" }}
+          >
+            <p className="font-bold text-green-600 dark:text-green-400">novo</p>
+            <p className="text-neutral-500 dark:text-neutral-400 text-[11px] whitespace-nowrap">sem período B</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -345,10 +406,17 @@ export default async function ComparativoPage({
         </button>
       </form>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-10">
         <CardPeriodo titulo={`Período A — ${labelA}`} m={metricasA} comparar={metricasB} />
         <CardPeriodo titulo={`Período B — ${labelB}`} m={metricasB} />
       </div>
+
+      <EvolucaoFaturamento
+        labelAnterior={`Período B — ${labelB}`}
+        valorAnteriorCentavos={metricasB.faturamentoCentavos}
+        labelAtual={`Período A — ${labelA}`}
+        valorAtualCentavos={metricasA.faturamentoCentavos}
+      />
     </div>
   );
 }
