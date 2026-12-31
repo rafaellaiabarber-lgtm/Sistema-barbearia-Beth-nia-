@@ -8,6 +8,7 @@ import { DuracaoServicoForm } from "./duracao-servico-form";
 import { BloqueioAdminForm } from "./bloqueio-admin-form";
 import { BloqueioRow } from "../../(barbeiro)/meus-horarios-bloqueados/bloqueio-row";
 import { EnderecoBarbeariaForm } from "./endereco-barbearia-form";
+import { ModoOperacaoForm } from "./modo-operacao-form";
 import { ToleranciaPenalidadeForm } from "./tolerancia-penalidade-form";
 import { LimiteDiasAgendamentoForm } from "./limite-dias-agendamento-form";
 import { IntervaloMinimoAgendamentoForm } from "./intervalo-minimo-agendamento-form";
@@ -40,6 +41,7 @@ export default async function AgendaConfiguracoesPage() {
         duracaoPenalidadeHoras: true,
         limiteDiasAgendamento: true,
         intervaloMinimoAgendamentoDias: true,
+        modoOperacao: true,
       },
     }),
   ]);
@@ -57,6 +59,8 @@ export default async function AgendaConfiguracoesPage() {
           </Link>
         }
       />
+
+      <ModoOperacaoForm modoAtual={barbearia?.modoOperacao ?? "ORDEM_CHEGADA"} />
 
       <EnderecoBarbeariaForm enderecoAtual={barbearia?.endereco ?? null} />
 

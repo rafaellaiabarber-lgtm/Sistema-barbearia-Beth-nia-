@@ -4,6 +4,28 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 
+export type ModoOperacaoState = { erro?: string; sucesso?: boolean };
+
+export async function atualizarModoOperacao(
+  _prevState: ModoOperacaoState,
+  formData: FormData
+): Promise<ModoOperacaoState> {
+  const session = await requireSession(["ADMIN"]);
+  const modo = String(formData.get("modoOperacao") ?? "");
+
+  if (modo !== "ORDEM_CHEGADA" && modo !== "AGENDAMENTO") {
+    return { erro: "Opção inválida." };
+  }
+
+  await prisma.barbearia.update({
+    where: { id: session.barbeariaId },
+    data: { modoOperacao: modo },
+  });
+
+  revalidatePath("/admin/agenda-configuracoes");
+  return { sucesso: true };
+}
+
 export type EnderecoBarbeariaState = { erro?: string; sucesso?: boolean };
 
 export async function atualizarEnderecoBarbearia(

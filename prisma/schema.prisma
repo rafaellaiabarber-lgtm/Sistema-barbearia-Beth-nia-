@@ -12,6 +12,11 @@ enum Role {
   BARBEIRO
 }
 
+enum ModoOperacao {
+  ORDEM_CHEGADA
+  AGENDAMENTO
+}
+
 enum StatusAtendimento {
   AGUARDANDO
   EM_ATENDIMENTO
@@ -133,6 +138,10 @@ model Barbearia {
   // anterior for concluído, e só depois de passar esse tanto de dias desde essa conclusão. Null =
   // recurso desligado (comportamento de hoje, sem restrição nenhuma). Ver criarAgendamento.
   intervaloMinimoAgendamentoDias Int?
+  // Como a barbearia organiza o atendimento do dia a dia. ORDEM_CHEGADA (padrão, comportamento de
+  // sempre) = painel do barbeiro mostra a fila de espera com "chamar próximo". AGENDAMENTO = painel
+  // do barbeiro passa a mostrar a própria agenda do dia em vez da fila (ver Fase 2 dessa mudança).
+  modoOperacao                   ModoOperacao @default(ORDEM_CHEGADA)
   // Data de vencimento do acesso (cadastro pago fora do sistema). Nula pra
   // barbearias sem vencimento (a própria barbearia do dono da plataforma).
   // Passada essa data, o acesso é desativado automaticamente.
