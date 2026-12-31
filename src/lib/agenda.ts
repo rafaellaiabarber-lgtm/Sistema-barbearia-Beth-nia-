@@ -70,3 +70,18 @@ export function nomeServicosAgendados(
   const nomes = servicosAgendadosIds.map((id) => nomesPorServicoId.get(id)).filter((n): n is string => !!n);
   return nomes.length > 0 ? nomes.join(" + ") : (servicoAgendadoNome ?? "Serviço");
 }
+
+/**
+ * Valor estimado de um agendamento ainda não concluído (soma o preço de tabela dos serviços
+ * escolhidos) — só pra mostrar na Agenda antes do atendimento acontecer de verdade. O valor que
+ * conta pra faturamento/comissão continua vindo de AtendimentoServico, criado só na conclusão.
+ */
+export function precoServicosAgendados(
+  servicosAgendadosIds: string[],
+  precoPorServicoId: Map<string, number>,
+  servicoAgendadoPrecoCentavos: number | undefined
+): number {
+  if (servicosAgendadosIds.length === 0) return servicoAgendadoPrecoCentavos ?? 0;
+  const precos = servicosAgendadosIds.map((id) => precoPorServicoId.get(id)).filter((p): p is number => p !== undefined);
+  return precos.length > 0 ? precos.reduce((s, p) => s + p, 0) : (servicoAgendadoPrecoCentavos ?? 0);
+}

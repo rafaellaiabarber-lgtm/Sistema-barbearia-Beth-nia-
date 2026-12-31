@@ -22,6 +22,7 @@ enum StatusAtendimento {
   EM_ATENDIMENTO
   CONCLUIDO
   CANCELADO
+  NAO_COMPARECEU
 }
 
 enum TipoMovimentoCaixa {
@@ -469,6 +470,10 @@ model Atendimento {
   criadoEm             DateTime             @default(now())
   chamadoEm            DateTime?
   concluidoEm          DateTime?
+  // Marcado manualmente pelo barbeiro (ou admin) quando confirma com o cliente por telefone/
+  // WhatsApp que ele vai mesmo comparecer — não tem confirmação automática ainda. Só informativo,
+  // não muda o status nem bloqueia nada.
+  confirmadoEm         DateTime?
   observacao           String?
   // Preenchidos só quando o atendimento vem da Agenda (marcação de horário), não da fila de
   // ordem de chegada. horarioAgendado nulo = fluxo normal de fila/totem.

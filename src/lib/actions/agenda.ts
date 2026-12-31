@@ -392,12 +392,14 @@ export async function criarAgendamentoAdmin(_prevState: AgendarState, formData: 
 }
 
 export async function iniciarAgendamento(atendimentoId: string) {
-  const session = await requireSession(["ADMIN"]);
+  const session = await requireSession(["ADMIN", "BARBEIRO"]);
 
   const atendimento = await prisma.atendimento.findFirst({
     where: { id: atendimentoId, barbeariaId: session.barbeariaId, status: "AGUARDANDO", horarioAgendado: { not: null } },
   });
   if (!atendimento || !atendimento.barbeiroId) return;
+  // Um barbeiro só inicia o próprio agendamento — o admin pode iniciar o de qualquer um.
+  if (session.role === "BARBEIRO" && atendimento.barbeiroId !== session.barbeiroId) return;
 
   const emAndamento = await prisma.atendimento.findFirst({
     where: { barbeiroId: atendimento.barbeiroId, status: "EM_ATENDIMENTO", barbeariaId: session.barbeariaId },
@@ -410,12 +412,34 @@ export async function iniciarAgendamento(atendimentoId: string) {
   });
 
   revalidatePath("/admin/agenda");
+  revalidatePath("/minha-agenda");
   revalidatePath("/fila");
 }
 
-// Só apaga agendamentos que ainda não viraram atendimento de verdade (aguardando ou já
-// cancelado) — em atendimento ou concluído tem histórico/comissão/faturamento ligados, então
-// isso continua passando por "cancelar", nunca por apagar.
+// Marca manualmente que o barbeiro (ou admin) confirmou com o cliente que ele vai comparecer —
+// não existe confirmação automática do lado do cliente ainda, então isso é sempre um registro
+// manual. Só informativo: não muda o status nem libera/ocupa nada na agenda.
+export async function confirmarPresenca(atendimentoId: string) {
+  const session = await requireSession(["ADMIN", "BARBEIRO"]);
+
+  const atendimento = await prisma.atendimento.findFirst({
+    where: { id: atendimentoId, barbeariaId: session.barbeariaId, status: "AGUARDANDO", horarioAgendado: { not: null } },
+  });
+  if (!atendimento) return;
+  if (session.role === "BARBEIRO" && atendimento.barbeiroId !== session.barbeiroId) return;
+
+  await prisma.atendimento.update({
+    where: { id: atendimentoId },
+    data: { confirmadoEm: new Date() },
+  });
+
+  revalidatePath("/admin/agenda");
+  revalidatePath("/minha-agenda");
+}
+
+// Só apaga agendamentos que ainda não viraram atendimento de verdade (aguardando, já cancelado
+// ou o cliente não compareceu) — em atendimento ou concluído tem histórico/comissão/faturamento
+// ligados, então isso continua passando por "cancelar", nunca por apagar.
 export async function apagarAgendamento(atendimentoId: string) {
   const session = await requireSession(["ADMIN"]);
 
@@ -423,7 +447,7 @@ export async function apagarAgendamento(atendimentoId: string) {
     where: {
       id: atendimentoId,
       barbeariaId: session.barbeariaId,
-      status: { in: ["AGUARDANDO", "CANCELADO"] },
+      status: { in: ["AGUARDANDO", "CANCELADO", "NAO_COMPARECEU"] },
       horarioAgendado: { not: null },
     },
   });

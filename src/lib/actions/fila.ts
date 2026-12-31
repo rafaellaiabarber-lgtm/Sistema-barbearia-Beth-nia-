@@ -298,6 +298,30 @@ export async function concluirAtendimento(
   return {};
 }
 
+// Penalidade por cancelar em cima da hora (ou o cliente não aparecer) — só vale pra agendamento
+// com horário marcado, e só se o admin configurou os dois campos. Null em qualquer um dos dois =
+// recurso desligado, nada acontece. Usado tanto no cancelamento quanto no "não compareceu".
+async function aplicarPenalidadeSeNecessario(
+  barbeariaId: string,
+  atendimento: { clienteId: string; horarioAgendado: Date | null }
+) {
+  if (!atendimento.horarioAgendado) return;
+
+  const barbearia = await prisma.barbearia.findUnique({
+    where: { id: barbeariaId },
+    select: { toleranciaCancelamentoMinutos: true, duracaoPenalidadeHoras: true },
+  });
+  if (barbearia?.toleranciaCancelamentoMinutos == null || !barbearia.duracaoPenalidadeHoras) return;
+
+  const limiteMs = atendimento.horarioAgendado.getTime() - barbearia.toleranciaCancelamentoMinutos * 60_000;
+  if (Date.now() >= limiteMs) {
+    await prisma.cliente.update({
+      where: { id: atendimento.clienteId },
+      data: { bloqueadoAutoagendamentoAte: new Date(Date.now() + barbearia.duracaoPenalidadeHoras * 3_600_000) },
+    });
+  }
+}
+
 export async function cancelarAtendimento(atendimentoId: string) {
   const session = await requireSession(["ADMIN", "BARBEIRO"]);
 
@@ -312,27 +336,40 @@ export async function cancelarAtendimento(atendimentoId: string) {
     data: { status: "CANCELADO" },
   });
 
-  // Penalidade por cancelar em cima da hora (ou fechar o cancelamento depois de o cliente não
-  // aparecer) — só vale pra agendamento com horário marcado, e só se o admin configurou os dois
-  // campos. Null em qualquer um dos dois = recurso desligado, nada acontece.
-  if (atendimento.horarioAgendado) {
-    const barbearia = await prisma.barbearia.findUnique({
-      where: { id: session.barbeariaId },
-      select: { toleranciaCancelamentoMinutos: true, duracaoPenalidadeHoras: true },
-    });
-    if (barbearia?.toleranciaCancelamentoMinutos != null && barbearia.duracaoPenalidadeHoras) {
-      const limiteMs = atendimento.horarioAgendado.getTime() - barbearia.toleranciaCancelamentoMinutos * 60_000;
-      if (Date.now() >= limiteMs) {
-        await prisma.cliente.update({
-          where: { id: atendimento.clienteId },
-          data: { bloqueadoAutoagendamentoAte: new Date(Date.now() + barbearia.duracaoPenalidadeHoras * 3_600_000) },
-        });
-      }
-    }
-  }
+  await aplicarPenalidadeSeNecessario(session.barbeariaId, atendimento);
 
   revalidatePath("/fila");
   revalidatePath("/admin/agenda");
+  revalidatePath("/minha-agenda");
+}
+
+// Só faz sentido pra agendamento com horário marcado (a fila de ordem de chegada não tem "não
+// compareceu" — quem não tá lá simplesmente não chama). Mesma penalidade de cancelamento tardio.
+export async function marcarNaoCompareceu(atendimentoId: string) {
+  const session = await requireSession(["ADMIN", "BARBEIRO"]);
+
+  const atendimento = await prisma.atendimento.findFirst({
+    where: {
+      id: atendimentoId,
+      barbeariaId: session.barbeariaId,
+      status: "AGUARDANDO",
+      horarioAgendado: { not: null },
+    },
+    select: { clienteId: true, horarioAgendado: true, barbeiroId: true },
+  });
+  if (!atendimento) return;
+  if (session.role === "BARBEIRO" && atendimento.barbeiroId !== session.barbeiroId) return;
+
+  await prisma.atendimento.updateMany({
+    where: { id: atendimentoId, barbeariaId: session.barbeariaId },
+    data: { status: "NAO_COMPARECEU" },
+  });
+
+  await aplicarPenalidadeSeNecessario(session.barbeariaId, atendimento);
+
+  revalidatePath("/fila");
+  revalidatePath("/admin/agenda");
+  revalidatePath("/minha-agenda");
 }
 
 export async function pausarDisponibilidadeHoje() {

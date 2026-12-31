@@ -1,10 +1,20 @@
-import { X, Trash2, Ban } from "lucide-react";
-import { iniciarAgendamento, excluirBloqueioAgenda, apagarAgendamento, alterarDuracaoAgendamento } from "@/lib/actions/agenda";
-import { cancelarAtendimento } from "@/lib/actions/fila";
+import { X, Trash2, Ban, Check, UserX } from "lucide-react";
+import {
+  iniciarAgendamento,
+  excluirBloqueioAgenda,
+  apagarAgendamento,
+  alterarDuracaoAgendamento,
+  confirmarPresenca,
+} from "@/lib/actions/agenda";
+import { cancelarAtendimento, marcarNaoCompareceu } from "@/lib/actions/fila";
+import { formatarReais } from "@/lib/format";
+import { Valor } from "../../valor";
 
 const PASSO_DURACAO_MINUTOS = 5;
 
 const PX_POR_MINUTO = 1.6;
+
+export type StatusBloco = "AGUARDANDO" | "EM_ATENDIMENTO" | "CONCLUIDO" | "CANCELADO" | "NAO_COMPARECEU";
 
 export type BlocoAgendamento = {
   tipo: "agendamento";
@@ -15,7 +25,10 @@ export type BlocoAgendamento = {
   clienteNome: string;
   clienteTelefone: string | null;
   servicoNome: string;
-  status: "AGUARDANDO" | "EM_ATENDIMENTO" | "CONCLUIDO" | "CANCELADO";
+  status: StatusBloco;
+  precoCentavos?: number;
+  observacao?: string | null;
+  confirmadoEm?: Date | null;
 };
 
 export type BlocoBloqueio = {
@@ -53,16 +66,35 @@ function Faixa({ topMin, durMin, label }: { topMin: number; durMin: number; labe
   );
 }
 
-function BlocoAgendamentoView({ bloco, readOnly }: { bloco: BlocoAgendamento; readOnly?: boolean }) {
-  const estilos: Record<BlocoAgendamento["status"], string> = {
+const LABEL_STATUS: Record<StatusBloco, string> = {
+  AGUARDANDO: "Agendado",
+  EM_ATENDIMENTO: "Em atendimento",
+  CONCLUIDO: "Finalizado",
+  CANCELADO: "Cancelado",
+  NAO_COMPARECEU: "Não compareceu",
+};
+
+function BlocoAgendamentoView({
+  bloco,
+  readOnly,
+  ehAdmin = true,
+}: {
+  bloco: BlocoAgendamento;
+  readOnly?: boolean;
+  ehAdmin?: boolean;
+}) {
+  const estilos: Record<StatusBloco, string> = {
     AGUARDANDO: "border-orange-400 bg-orange-50 dark:bg-[var(--dourado)]/10 dark:border-[var(--dourado)]/50",
     EM_ATENDIMENTO: "border-green-400 bg-green-50 dark:bg-[var(--verde-esmeralda)]/10 dark:border-[var(--verde-esmeralda)]/50",
     CONCLUIDO: "border-neutral-300 bg-neutral-50 dark:bg-white/[0.04] dark:border-white/10 opacity-80",
     CANCELADO: "border-dashed border-neutral-300 bg-neutral-50 dark:bg-white/[0.02] dark:border-white/10 opacity-50",
+    NAO_COMPARECEU: "border-dashed border-red-300 bg-red-50 dark:bg-red-950/20 dark:border-red-800/50 opacity-70",
   };
   const titulo = `${bloco.horarioLabel} · ${bloco.clienteNome}${bloco.clienteTelefone ? " · " + bloco.clienteTelefone : ""} · ${bloco.servicoNome}`;
+  const podeAgir = !readOnly && bloco.status === "AGUARDANDO";
   const podeEditarDuracao = !readOnly && (bloco.status === "AGUARDANDO" || bloco.status === "EM_ATENDIMENTO");
-  const podeApagar = !readOnly && (bloco.status === "AGUARDANDO" || bloco.status === "CANCELADO");
+  const podeApagar = !readOnly && ehAdmin && (bloco.status === "AGUARDANDO" || bloco.status === "CANCELADO" || bloco.status === "NAO_COMPARECEU");
+  const temDetalhe = podeEditarDuracao || podeApagar || podeAgir || bloco.observacao || bloco.precoCentavos !== undefined;
   const duracaoMenor = Math.max(PASSO_DURACAO_MINUTOS, bloco.durMin - PASSO_DURACAO_MINUTOS);
   const duracaoMaior = bloco.durMin + PASSO_DURACAO_MINUTOS;
 
@@ -74,7 +106,7 @@ function BlocoAgendamentoView({ bloco, readOnly }: { bloco: BlocoAgendamento; re
     >
       <div className="flex items-center justify-between gap-1">
         <span className="text-[11px] font-semibold text-neutral-900 dark:text-white truncate">{bloco.horarioLabel}</span>
-        {!readOnly && bloco.status === "AGUARDANDO" && (
+        {podeAgir && (
           <span className="flex items-center gap-1 shrink-0">
             <form action={iniciarAgendamento.bind(null, bloco.id)}>
               <button
@@ -103,15 +135,55 @@ function BlocoAgendamentoView({ bloco, readOnly }: { bloco: BlocoAgendamento; re
       </div>
       <p className="text-[11px] text-neutral-700 dark:text-neutral-200 truncate leading-tight">{bloco.clienteNome}</p>
       <p className="text-[10px] text-neutral-400 dark:text-neutral-500 truncate leading-tight">{bloco.servicoNome}</p>
+      {bloco.status === "AGUARDANDO" && bloco.confirmadoEm && (
+        <p className="flex items-center gap-0.5 text-[9px] text-green-600 dark:text-green-400 leading-tight">
+          <Check className="w-2.5 h-2.5" /> confirmado
+        </p>
+      )}
 
-      {(podeEditarDuracao || podeApagar) && (
+      {temDetalhe && (
         <details className="relative z-10">
           <summary className="list-none cursor-pointer text-[9px] text-neutral-500 dark:text-neutral-400 hover:underline select-none">
-            editar ⋯
+            detalhes ⋯
           </summary>
-          <div className="absolute left-0 top-full mt-1 w-40 bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-white/10 rounded-lg shadow-lg dark:shadow-black/50 p-2 space-y-2">
+          <div className="absolute left-0 top-full mt-1 w-48 bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-white/10 rounded-lg shadow-lg dark:shadow-black/50 p-2.5 space-y-2.5">
+            <div className="text-[10px] text-neutral-500 dark:text-neutral-400 space-y-0.5">
+              <p className="font-semibold text-neutral-700 dark:text-neutral-200">{LABEL_STATUS[bloco.status]}</p>
+              {bloco.clienteTelefone && <p>📞 {bloco.clienteTelefone}</p>}
+              {bloco.precoCentavos !== undefined && (
+                <p>
+                  💰 <Valor>{formatarReais(bloco.precoCentavos)}</Valor>
+                </p>
+              )}
+              <p>⏱ {bloco.durMin} min</p>
+              {bloco.observacao && <p className="italic">&quot;{bloco.observacao}&quot;</p>}
+            </div>
+
+            {podeAgir && (
+              <div className="space-y-1.5 pt-1.5 border-t border-neutral-200 dark:border-white/10">
+                {!bloco.confirmadoEm && (
+                  <form action={confirmarPresenca.bind(null, bloco.id)}>
+                    <button
+                      type="submit"
+                      className="w-full flex items-center justify-center gap-1 rounded border border-green-300 dark:border-green-800 text-green-700 dark:text-green-400 text-[10px] font-medium py-1 hover:bg-green-50 dark:hover:bg-green-950"
+                    >
+                      <Check className="w-3 h-3" /> Confirmar presença
+                    </button>
+                  </form>
+                )}
+                <form action={marcarNaoCompareceu.bind(null, bloco.id)}>
+                  <button
+                    type="submit"
+                    className="w-full flex items-center justify-center gap-1 rounded border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-400 text-[10px] font-medium py-1 hover:bg-amber-50 dark:hover:bg-amber-950"
+                  >
+                    <UserX className="w-3 h-3" /> Cliente não compareceu
+                  </button>
+                </form>
+              </div>
+            )}
+
             {podeEditarDuracao && (
-              <div>
+              <div className="pt-1.5 border-t border-neutral-200 dark:border-white/10">
                 <p className="text-[9px] text-neutral-400 dark:text-neutral-500 mb-1">Duração: {bloco.durMin} min</p>
                 <div className="flex items-center gap-1">
                   <form action={alterarDuracaoAgendamento.bind(null, bloco.id, duracaoMenor)}>
@@ -135,7 +207,7 @@ function BlocoAgendamentoView({ bloco, readOnly }: { bloco: BlocoAgendamento; re
               </div>
             )}
             {podeApagar && (
-              <form action={apagarAgendamento.bind(null, bloco.id)}>
+              <form action={apagarAgendamento.bind(null, bloco.id)} className="pt-1.5 border-t border-neutral-200 dark:border-white/10">
                 <button
                   type="submit"
                   className="w-full flex items-center justify-center gap-1 rounded border border-red-300 dark:border-red-800 text-red-600 dark:text-red-400 text-[10px] font-medium py-1 hover:bg-red-50 dark:hover:bg-red-950"
@@ -189,12 +261,14 @@ export function AgendaGrid({
   colunas,
   nowMin,
   readOnly,
+  ehAdmin = true,
 }: {
   globalStartMin: number;
   globalEndMin: number;
   colunas: ColunaBarbeiro[];
   nowMin: number | null;
   readOnly?: boolean;
+  ehAdmin?: boolean;
 }) {
   const totalMin = globalEndMin - globalStartMin;
   const alturaTotal = totalMin * PX_POR_MINUTO;
@@ -253,7 +327,7 @@ export function AgendaGrid({
                 {c.almoco && <Faixa {...c.almoco} label="almoço" />}
                 {c.blocos.map((b) =>
                   b.tipo === "agendamento" ? (
-                    <BlocoAgendamentoView key={b.id} bloco={b} readOnly={readOnly} />
+                    <BlocoAgendamentoView key={b.id} bloco={b} readOnly={readOnly} ehAdmin={ehAdmin} />
                   ) : (
                     <BlocoBloqueioView key={b.id} bloco={b} readOnly={readOnly} />
                   )

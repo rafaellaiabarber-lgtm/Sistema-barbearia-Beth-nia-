@@ -7,7 +7,7 @@ import { AgendaQr } from "./agenda-qr";
 import { DateNav } from "./date-nav";
 import { AgendaGrid, type Bloco, type ColunaBarbeiro } from "./agenda-grid";
 import { ContadoresAgenda } from "./contadores-agenda";
-import { nomeServicosAgendados } from "@/lib/agenda";
+import { nomeServicosAgendados, precoServicosAgendados } from "@/lib/agenda";
 import { meiaNoiteBrasilia, inicioDoDiaBrasilia, fimDoDiaBrasilia, diaDaSemanaBrasilia, formatarDataISOBrasilia } from "@/lib/fuso";
 import { NovoAgendamentoForm } from "./novo-agendamento-form";
 import { TituloSecao } from "../ui/section-heading";
@@ -81,6 +81,7 @@ export default async function AgendaPage({
   ]);
 
   const nomesPorServicoId = new Map(servicos.map((s) => [s.id, s.nome]));
+  const precoPorServicoId = new Map(servicos.map((s) => [s.id, s.precoCentavos]));
 
   // Quem é assinante ativo hoje — cobertoPorAssinatura só é preenchido na conclusão do
   // atendimento, não serve pra quem ainda está AGUARDANDO. Olha direto nas assinaturas.
@@ -99,7 +100,7 @@ export default async function AgendaPage({
     comClube: atendimentos.filter((a) => clienteIdsComClube.has(a.clienteId)).length,
     semClube: atendimentos.filter((a) => !clienteIdsComClube.has(a.clienteId)).length,
     chegaram: atendimentos.filter((a) => a.status === "EM_ATENDIMENTO" || a.status === "CONCLUIDO").length,
-    faltaram: atendimentos.filter((a) => a.status === "CANCELADO").length,
+    faltaram: atendimentos.filter((a) => a.status === "CANCELADO" || a.status === "NAO_COMPARECEU").length,
     comandasAbertas: atendimentos.filter((a) => a.status === "EM_ATENDIMENTO").length,
   };
 
@@ -139,6 +140,12 @@ export default async function AgendaPage({
           clienteTelefone: a.cliente.telefone,
           servicoNome: nomeServicosAgendados(a.servicosAgendadosIds, nomesPorServicoId, a.servicoAgendado?.nome),
           status: a.status,
+          precoCentavos:
+            a.status === "CONCLUIDO"
+              ? a.precoTotalCentavos
+              : precoServicosAgendados(a.servicosAgendadosIds, precoPorServicoId, a.servicoAgendado?.precoCentavos),
+          observacao: a.observacao,
+          confirmadoEm: a.confirmadoEm,
         });
       }
 
@@ -151,7 +158,9 @@ export default async function AgendaPage({
         blocos.push({ tipo: "bloqueio", id: bl.id, topMin, durMin, motivo: bl.motivo });
       }
 
-      const agendamentosValidos = atendimentosDoBarbeiro.filter((a) => a.status !== "CANCELADO");
+      const agendamentosValidos = atendimentosDoBarbeiro.filter(
+        (a) => a.status !== "CANCELADO" && a.status !== "NAO_COMPARECEU"
+      );
       const agendCount = agendamentosValidos.length;
 
       if (!jornadaHoje) {
