@@ -51,7 +51,10 @@ export async function login(_prevState: LoginState, formData: FormData): Promise
     maxAge: SESSION_DURATION_SECONDS,
   });
 
-  redirect(usuario.role === "ADMIN" ? "/admin" : "/fila");
+  if (usuario.role === "ADMIN") {
+    redirect("/admin");
+  }
+  redirect(usuario.barbearia.modoOperacao === "AGENDAMENTO" ? "/minha-agenda" : "/fila");
 }
 
 export async function logout() {

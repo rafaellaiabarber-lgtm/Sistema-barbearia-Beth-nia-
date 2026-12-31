@@ -13,9 +13,10 @@ export default async function FilaLayout({ children }: { children: React.ReactNo
   const session = await requireSession(["ADMIN", "BARBEIRO"]);
   const [configuracao, minhaBarbearia] = await Promise.all([
     obterConfiguracaoTotem(session.barbeariaId),
-    prisma.barbearia.findUnique({ where: { id: session.barbeariaId }, select: { nome: true } }),
+    prisma.barbearia.findUnique({ where: { id: session.barbeariaId }, select: { nome: true, modoOperacao: true } }),
   ]);
   const logoUrl = configuracao?.logoMenuUrl ?? configuracao?.logoUrl ?? null;
+  const links = barbeiroNavLinks(minhaBarbearia?.modoOperacao ?? "ORDEM_CHEGADA");
 
   return (
     <div className="relative min-h-screen bg-neutral-50 dark:bg-[var(--bg-principal)] text-neutral-900 dark:text-neutral-100 flex flex-col md:flex-row">
@@ -42,7 +43,7 @@ export default async function FilaLayout({ children }: { children: React.ReactNo
       />
 
       <BarbeiroMobileNav
-        links={barbeiroNavLinks}
+        links={links}
         nome={session.nome}
         nomeBarbearia={minhaBarbearia?.nome ?? "Barbearia"}
         mostrarPainelAdmin={session.role === "ADMIN"}
@@ -76,7 +77,7 @@ export default async function FilaLayout({ children }: { children: React.ReactNo
           </div>
         </div>
 
-        <BarbeiroSidebarNav links={barbeiroNavLinks} />
+        <BarbeiroSidebarNav links={links} />
 
         <div className="flex-1" />
 

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { getSession } from "@/lib/session";
 import { obterConfiguracaoPlataforma } from "@/lib/actions/plataforma";
+import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +62,13 @@ const RECURSOS = [
 export default async function HomePage() {
   const session = await getSession();
   if (session?.role === "ADMIN") redirect("/admin");
-  if (session?.role === "BARBEIRO") redirect("/fila");
+  if (session?.role === "BARBEIRO") {
+    const barbearia = await prisma.barbearia.findUnique({
+      where: { id: session.barbeariaId },
+      select: { modoOperacao: true },
+    });
+    redirect(barbearia?.modoOperacao === "AGENDAMENTO" ? "/minha-agenda" : "/fila");
+  }
 
   const configuracao = await obterConfiguracaoPlataforma();
   const fotosGaleria = [
