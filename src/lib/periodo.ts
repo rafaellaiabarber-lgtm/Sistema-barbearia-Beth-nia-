@@ -68,12 +68,25 @@ export function estaPausadoHoje(pausadoEm: Date | null, agora: Date = new Date()
   return pausadoEm.getTime() >= calcularIntervalo("hoje", agora).inicio.getTime();
 }
 
+// Mês anterior com o mesmo "dia do mês", sem estourar pro mês seguinte quando o mês anterior
+// tem menos dias (ex: 31/dez - 1 mês não pode virar 01/jan; cai pra 30/nov, o último dia válido).
+function subtrairUmMes(d: Date): Date {
+  const ano = d.getFullYear();
+  const mes = d.getMonth();
+  const anoAlvo = mes === 0 ? ano - 1 : ano;
+  const mesAlvo = mes === 0 ? 11 : mes - 1;
+  const ultimoDiaMesAlvo = new Date(anoAlvo, mesAlvo + 1, 0).getDate();
+  const novo = new Date(d);
+  novo.setFullYear(anoAlvo, mesAlvo, Math.min(d.getDate(), ultimoDiaMesAlvo));
+  return novo;
+}
+
 export function intervaloAnterior(periodo: "hoje" | "semana" | "mes", inicio: Date, fim: Date) {
   function deslocar(d: Date) {
+    if (periodo === "mes") return subtrairUmMes(d);
     const novo = new Date(d);
     if (periodo === "hoje") novo.setDate(novo.getDate() - 1);
-    else if (periodo === "semana") novo.setDate(novo.getDate() - 7);
-    else novo.setMonth(novo.getMonth() - 1);
+    else novo.setDate(novo.getDate() - 7);
     return novo;
   }
   return { inicio: deslocar(inicio), fim: deslocar(fim) };

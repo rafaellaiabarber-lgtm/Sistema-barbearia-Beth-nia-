@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { GitCompare, BarChart3, Scissors, Users, UserPlus, RotateCcw, HandCoins, Wallet, Receipt, CalendarDays, TrendingUp } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { formatarReais } from "@/lib/format";
 import { comissaoServicos, comissaoProdutos } from "@/lib/comissao";
+import { calcularIntervalo, intervaloAnterior } from "@/lib/periodo";
 import { TituloSecao } from "../ui/section-heading";
 import { CartaoEstatistica } from "../ui/stat-card";
 import { Variacao } from "../variacao";
@@ -26,6 +28,18 @@ function numeroDiasNoIntervalo(inicioStr: string, fimStr: string) {
   const inicio = new Date(`${inicioStr}T00:00:00`);
   const fim = new Date(`${fimStr}T00:00:00`);
   return Math.round((fim.getTime() - inicio.getTime()) / 86400000) + 1;
+}
+
+// Atalho "comparar automático": período atual (até agora) vs o mesmo intervalo no período anterior.
+function presetComparativo(periodo: "hoje" | "semana" | "mes", agora: Date) {
+  const atual = calcularIntervalo(periodo, agora);
+  const anterior = intervaloAnterior(periodo, atual.inicio, atual.fim);
+  return {
+    inicioA: paraCampoData(atual.inicio),
+    fimA: paraCampoData(atual.fim),
+    inicioB: paraCampoData(anterior.inicio),
+    fimB: paraCampoData(anterior.fim),
+  };
 }
 
 async function buscarMetricas(barbeariaId: string, inicio: Date, fim: Date, numeroDias: number) {
@@ -256,14 +270,16 @@ function EvolucaoFaturamento({
       </h3>
       <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-6">
         <div className="flex-1 min-w-0 flex items-end justify-center gap-10 sm:gap-16" style={{ height: alturaMax + 48 }}>
-          <div className="flex flex-col items-center gap-2 justify-end h-full">
+          <div className="flex flex-col items-center gap-2 justify-end h-full w-[100px] sm:w-[170px] shrink-0">
             <span className="text-sm font-semibold text-neutral-600 dark:text-neutral-300 whitespace-nowrap">
               <Valor>{formatarReais(valorAnteriorCentavos)}</Valor>
             </span>
             <div className="w-14 sm:w-20 rounded-t-lg bg-neutral-300 dark:bg-white/15" style={{ height: alturaAnterior }} />
-            <span className="text-xs text-neutral-500 dark:text-neutral-400 whitespace-nowrap">{labelAnterior}</span>
+            <span className="text-xs text-neutral-500 dark:text-neutral-400 text-center max-w-[100px] sm:max-w-[160px]">
+              {labelAnterior}
+            </span>
           </div>
-          <div className="flex flex-col items-center gap-2 justify-end h-full">
+          <div className="flex flex-col items-center gap-2 justify-end h-full w-[100px] sm:w-[170px] shrink-0">
             <span className="text-sm font-bold text-orange-600 dark:text-[var(--dourado)] whitespace-nowrap">
               <Valor>{formatarReais(valorAtualCentavos)}</Valor>
             </span>
@@ -271,7 +287,9 @@ function EvolucaoFaturamento({
               className="w-14 sm:w-20 rounded-t-lg"
               style={{ height: alturaAtual, backgroundImage: "linear-gradient(to top, var(--dourado), var(--dourado-claro))" }}
             />
-            <span className="text-xs text-neutral-500 dark:text-neutral-400 whitespace-nowrap">{labelAtual}</span>
+            <span className="text-xs text-neutral-500 dark:text-neutral-400 text-center max-w-[100px] sm:max-w-[160px]">
+              {labelAtual}
+            </span>
           </div>
         </div>
         {crescimento !== null && (
@@ -315,13 +333,19 @@ export default async function ComparativoPage({
   const { dataInicioA, dataFimA, dataInicioB, dataFimB } = await searchParams;
 
   const hoje = new Date();
-  const umMesAtras = new Date(hoje);
-  umMesAtras.setMonth(umMesAtras.getMonth() - 1);
 
-  const inicioAStr = dataInicioA || paraCampoData(hoje);
-  const fimAStr = dataFimA || inicioAStr;
-  const inicioBStr = dataInicioB || paraCampoData(umMesAtras);
-  const fimBStr = dataFimB || inicioBStr;
+  const atalhos = [
+    { label: "Dia anterior", preset: presetComparativo("hoje", hoje) },
+    { label: "Semana", preset: presetComparativo("semana", hoje) },
+    { label: "Mês", preset: presetComparativo("mes", hoje) },
+  ];
+  // Sem filtro escolhido ainda, já abre comparando automaticamente o mês atual com o anterior.
+  const presetPadrao = atalhos[2].preset;
+
+  const inicioAStr = dataInicioA || presetPadrao.inicioA;
+  const fimAStr = dataFimA || presetPadrao.fimA;
+  const inicioBStr = dataInicioB || presetPadrao.inicioB;
+  const fimBStr = dataFimB || presetPadrao.fimB;
 
   const intervaloA = { inicio: intervaloDoDia(inicioAStr).inicio, fim: intervaloDoDia(fimAStr).fim };
   const intervaloB = { inicio: intervaloDoDia(inicioBStr).inicio, fim: intervaloDoDia(fimBStr).fim };
@@ -348,6 +372,33 @@ export default async function ComparativoPage({
         subtitulo="Escolha duas datas (ou dois intervalos) pra comparar — por exemplo, hoje com o mesmo dia do mês passado, ou uma semana com a semana equivalente do mês anterior."
         brilho
       />
+
+      <div className="flex flex-wrap items-center gap-2 mb-4">
+        <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">Comparar automático:</span>
+        <div className="inline-flex rounded-full bg-neutral-100 dark:bg-white/[0.06] border border-neutral-200 dark:border-white/10 p-1 text-xs font-semibold shadow-sm dark:shadow-[0_4px_14px_-6px_rgba(0,0,0,0.5)]">
+          {atalhos.map(({ label, preset }) => {
+            const ativo =
+              inicioAStr === preset.inicioA &&
+              fimAStr === preset.fimA &&
+              inicioBStr === preset.inicioB &&
+              fimBStr === preset.fimB;
+            return (
+              <Link
+                key={label}
+                href={`/admin/comparativo?dataInicioA=${preset.inicioA}&dataFimA=${preset.fimA}&dataInicioB=${preset.inicioB}&dataFimB=${preset.fimB}`}
+                className={`rounded-full px-3 py-1 transition-colors ${
+                  ativo
+                    ? "text-[var(--dourado-contraste)] shadow-sm"
+                    : "text-neutral-500 dark:text-neutral-300 hover:text-neutral-700 dark:hover:text-white"
+                }`}
+                style={ativo ? { backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" } : undefined}
+              >
+                {label}
+              </Link>
+            );
+          })}
+        </div>
+      </div>
 
       <form
         method="get"
