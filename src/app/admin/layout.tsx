@@ -19,16 +19,28 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   const souDono = await ehDonoPlataforma(session.barbeariaId);
   const gruposBase = gruposNav(minhaBarbearia?.modoOperacao ?? "ORDEM_CHEGADA");
+  const gruposComMinhaAgenda: NavGrupo[] = session.barbeiroId
+    ? gruposBase.map((g) => {
+        if (g.titulo !== "Operação") return g;
+        // Admin que também é barbeiro (dono que atende, por exemplo) precisa de um jeito de ver
+        // e controlar a própria agenda (confirmar presença, iniciar/finalizar atendimento) — a
+        // Agenda normal aqui é a visão de todos os barbeiros, não dá pra usar pra isso.
+        const indiceAgenda = g.links.findIndex((l) => l.href === "/admin/agenda");
+        const links = [...g.links];
+        links.splice(indiceAgenda + 1, 0, { href: "/minha-agenda", label: "Minha Agenda", icone: "agenda" });
+        return { ...g, links };
+      })
+    : gruposBase;
   const grupos: NavGrupo[] = souDono
     ? [
-        ...gruposBase,
+        ...gruposComMinhaAgenda,
         {
           titulo: "Plataforma",
           icone: "plataforma",
           links: [{ href: "/dono", label: "Barbearias cadastradas", icone: "plataforma" }],
         },
       ]
-    : gruposBase;
+    : gruposComMinhaAgenda;
 
   return (
     <div className="relative min-h-screen bg-neutral-50 dark:bg-[var(--bg-principal)] text-neutral-900 dark:text-neutral-100 flex flex-col md:flex-row">
