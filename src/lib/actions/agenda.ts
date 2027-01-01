@@ -492,13 +492,11 @@ export type BloqueioState = { erro?: string; sucesso?: boolean };
 
 export async function criarBloqueioAgenda(_prevState: BloqueioState, formData: FormData): Promise<BloqueioState> {
   const session = await requireSession(["ADMIN", "BARBEIRO"]);
+  if (session.role === "BARBEIRO") return { erro: "Somente o dono da barbearia pode bloquear horários." };
 
   const barbeiroIdForm = String(formData.get("barbeiroId") ?? "").trim();
-  const barbeiroId = session.role === "BARBEIRO" ? session.barbeiroId : barbeiroIdForm || session.barbeiroId;
+  const barbeiroId = barbeiroIdForm || session.barbeiroId;
   if (!barbeiroId) return { erro: "Escolha o barbeiro." };
-  if (session.role === "BARBEIRO" && barbeiroId !== session.barbeiroId) {
-    return { erro: "Você só pode bloquear a sua própria agenda." };
-  }
 
   const data = String(formData.get("data") ?? "").trim();
   const diaTodo = formData.get("diaTodo") === "on";
@@ -532,9 +530,10 @@ export async function criarBloqueioAgenda(_prevState: BloqueioState, formData: F
   return { sucesso: true };
 }
 
-// Atalho pra bloquear direto clicando num espaço vazio da grade da Agenda (admin ou barbeiro) —
-// mesmo resultado de criarBloqueioAgenda, só que recebe minutos-desde-meia-noite (como a grade
-// já calcula pra posicionar os blocos) em vez de campos de formulário de data/hora.
+// Atalho pra bloquear direto clicando num espaço vazio da grade da Agenda (só o dono da
+// barbearia usa isso agora) — mesmo resultado de criarBloqueioAgenda, só que recebe
+// minutos-desde-meia-noite (como a grade já calcula pra posicionar os blocos) em vez de
+// campos de formulário de data/hora.
 export async function criarBloqueioRapido(input: {
   barbeiroId: string;
   dataISO: string;
@@ -543,9 +542,7 @@ export async function criarBloqueioRapido(input: {
   motivo: string | null;
 }): Promise<BloqueioState> {
   const session = await requireSession(["ADMIN", "BARBEIRO"]);
-  if (session.role === "BARBEIRO" && input.barbeiroId !== session.barbeiroId) {
-    return { erro: "Você só pode bloquear a sua própria agenda." };
-  }
+  if (session.role === "BARBEIRO") return { erro: "Somente o dono da barbearia pode bloquear horários." };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.dataISO)) return { erro: "Data inválida." };
   if (!Number.isFinite(input.inicioMin) || !Number.isFinite(input.duracaoMin) || input.duracaoMin <= 0) {
     return { erro: "Horário inválido." };
@@ -571,13 +568,10 @@ export async function criarBloqueioRapido(input: {
 
 export async function excluirBloqueioAgenda(id: string) {
   const session = await requireSession(["ADMIN", "BARBEIRO"]);
+  if (session.role === "BARBEIRO") return;
 
   await prisma.bloqueioAgenda.deleteMany({
-    where: {
-      id,
-      barbeariaId: session.barbeariaId,
-      ...(session.role === "BARBEIRO" && session.barbeiroId ? { barbeiroId: session.barbeiroId } : {}),
-    },
+    where: { id, barbeariaId: session.barbeariaId },
   });
 
   revalidatePath("/meus-horarios-bloqueados");

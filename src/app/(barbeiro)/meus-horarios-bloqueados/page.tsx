@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { CalendarOff } from "lucide-react";
 import { requireSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
@@ -7,6 +8,13 @@ import { BloqueioRow } from "./bloqueio-row";
 
 export default async function MeusHorariosBloqueadosPage() {
   const session = await requireSession(["ADMIN", "BARBEIRO"]);
+
+  // Bloquear agenda agora é um controle só do dono da barbearia — o colaborador não tem mais
+  // acesso a essa tela (o item já nem aparece mais no menu dele).
+  if (session.role === "BARBEIRO") {
+    const barbearia = await prisma.barbearia.findUnique({ where: { id: session.barbeariaId }, select: { modoOperacao: true } });
+    redirect(barbearia?.modoOperacao === "AGENDAMENTO" ? "/inicio" : "/fila");
+  }
 
   if (!session.barbeiroId) {
     return (

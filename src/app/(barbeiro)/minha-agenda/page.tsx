@@ -321,6 +321,7 @@ export default async function MinhaAgendaPage({
           nowMin={ehHoje ? minutosDaData(agora, inicioDoDia) : null}
           ehAdmin={false}
           dataISO={dataISO}
+          permiteBloqueio={session.role === "ADMIN"}
         />
       ) : (
         <p className="text-neutral-400 dark:text-neutral-500 mb-6">Você não tem horário cadastrado pra esse dia.</p>

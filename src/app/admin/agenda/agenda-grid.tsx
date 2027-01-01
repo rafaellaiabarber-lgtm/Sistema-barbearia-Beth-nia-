@@ -227,7 +227,15 @@ function BlocoAgendamentoView({
   );
 }
 
-function BlocoBloqueioView({ bloco, readOnly }: { bloco: BlocoBloqueio; readOnly?: boolean }) {
+function BlocoBloqueioView({
+  bloco,
+  readOnly,
+  permiteBloqueio,
+}: {
+  bloco: BlocoBloqueio;
+  readOnly?: boolean;
+  permiteBloqueio?: boolean;
+}) {
   return (
     <div
       className="absolute left-0.5 right-0.5 rounded-md border border-dashed border-neutral-400 dark:border-neutral-600 px-1.5 py-1 overflow-hidden"
@@ -243,7 +251,7 @@ function BlocoBloqueioView({ bloco, readOnly }: { bloco: BlocoBloqueio; readOnly
         <span className="flex items-center gap-1 text-[10px] font-semibold text-neutral-500 dark:text-neutral-400 truncate">
           <Ban className="w-2.5 h-2.5 shrink-0" /> {bloco.motivo || "Bloqueado"}
         </span>
-        {!readOnly && (
+        {!readOnly && permiteBloqueio && (
           <form action={excluirBloqueioAgenda.bind(null, bloco.id)}>
             <button
               type="submit"
@@ -355,6 +363,7 @@ export function AgendaGrid({
   readOnly,
   ehAdmin = true,
   dataISO,
+  permiteBloqueio = true,
 }: {
   globalStartMin: number;
   globalEndMin: number;
@@ -363,6 +372,7 @@ export function AgendaGrid({
   readOnly?: boolean;
   ehAdmin?: boolean;
   dataISO?: string;
+  permiteBloqueio?: boolean;
 }) {
   const totalMin = globalEndMin - globalStartMin;
   const alturaTotal = totalMin * PX_POR_MINUTO;
@@ -415,7 +425,7 @@ export function AgendaGrid({
             </div>
             {colunas.map((c) => (
               <div key={c.barbeiroId} className="relative border-l border-neutral-200 dark:border-white/10">
-                {!readOnly && dataISO && c.trabalhaHoje && (
+                {!readOnly && permiteBloqueio && dataISO && c.trabalhaHoje && (
                   <div
                     className="absolute inset-0 cursor-crosshair"
                     title="Clique pra bloquear esse horário"
@@ -439,7 +449,7 @@ export function AgendaGrid({
                   b.tipo === "agendamento" ? (
                     <BlocoAgendamentoView key={b.id} bloco={b} readOnly={readOnly} ehAdmin={ehAdmin} />
                   ) : (
-                    <BlocoBloqueioView key={b.id} bloco={b} readOnly={readOnly} />
+                    <BlocoBloqueioView key={b.id} bloco={b} readOnly={readOnly} permiteBloqueio={permiteBloqueio} />
                   )
                 )}
                 {popup && popup.barbeiroId === c.barbeiroId && dataISO && (
