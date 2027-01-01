@@ -27,7 +27,7 @@ export default async function MeusHorariosBloqueadosPage() {
       <TituloSecao
         icon={CalendarOff}
         titulo="Bloquear agenda"
-        subtitulo="Marque um período em que você não vai atender (consulta, viagem, folga) — esses horários somem da lista de horários livres de quem for marcar pelo link de agendamento."
+        subtitulo="Marque um período em que você não vai atender — um horário específico, o almoço, um dia inteiro ou uma folga de vários dias. Esses horários somem da lista de horários livres de quem for marcar pelo link de agendamento."
         brilho
       />
 

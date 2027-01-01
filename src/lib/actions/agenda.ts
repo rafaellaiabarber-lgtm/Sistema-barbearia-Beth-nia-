@@ -496,6 +496,10 @@ export async function criarBloqueioAgenda(_prevState: BloqueioState, formData: F
   const horaInicio = String(formData.get("horaInicio") ?? "").trim();
   const horaFim = String(formData.get("horaFim") ?? "").trim();
   const motivo = String(formData.get("motivo") ?? "").trim() || null;
+  // Só vale pra "dia todo" — um intervalo de horário específico (ex.: almoço) não faz sentido
+  // repetir em vários dias de uma vez, então nesse caso a data final é ignorada.
+  const dataFimForm = String(formData.get("dataFim") ?? "").trim();
+  const dataFim = diaTodo && /^\d{4}-\d{2}-\d{2}$/.test(dataFimForm) ? dataFimForm : data;
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return { erro: "Escolha uma data." };
   if (!diaTodo && (!horaInicio || !horaFim)) {
@@ -503,9 +507,9 @@ export async function criarBloqueioAgenda(_prevState: BloqueioState, formData: F
   }
 
   const inicio = new Date(`${data}T${diaTodo ? "00:00" : horaInicio}:00`);
-  const fim = new Date(`${data}T${diaTodo ? "23:59" : horaFim}:59`);
+  const fim = new Date(`${dataFim}T${diaTodo ? "23:59" : horaFim}:59`);
   if (Number.isNaN(inicio.getTime()) || Number.isNaN(fim.getTime())) return { erro: "Horário inválido." };
-  if (fim <= inicio) return { erro: "O horário de fim precisa ser depois do início." };
+  if (fim <= inicio) return { erro: "A data/horário de fim precisa ser depois do início." };
 
   const barbeiro = await prisma.barbeiro.findFirst({ where: { id: barbeiroId, barbeariaId: session.barbeariaId } });
   if (!barbeiro) return { erro: "Barbeiro inválido." };

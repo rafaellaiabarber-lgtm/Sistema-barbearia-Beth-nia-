@@ -37,3 +37,12 @@ export function formatarDataISOBrasilia(instante: Date): string {
   const dia = String(local.getUTCDate()).padStart(2, "0");
   return `${ano}-${mes}-${dia}`;
 }
+
+// Minutos desde a meia-noite (em Brasília) do dia em que esse instante cai — pra checar "isso é
+// 00:00" ou "isso é 23:59" sem depender do fuso de quem está rodando o código (servidor numa
+// renderização, navegador do cliente na outra, cada um podendo achar que são horas diferentes
+// pro mesmo instante).
+export function minutosDoDiaBrasilia(instante: Date): number {
+  const local = new Date(instante.getTime() - OFFSET_BRASILIA_MS);
+  return local.getUTCHours() * 60 + local.getUTCMinutes();
+}

@@ -5,6 +5,7 @@ import { formatarReais } from "@/lib/format";
 import { calcularIntervalo, semanaDoMes } from "@/lib/periodo";
 import { buscarResumoMetaFaturamento } from "@/lib/metas-financeiras-server";
 import { gerarSugestoesVenda, type ItemVendavel } from "@/lib/sugestao-vendas";
+import { comissaoProdutos } from "@/lib/comissao";
 import { TituloSecao } from "../../admin/ui/section-heading";
 import { CartaoVidro } from "../../admin/ui/glass-card";
 import { Valor } from "../../valor";
@@ -16,6 +17,7 @@ type LinhaVenda = {
   nome: string;
   quantidade: number;
   faturamentoCentavos: number;
+  comissaoCentavos: number;
   metaQuantidade: number | null;
 };
 
@@ -28,8 +30,12 @@ function CardVenda({ linha }: { linha: LinhaVenda }) {
     <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
       <div className="flex items-center justify-between mb-2">
         <p className="font-semibold text-neutral-900 dark:text-white">{linha.nome}</p>
-        <p className="text-neutral-400 dark:text-neutral-500 text-xs">
+        <p className="text-neutral-400 dark:text-neutral-500 text-xs text-right">
           <Valor>{formatarReais(linha.faturamentoCentavos)}</Valor>
+          <br />
+          <span className="text-green-600 dark:text-green-400">
+            +<Valor>{formatarReais(linha.comissaoCentavos)}</Valor> comissão
+          </span>
         </p>
       </div>
       <p className="text-2xl font-bold text-neutral-900 dark:text-white mb-1">
@@ -103,34 +109,40 @@ export default async function MinhasVendasPage() {
   ]);
 
   const servicosExtra = servicosAtivos.filter((s) => s.categoria === "EXTRA");
+  const comissaoPadraoVendas = barbeiro?.comissaoPercentual ?? 0;
 
   const metaPorProduto = new Map(itensMeta.filter((i) => i.produtoId).map((i) => [i.produtoId as string, i.quantidadeAlvo]));
   const metaPorServico = new Map(itensMeta.filter((i) => i.servicoId).map((i) => [i.servicoId as string, i.quantidadeAlvo]));
 
-  const vendasPorProduto = new Map<string, { quantidade: number; faturamentoCentavos: number }>();
+  const vendasPorProduto = new Map<string, { quantidade: number; faturamentoCentavos: number; comissaoCentavos: number }>();
   for (const v of vendasProdutoMes) {
-    const atual = vendasPorProduto.get(v.produtoId) ?? { quantidade: 0, faturamentoCentavos: 0 };
+    const atual = vendasPorProduto.get(v.produtoId) ?? { quantidade: 0, faturamentoCentavos: 0, comissaoCentavos: 0 };
     atual.quantidade += v.quantidade;
     atual.faturamentoCentavos += v.totalCentavos;
+    atual.comissaoCentavos += comissaoProdutos([v]);
     vendasPorProduto.set(v.produtoId, atual);
   }
 
-  const servicosPorId = new Map<string, { quantidade: number; faturamentoCentavos: number }>();
+  const servicosPorId = new Map<string, { quantidade: number; faturamentoCentavos: number; comissaoCentavos: number }>();
   for (const s of atendimentosServicoMes) {
-    const atual = servicosPorId.get(s.servicoId) ?? { quantidade: 0, faturamentoCentavos: 0 };
+    const atual = servicosPorId.get(s.servicoId) ?? { quantidade: 0, faturamentoCentavos: 0, comissaoCentavos: 0 };
     atual.quantidade += 1;
     atual.faturamentoCentavos += s.precoCentavos;
+    atual.comissaoCentavos += Math.round(
+      ((s.precoComissaoCentavos ?? s.precoCentavos) * (s.comissaoPercentual ?? comissaoPadraoVendas)) / 100
+    );
     servicosPorId.set(s.servicoId, atual);
   }
 
+  const SEM_VENDA = { quantidade: 0, faturamentoCentavos: 0, comissaoCentavos: 0 };
   const linhasProduto: LinhaVenda[] = produtos.map((p) => {
-    const v = vendasPorProduto.get(p.id) ?? { quantidade: 0, faturamentoCentavos: 0 };
-    return { id: p.id, nome: p.nome, quantidade: v.quantidade, faturamentoCentavos: v.faturamentoCentavos, metaQuantidade: metaPorProduto.get(p.id) ?? null };
+    const v = vendasPorProduto.get(p.id) ?? SEM_VENDA;
+    return { id: p.id, nome: p.nome, ...v, metaQuantidade: metaPorProduto.get(p.id) ?? null };
   });
 
   const linhasServico: LinhaVenda[] = servicosExtra.map((s) => {
-    const v = servicosPorId.get(s.id) ?? { quantidade: 0, faturamentoCentavos: 0 };
-    return { id: s.id, nome: s.nome, quantidade: v.quantidade, faturamentoCentavos: v.faturamentoCentavos, metaQuantidade: metaPorServico.get(s.id) ?? null };
+    const v = servicosPorId.get(s.id) ?? SEM_VENDA;
+    return { id: s.id, nome: s.nome, ...v, metaQuantidade: metaPorServico.get(s.id) ?? null };
   });
 
   // Evolução no mês: quantidade total (produto + serviço extra) por semana do mês.
@@ -140,12 +152,11 @@ export default async function MinhasVendasPage() {
 
   // Sugestão de venda foca em serviço (corte, barba, sobrancelha, extras) — não em produto, que
   // tem comissão mais baixa e exigiria uma quantidade pouco realista de unidades num dia só.
-  const comissaoPadrao = barbeiro?.comissaoPercentual ?? 0;
   const itensVendaveis: ItemVendavel[] = servicosAtivos.map((s) => ({
     nome: s.nome,
     tipo: "servico" as const,
     precoCentavos: s.precoCentavos,
-    comissaoCentavos: Math.round((s.precoCentavos * (s.comissaoPercentual ?? comissaoPadrao)) / 100),
+    comissaoCentavos: Math.round((s.precoCentavos * (s.comissaoPercentual ?? comissaoPadraoVendas)) / 100),
   }));
   const faltaHojeCentavos = resumoFaturamento
     ? Math.max(resumoFaturamento.proRata.metaDiariaCentavos - resumoFaturamento.faturamentoHojeCentavos, 0)

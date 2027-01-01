@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { Target } from "lucide-react";
+import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { formatarReais } from "@/lib/format";
 import { buscarResumoMetaFaturamento } from "@/lib/metas-financeiras-server";
+import { gerarSugestoesVenda, type ItemVendavel } from "@/lib/sugestao-vendas";
 import { TituloSecao } from "../../admin/ui/section-heading";
 import { Valor } from "../../valor";
+import { CartaoVidro } from "../../admin/ui/glass-card";
 import { BarraProgresso } from "../barra-progresso";
 
 function CardMeta({
@@ -60,7 +63,11 @@ export default async function MinhasMetasPage() {
     );
   }
 
-  const resumo = await buscarResumoMetaFaturamento(session.barbeariaId, session.barbeiroId);
+  const [resumo, barbeiro, servicosAtivos] = await Promise.all([
+    buscarResumoMetaFaturamento(session.barbeariaId, session.barbeiroId),
+    prisma.barbeiro.findUnique({ where: { id: session.barbeiroId }, select: { comissaoPercentual: true } }),
+    prisma.servico.findMany({ where: { barbeariaId: session.barbeariaId, ativo: true }, orderBy: { nome: "asc" } }),
+  ]);
 
   if (!resumo) {
     return (
@@ -76,6 +83,16 @@ export default async function MinhasMetasPage() {
 
   const { proRata, faturamentoHojeCentavos, faturamentoSemanaCentavos, faturamentoMesCentavos, previsao, emRisco } = resumo;
 
+  const comissaoPadrao = barbeiro?.comissaoPercentual ?? 0;
+  const itensVendaveis: ItemVendavel[] = servicosAtivos.map((s) => ({
+    nome: s.nome,
+    tipo: "servico" as const,
+    precoCentavos: s.precoCentavos,
+    comissaoCentavos: Math.round((s.precoCentavos * (s.comissaoPercentual ?? comissaoPadrao)) / 100),
+  }));
+  const faltaHojeCentavos = Math.max(proRata.metaDiariaCentavos - faturamentoHojeCentavos, 0);
+  const sugestoesHoje = gerarSugestoesVenda(faltaHojeCentavos, itensVendaveis);
+
   return (
     <div className="p-4 md:p-8">
       <TituloSecao
@@ -90,6 +107,21 @@ export default async function MinhasMetasPage() {
         <CardMeta titulo="Esta semana" metaCentavos={proRata.metaSemanalCentavos} realizadoCentavos={faturamentoSemanaCentavos} />
         <CardMeta titulo="Este mês" metaCentavos={proRata.metaMensalCentavos} realizadoCentavos={faturamentoMesCentavos} />
       </div>
+
+      {sugestoesHoje.length > 0 && (
+        <CartaoVidro tintColor="var(--dourado)" className="mb-6">
+          <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-100 mb-2">
+            Faltam <Valor>{formatarReais(faltaHojeCentavos)}</Valor> de comissão pra bater sua meta de hoje. Pode ser com:
+          </p>
+          <ul className="space-y-1">
+            {sugestoesHoje.map((s, i) => (
+              <li key={i} className="text-sm text-neutral-600 dark:text-neutral-300">
+                • {s.quantidade}x {s.nome} (<Valor>{formatarReais(s.comissaoCentavos)}</Valor> de comissão cada)
+              </li>
+            ))}
+          </ul>
+        </CartaoVidro>
+      )}
 
       <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-5 shadow-sm">
         <p className="text-sm font-semibold text-neutral-700 dark:text-neutral-200 mb-2">Projeção de fechamento do mês</p>
@@ -110,9 +142,9 @@ export default async function MinhasMetasPage() {
 
       <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-6">
         As metas diária e semanal são calculadas a partir da sua meta mensal, dividida pelos dias úteis do mês
-        (segunda a sábado).{" "}
+        (segunda a sábado). Acompanhe também{" "}
         <Link href="/minhas-vendas" className="text-orange-600 dark:text-[var(--dourado)] hover:underline">
-          Veja o que vender pra fechar a meta de hoje
+          suas vendas por produto e serviço
         </Link>{" "}
         ou{" "}
         <Link href="/fila" className="text-orange-600 dark:text-[var(--dourado)] hover:underline">

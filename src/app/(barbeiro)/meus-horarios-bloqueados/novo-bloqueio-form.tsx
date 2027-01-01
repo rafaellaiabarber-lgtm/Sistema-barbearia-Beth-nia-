@@ -49,6 +49,16 @@ export function NovoBloqueioForm() {
           />
           Dia todo
         </label>
+        {diaTodo && (
+          <div>
+            <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">Até (opcional, pra folga de vários dias)</label>
+            <input
+              name="dataFim"
+              type="date"
+              className="rounded-lg bg-white dark:bg-black/30 border border-neutral-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60 px-3 py-2 text-sm"
+            />
+          </div>
+        )}
         {!diaTodo && (
           <>
             <div>

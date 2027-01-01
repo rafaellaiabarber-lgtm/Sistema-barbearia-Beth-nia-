@@ -21,6 +21,7 @@ type AtendimentoLinha = {
   cobertoPorAssinatura: boolean;
   concluidoEm: Date | null;
   servicos: ServicoAtendimento[];
+  cliente?: { id: string; criadoEm: Date };
 };
 type VendaProdutoLinha = { quantidade: number; totalCentavos: number; comissaoPercentual: number | null };
 
@@ -28,23 +29,33 @@ function calcularLinha(
   atendimentos: AtendimentoLinha[],
   vendasProduto: VendaProdutoLinha[],
   categoriaPorServicoId: Map<string, string>,
-  comissaoPercentual: number
+  comissaoPercentual: number,
+  inicioPeriodo?: Date
 ) {
   let faturamentoServicosCentavos = 0;
   let comissaoCentavos = 0;
   let qtdExtras = 0;
+  const clientesUnicosMap = new Map<string, Date>();
   for (const a of atendimentos) {
     faturamentoServicosCentavos += a.precoTotalCentavos;
     if (!a.cobertoPorAssinatura) comissaoCentavos += comissaoServicos(a.servicos, comissaoPercentual);
     for (const s of a.servicos) {
       if (categoriaPorServicoId.get(s.servicoId) === "EXTRA") qtdExtras += 1;
     }
+    if (a.cliente && !clientesUnicosMap.has(a.cliente.id)) clientesUnicosMap.set(a.cliente.id, a.cliente.criadoEm);
   }
   const qtdProdutos = vendasProduto.reduce((s, v) => s + v.quantidade, 0);
   // Faturamento total do barbeiro inclui venda de produto — igual à conta de Minhas Metas,
   // senão os dois painéis mostram números diferentes pro mesmo mês e confundem o barbeiro.
   const faturamentoProdutosCentavos = vendasProduto.reduce((s, v) => s + v.totalCentavos, 0);
   comissaoCentavos += comissaoProdutos(vendasProduto);
+
+  let clientesNovos = 0;
+  if (inicioPeriodo) {
+    for (const criadoEm of clientesUnicosMap.values()) {
+      if (criadoEm >= inicioPeriodo) clientesNovos += 1;
+    }
+  }
 
   const qtd = atendimentos.length;
   return {
@@ -57,6 +68,9 @@ function calcularLinha(
     ticketMedioCentavos: qtd > 0 ? Math.round(faturamentoServicosCentavos / qtd) : 0,
     taxaExtras: qtd > 0 ? (qtdExtras / qtd) * 100 : 0,
     taxaProdutos: qtd > 0 ? (qtdProdutos / qtd) * 100 : 0,
+    clientesUnicos: clientesUnicosMap.size,
+    clientesNovos,
+    clientesRecorrentes: clientesUnicosMap.size - clientesNovos,
   };
 }
 
@@ -94,7 +108,7 @@ export default async function MeuDesempenhoPage() {
           status: "CONCLUIDO",
           concluidoEm: { gte: mesAnterior.inicio, lte: mesAtual.fim },
         },
-        include: { servicos: true },
+        include: { servicos: true, cliente: { select: { id: true, criadoEm: true } } },
       }),
       prisma.vendaProduto.findMany({
         where: {
@@ -121,8 +135,14 @@ export default async function MeuDesempenhoPage() {
   const vendasAtual = vendasAmbosMeses.filter((v) => v.criadoEm >= mesAtual.inicio);
   const vendasAnterior = vendasAmbosMeses.filter((v) => v.criadoEm >= mesAnterior.inicio && v.criadoEm <= mesAnterior.fim);
 
-  const linhaAtual = calcularLinha(atendimentosAtual, vendasAtual, categoriaPorServicoId, comissaoPercentual);
-  const linhaAnterior = calcularLinha(atendimentosAnterior, vendasAnterior, categoriaPorServicoId, comissaoPercentual);
+  const linhaAtual = calcularLinha(atendimentosAtual, vendasAtual, categoriaPorServicoId, comissaoPercentual, mesAtual.inicio);
+  const linhaAnterior = calcularLinha(
+    atendimentosAnterior,
+    vendasAnterior,
+    categoriaPorServicoId,
+    comissaoPercentual,
+    mesAnterior.inicio
+  );
 
   // Médias da equipe (só o número, nunca os dados individuais de outro barbeiro).
   const porBarbeiroTime = new Map<string, { atendimentos: AtendimentoLinha[]; vendas: VendaProdutoLinha[]; comissaoPercentual: number }>();
@@ -172,6 +192,30 @@ export default async function MeuDesempenhoPage() {
           <p className="text-neutral-400 dark:text-neutral-500 text-xs">Média diária de faturamento</p>
           <p className="text-xl font-bold text-neutral-900 dark:text-white">
             <Valor>{formatarReais(previsao.ritmoDiarioCentavos)}</Valor>
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
+          <p className="text-neutral-400 dark:text-neutral-500 text-xs">Clientes únicos atendidos</p>
+          <p className="text-xl font-bold text-neutral-900 dark:text-white">{linhaAtual.clientesUnicos}</p>
+          <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">
+            vs. mês anterior: {variacaoTexto(linhaAtual.clientesUnicos, linhaAnterior.clientesUnicos)}
+          </p>
+        </div>
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
+          <p className="text-neutral-400 dark:text-neutral-500 text-xs">Clientes novos</p>
+          <p className="text-xl font-bold text-neutral-900 dark:text-white">{linhaAtual.clientesNovos}</p>
+          <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">
+            vs. mês anterior: {variacaoTexto(linhaAtual.clientesNovos, linhaAnterior.clientesNovos)}
+          </p>
+        </div>
+        <div className="cartao-painel bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
+          <p className="text-neutral-400 dark:text-neutral-500 text-xs">Clientes recorrentes</p>
+          <p className="text-xl font-bold text-neutral-900 dark:text-white">{linhaAtual.clientesRecorrentes}</p>
+          <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">
+            vs. mês anterior: {variacaoTexto(linhaAtual.clientesRecorrentes, linhaAnterior.clientesRecorrentes)}
           </p>
         </div>
       </div>
