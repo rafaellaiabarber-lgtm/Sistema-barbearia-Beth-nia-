@@ -112,9 +112,10 @@ export default async function FilaPage({
   const session = await requireSession(["ADMIN", "BARBEIRO"]);
 
   // Fila de ordem de chegada é outro perfil inteiro — quem trabalha por agendamento nem deveria
-  // ver essa tela (o "Início" dele já é o painel do dia). Só vale pro barbeiro; o admin continua
-  // acessando Fila normalmente, pra gerenciar ou consultar histórico se precisar.
-  if (session.role === "BARBEIRO") {
+  // ver essa tela (o "Início" dele já é o painel do dia). Vale pra qualquer sessão ligada a um
+  // barbeiro (inclusive um admin que também atende, como dono que corta cabelo) — só um admin
+  // puro (sem barbeiroId) continua acessando Fila normalmente, pra gerenciar se precisar.
+  if (session.barbeiroId) {
     const barbearia = await prisma.barbearia.findUnique({
       where: { id: session.barbeariaId },
       select: { modoOperacao: true },
