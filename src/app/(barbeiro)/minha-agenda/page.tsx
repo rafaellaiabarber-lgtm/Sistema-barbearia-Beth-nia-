@@ -320,6 +320,7 @@ export default async function MinhaAgendaPage({
           colunas={colunas}
           nowMin={ehHoje ? minutosDaData(agora, inicioDoDia) : null}
           ehAdmin={false}
+          dataISO={dataISO}
         />
       ) : (
         <p className="text-neutral-400 dark:text-neutral-500 mb-6">Você não tem horário cadastrado pra esse dia.</p>

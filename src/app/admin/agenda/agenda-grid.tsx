@@ -1,3 +1,6 @@
+"use client";
+
+import { useState, useTransition, type MouseEvent } from "react";
 import { X, Trash2, Ban, Check, UserX } from "lucide-react";
 import {
   iniciarAgendamento,
@@ -5,6 +8,7 @@ import {
   apagarAgendamento,
   alterarDuracaoAgendamento,
   confirmarPresenca,
+  criarBloqueioRapido,
 } from "@/lib/actions/agenda";
 import { cancelarAtendimento, marcarNaoCompareceu } from "@/lib/actions/fila";
 import { formatarReais } from "@/lib/format";
@@ -255,6 +259,94 @@ function BlocoBloqueioView({ bloco, readOnly }: { bloco: BlocoBloqueio; readOnly
   );
 }
 
+function formatarHoraMin(min: number): string {
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+const DURACOES_RAPIDAS = [15, 30, 60];
+
+function NovoBloqueioPopup({
+  barbeiroId,
+  dataISO,
+  inicioMin,
+  topMin,
+  onFechar,
+}: {
+  barbeiroId: string;
+  dataISO: string;
+  inicioMin: number;
+  topMin: number;
+  onFechar: () => void;
+}) {
+  const [duracaoMin, setDuracaoMin] = useState(30);
+  const [motivo, setMotivo] = useState("");
+  const [erro, setErro] = useState<string | null>(null);
+  const [pendente, iniciarTransicao] = useTransition();
+
+  function bloquear() {
+    iniciarTransicao(async () => {
+      const resultado = await criarBloqueioRapido({ barbeiroId, dataISO, inicioMin, duracaoMin, motivo: motivo.trim() || null });
+      if (resultado.erro) setErro(resultado.erro);
+      else onFechar();
+    });
+  }
+
+  return (
+    <div
+      className="absolute left-0.5 right-0.5 z-20 rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-900 shadow-lg dark:shadow-black/50 p-2.5 space-y-2"
+      style={{ top: topMin * PX_POR_MINUTO }}
+    >
+      <p className="text-[11px] font-semibold text-neutral-700 dark:text-neutral-200">
+        Bloquear a partir de {formatarHoraMin(inicioMin)}
+      </p>
+      <div className="flex items-center gap-1 flex-wrap">
+        {DURACOES_RAPIDAS.map((d) => (
+          <button
+            key={d}
+            type="button"
+            onClick={() => setDuracaoMin(d)}
+            className={`rounded px-1.5 py-0.5 text-[10px] font-medium border ${
+              duracaoMin === d
+                ? "text-[var(--dourado-contraste)] border-transparent"
+                : "border-neutral-300 dark:border-white/15 text-neutral-500 dark:text-neutral-400"
+            }`}
+            style={duracaoMin === d ? { backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" } : undefined}
+          >
+            {d} min
+          </button>
+        ))}
+      </div>
+      <input
+        value={motivo}
+        onChange={(e) => setMotivo(e.target.value)}
+        placeholder="Motivo (opcional)"
+        className="w-full rounded border border-neutral-300 dark:border-white/15 bg-white dark:bg-black/30 px-1.5 py-1 text-[10px]"
+      />
+      {erro && <p className="text-[10px] text-red-600">{erro}</p>}
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={bloquear}
+          disabled={pendente}
+          style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+          className="flex-1 rounded text-[var(--dourado-contraste)] disabled:opacity-60 text-[10px] font-semibold py-1"
+        >
+          {pendente ? "Bloqueando..." : "Bloquear"}
+        </button>
+        <button
+          type="button"
+          onClick={onFechar}
+          className="rounded border border-neutral-300 dark:border-white/15 text-neutral-500 dark:text-neutral-400 text-[10px] px-2 py-1"
+        >
+          Cancelar
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function AgendaGrid({
   globalStartMin,
   globalEndMin,
@@ -262,6 +354,7 @@ export function AgendaGrid({
   nowMin,
   readOnly,
   ehAdmin = true,
+  dataISO,
 }: {
   globalStartMin: number;
   globalEndMin: number;
@@ -269,11 +362,21 @@ export function AgendaGrid({
   nowMin: number | null;
   readOnly?: boolean;
   ehAdmin?: boolean;
+  dataISO?: string;
 }) {
   const totalMin = globalEndMin - globalStartMin;
   const alturaTotal = totalMin * PX_POR_MINUTO;
   const horas: number[] = [];
   for (let h = Math.floor(globalStartMin / 60); h <= Math.ceil(globalEndMin / 60); h++) horas.push(h);
+  const [popup, setPopup] = useState<{ barbeiroId: string; inicioMin: number } | null>(null);
+  const PASSO_CLIQUE_MINUTOS = 15;
+
+  function aoClicarNaGrade(e: MouseEvent<HTMLDivElement>, barbeiroId: string) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const minutoClicado = globalStartMin + (e.clientY - rect.top) / PX_POR_MINUTO;
+    const inicioMin = Math.round(minutoClicado / PASSO_CLIQUE_MINUTOS) * PASSO_CLIQUE_MINUTOS;
+    setPopup({ barbeiroId, inicioMin });
+  }
 
   return (
     <div className="cartao-painel overflow-x-auto overscroll-x-contain bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl shadow-sm dark:shadow-[0_20px_40px_-12px_rgba(0,0,0,0.55)] [contain:layout_paint]">
@@ -312,6 +415,13 @@ export function AgendaGrid({
             </div>
             {colunas.map((c) => (
               <div key={c.barbeiroId} className="relative border-l border-neutral-200 dark:border-white/10">
+                {!readOnly && dataISO && c.trabalhaHoje && (
+                  <div
+                    className="absolute inset-0 cursor-crosshair"
+                    title="Clique pra bloquear esse horário"
+                    onClick={(e) => aoClicarNaGrade(e, c.barbeiroId)}
+                  />
+                )}
                 {horas.map((h) => (
                   <div
                     key={h}
@@ -331,6 +441,15 @@ export function AgendaGrid({
                   ) : (
                     <BlocoBloqueioView key={b.id} bloco={b} readOnly={readOnly} />
                   )
+                )}
+                {popup && popup.barbeiroId === c.barbeiroId && dataISO && (
+                  <NovoBloqueioPopup
+                    barbeiroId={c.barbeiroId}
+                    dataISO={dataISO}
+                    inicioMin={popup.inicioMin}
+                    topMin={popup.inicioMin - globalStartMin}
+                    onFechar={() => setPopup(null)}
+                  />
                 )}
               </div>
             ))}

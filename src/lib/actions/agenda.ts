@@ -523,6 +523,43 @@ export async function criarBloqueioAgenda(_prevState: BloqueioState, formData: F
   return { sucesso: true };
 }
 
+// Atalho pra bloquear direto clicando num espaço vazio da grade da Agenda (admin ou barbeiro) —
+// mesmo resultado de criarBloqueioAgenda, só que recebe minutos-desde-meia-noite (como a grade
+// já calcula pra posicionar os blocos) em vez de campos de formulário de data/hora.
+export async function criarBloqueioRapido(input: {
+  barbeiroId: string;
+  dataISO: string;
+  inicioMin: number;
+  duracaoMin: number;
+  motivo: string | null;
+}): Promise<BloqueioState> {
+  const session = await requireSession(["ADMIN", "BARBEIRO"]);
+  if (session.role === "BARBEIRO" && input.barbeiroId !== session.barbeiroId) {
+    return { erro: "Você só pode bloquear a sua própria agenda." };
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.dataISO)) return { erro: "Data inválida." };
+  if (!Number.isFinite(input.inicioMin) || !Number.isFinite(input.duracaoMin) || input.duracaoMin <= 0) {
+    return { erro: "Horário inválido." };
+  }
+
+  const barbeiro = await prisma.barbeiro.findFirst({ where: { id: input.barbeiroId, barbeariaId: session.barbeariaId } });
+  if (!barbeiro) return { erro: "Barbeiro inválido." };
+
+  const [ano, mes, dia] = input.dataISO.split("-").map(Number);
+  const inicio = new Date(meiaNoiteBrasilia(ano, mes, dia).getTime() + input.inicioMin * 60000);
+  const fim = new Date(inicio.getTime() + input.duracaoMin * 60000);
+
+  await prisma.bloqueioAgenda.create({
+    data: { barbeariaId: session.barbeariaId, barbeiroId: input.barbeiroId, inicio, fim, motivo: input.motivo },
+  });
+
+  revalidatePath("/admin/agenda");
+  revalidatePath("/minha-agenda");
+  revalidatePath("/meus-horarios-bloqueados");
+  revalidatePath("/admin/agenda-configuracoes");
+  return { sucesso: true };
+}
+
 export async function excluirBloqueioAgenda(id: string) {
   const session = await requireSession(["ADMIN", "BARBEIRO"]);
 

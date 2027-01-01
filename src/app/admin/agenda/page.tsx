@@ -246,6 +246,7 @@ export default async function AgendaPage({
           globalEndMin={globalEndMin}
           colunas={colunas}
           nowMin={ehHoje ? minutosDaData(agora, inicioDoDia) : null}
+          dataISO={dataISO}
         />
       ) : (
         <p className="text-neutral-400 dark:text-neutral-500 mb-6">
