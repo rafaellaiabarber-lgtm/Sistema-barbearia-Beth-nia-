@@ -13,21 +13,22 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const session = await requireSession(["ADMIN"]);
   const [configuracao, minhaBarbearia] = await Promise.all([
     obterConfiguracaoTotem(session.barbeariaId),
-    prisma.barbearia.findUnique({ where: { id: session.barbeariaId }, select: { nome: true } }),
+    prisma.barbearia.findUnique({ where: { id: session.barbeariaId }, select: { nome: true, modoOperacao: true } }),
   ]);
   const logoUrl = configuracao?.logoMenuUrl ?? configuracao?.logoUrl ?? null;
 
   const souDono = await ehDonoPlataforma(session.barbeariaId);
+  const gruposBase = gruposNav(minhaBarbearia?.modoOperacao ?? "ORDEM_CHEGADA");
   const grupos: NavGrupo[] = souDono
     ? [
-        ...gruposNav,
+        ...gruposBase,
         {
           titulo: "Plataforma",
           icone: "plataforma",
           links: [{ href: "/dono", label: "Barbearias cadastradas", icone: "plataforma" }],
         },
       ]
-    : gruposNav;
+    : gruposBase;
 
   return (
     <div className="relative min-h-screen bg-neutral-50 dark:bg-[var(--bg-principal)] text-neutral-900 dark:text-neutral-100 flex flex-col md:flex-row">
