@@ -94,7 +94,7 @@ export function SidebarNav({ grupos }: { grupos: NavGrupo[] }) {
                       <Link
                         key={l.href}
                         href={l.href}
-                        className={`flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm transition-all duration-150 ${
+                        className={`flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm transition-all duration-150 ${l.separado ? "mt-1.5" : ""} ${
                           ativo
                             ? "text-[var(--dourado-contraste)] font-medium shadow-[0_4px_14px_-4px_rgba(255,185,40,0.5)]"
                             : "text-orange-200/70 hover:bg-white/[0.06] hover:text-white hover:translate-x-0.5"

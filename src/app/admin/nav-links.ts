@@ -1,4 +1,4 @@
-export type NavLink = { href: string; label: string; icone: string };
+export type NavLink = { href: string; label: string; icone: string; separado?: boolean };
 export type NavGrupo = { titulo: string | null; icone: string; links: NavLink[] };
 
 // "Fila" é a tela de chamar próximo cliente, de ordem de chegada — no modo Agendamento não tem
