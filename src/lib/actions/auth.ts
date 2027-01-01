@@ -54,7 +54,7 @@ export async function login(_prevState: LoginState, formData: FormData): Promise
   if (usuario.role === "ADMIN") {
     redirect("/admin");
   }
-  redirect(usuario.barbearia.modoOperacao === "AGENDAMENTO" ? "/minha-agenda" : "/fila");
+  redirect(usuario.barbearia.modoOperacao === "AGENDAMENTO" ? "/inicio" : "/fila");
 }
 
 export async function logout() {

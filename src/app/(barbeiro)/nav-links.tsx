@@ -1,18 +1,18 @@
 export type BarbeiroNavLink = { href: string; label: string; icone: string };
 
 // Ordem de chegada (padrão): "Início" abre a fila de espera (chamar próximo cliente).
-// Agendamento: não tem cliente esperando numa fila, então "Início" já abre a agenda do dia —
+// Agendamento: não tem cliente esperando numa fila, então "Início" vira um painel do dia
+// (resumo de agendamentos, faturamento, comissão e meta) e a Agenda ganha item próprio —
 // a Fila continua no menu (níveis de meta, bônus etc. também vivem lá), só não é mais a entrada.
 export function barbeiroNavLinks(modoOperacao: "ORDEM_CHEGADA" | "AGENDAMENTO"): BarbeiroNavLink[] {
   const agendamento = modoOperacao === "AGENDAMENTO";
 
   return [
     agendamento
-      ? { href: "/minha-agenda", label: "Início", icone: "agenda" }
+      ? { href: "/inicio", label: "Início", icone: "inicio" }
       : { href: "/fila", label: "Início", icone: "inicio" },
-    agendamento
-      ? { href: "/fila", label: "Fila", icone: "inicio" }
-      : { href: "/minha-agenda", label: "Minha Agenda", icone: "agenda" },
+    { href: "/minha-agenda", label: "Minha Agenda", icone: "agenda" },
+    ...(agendamento ? [{ href: "/fila", label: "Fila", icone: "inicio" }] : []),
     { href: "/minhas-metas", label: "Minhas Metas", icone: "metas" },
     { href: "/minhas-vendas", label: "Minhas Vendas", icone: "vendas" },
     { href: "/meu-desempenho", label: "Meu Desempenho", icone: "desempenho" },

@@ -67,7 +67,7 @@ export default async function HomePage() {
       where: { id: session.barbeariaId },
       select: { modoOperacao: true },
     });
-    redirect(barbearia?.modoOperacao === "AGENDAMENTO" ? "/minha-agenda" : "/fila");
+    redirect(barbearia?.modoOperacao === "AGENDAMENTO" ? "/inicio" : "/fila");
   }
 
   const configuracao = await obterConfiguracaoPlataforma();
