@@ -31,7 +31,32 @@ const COR_STATUS: Record<string, string> = {
 
 export const dynamic = "force-dynamic";
 
-export default async function InicioBarbeiroPage() {
+type PeriodoInicio = "hoje" | "ontem" | "semana" | "mes";
+const LABEL_PERIODO_INICIO: Record<PeriodoInicio, string> = {
+  hoje: "hoje",
+  ontem: "ontem",
+  semana: "esta semana",
+  mes: "este mês",
+};
+
+function intervaloOntem(agora: Date) {
+  const hoje = calcularIntervalo("hoje", agora);
+  const fim = new Date(hoje.inicio.getTime() - 1);
+  const inicio = new Date(fim);
+  inicio.setHours(0, 0, 0, 0);
+  return { inicio, fim };
+}
+
+function formatarDataBR(data: string) {
+  const [ano, mes, dia] = data.split("-");
+  return `${dia}/${mes}/${ano}`;
+}
+
+export default async function InicioBarbeiroPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ periodo?: string; dataInicio?: string; dataFim?: string }>;
+}) {
   const session = await requireSession(["ADMIN", "BARBEIRO"]);
 
   if (!session.barbeiroId) {
@@ -43,8 +68,11 @@ export default async function InicioBarbeiroPage() {
     );
   }
 
+  const { periodo: periodoParam, dataInicio, dataFim } = await searchParams;
+  const periodoSelecionado: PeriodoInicio =
+    periodoParam === "ontem" || periodoParam === "semana" || periodoParam === "mes" ? periodoParam : "hoje";
+
   const agora = new Date();
-  const hoje = calcularIntervalo("hoje", agora);
   const inicioDoDia = inicioDoDiaBrasilia(agora);
   const fimDoDia = fimDoDiaBrasilia(agora);
   const dataTexto = agora.toLocaleDateString("pt-BR", {
@@ -54,7 +82,14 @@ export default async function InicioBarbeiroPage() {
     timeZone: "America/Sao_Paulo",
   });
 
-  const [barbeiro, atendimentosHoje, vendasProdutoHoje, resumoMeta] = await Promise.all([
+  const personalizado = dataInicio ? calcularIntervalo("personalizado", agora, { dataInicio, dataFim }) : null;
+  const intervaloSelecionado =
+    personalizado ?? (periodoSelecionado === "ontem" ? intervaloOntem(agora) : calcularIntervalo(periodoSelecionado, agora));
+  const labelPeriodo = personalizado
+    ? `${formatarDataBR(dataInicio!)}${dataFim ? ` até ${formatarDataBR(dataFim)}` : ""}`
+    : LABEL_PERIODO_INICIO[periodoSelecionado];
+
+  const [barbeiro, atendimentosHoje, atendimentosPeriodo, vendasProdutoPeriodo, resumoMeta] = await Promise.all([
     prisma.barbeiro.findUnique({ where: { id: session.barbeiroId } }),
     prisma.atendimento.findMany({
       where: {
@@ -65,8 +100,21 @@ export default async function InicioBarbeiroPage() {
       include: { cliente: true, servicoAgendado: true, servicos: true },
       orderBy: { horarioAgendado: "asc" },
     }),
+    prisma.atendimento.findMany({
+      where: {
+        barbeariaId: session.barbeariaId,
+        barbeiroId: session.barbeiroId,
+        status: "CONCLUIDO",
+        concluidoEm: { gte: intervaloSelecionado.inicio, lte: intervaloSelecionado.fim },
+      },
+      include: { servicos: true },
+    }),
     prisma.vendaProduto.findMany({
-      where: { barbeariaId: session.barbeariaId, barbeiroId: session.barbeiroId, criadoEm: { gte: hoje.inicio, lte: hoje.fim } },
+      where: {
+        barbeariaId: session.barbeariaId,
+        barbeiroId: session.barbeiroId,
+        criadoEm: { gte: intervaloSelecionado.inicio, lte: intervaloSelecionado.fim },
+      },
     }),
     buscarResumoMetaFaturamento(session.barbeariaId, session.barbeiroId, agora),
   ]);
@@ -78,17 +126,16 @@ export default async function InicioBarbeiroPage() {
       : [];
   const nomesPorServicoId = new Map(servicosHoje.map((s) => [s.id, s.nome]));
 
-  const concluidos = atendimentosHoje.filter((a) => a.status === "CONCLUIDO");
   const pendentes = atendimentosHoje.filter((a) => a.status === "AGUARDANDO" || a.status === "EM_ATENDIMENTO");
   const faltaram = atendimentosHoje.filter((a) => a.status === "CANCELADO" || a.status === "NAO_COMPARECEU");
 
-  const faturamentoHojeCentavos = concluidos.reduce((soma, a) => soma + a.precoTotalCentavos, 0);
-  const comissaoHojeCentavos =
+  const faturamentoCentavos = atendimentosPeriodo.reduce((soma, a) => soma + a.precoTotalCentavos, 0);
+  const comissaoCentavos =
     comissaoServicos(
-      concluidos.flatMap((a) => a.servicos),
+      atendimentosPeriodo.flatMap((a) => a.servicos),
       barbeiro?.comissaoPercentual ?? 0
-    ) + comissaoProdutos(vendasProdutoHoje);
-  const ticketMedioCentavos = concluidos.length > 0 ? Math.round(faturamentoHojeCentavos / concluidos.length) : 0;
+    ) + comissaoProdutos(vendasProdutoPeriodo);
+  const ticketMedioCentavos = atendimentosPeriodo.length > 0 ? Math.round(faturamentoCentavos / atendimentosPeriodo.length) : 0;
 
   const metaDiaria = resumoMeta
     ? {
@@ -111,11 +158,76 @@ export default async function InicioBarbeiroPage() {
         brilho
       />
 
+      <div className="mb-4">
+        <div className="inline-flex flex-wrap rounded-full bg-neutral-100 dark:bg-white/[0.06] border border-neutral-200 dark:border-white/10 p-1 gap-1 mb-3 text-sm font-semibold shadow-sm dark:shadow-[0_4px_14px_-6px_rgba(0,0,0,0.5)]">
+          {(["hoje", "ontem", "semana", "mes"] as const).map((p) => (
+            <Link
+              key={p}
+              href={`/inicio?periodo=${p}`}
+              style={
+                !personalizado && periodoSelecionado === p
+                  ? { backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }
+                  : undefined
+              }
+              className={`rounded-full px-3 py-1.5 transition-colors ${
+                !personalizado && periodoSelecionado === p
+                  ? "text-[var(--dourado-contraste)] shadow-sm font-bold"
+                  : "text-neutral-500 dark:text-neutral-300 hover:text-neutral-700 dark:hover:text-white"
+              }`}
+            >
+              {p === "hoje" ? "Hoje" : p === "ontem" ? "Ontem" : p === "semana" ? "Esta semana" : "Este mês"}
+            </Link>
+          ))}
+        </div>
+
+        <details className="mb-1" open={!!personalizado}>
+          <summary className="cursor-pointer text-sm text-orange-600 dark:text-[var(--dourado)] hover:underline select-none">
+            Personalizar por data
+          </summary>
+          <form
+            method="get"
+            className="cartao-painel flex flex-wrap items-end gap-3 mt-2 bg-white dark:bg-black/25 border border-black/5 dark:border-white/10 rounded-2xl p-3"
+          >
+            <div>
+              <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">De</label>
+              <input
+                type="date"
+                name="dataInicio"
+                defaultValue={dataInicio}
+                required
+                className="rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm bg-white dark:bg-black/30 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1">Até</label>
+              <input
+                type="date"
+                name="dataFim"
+                defaultValue={dataFim}
+                className="rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-2 text-sm bg-white dark:bg-black/30 focus:outline-none focus:ring-2 focus:ring-[var(--dourado)]/40 focus:border-[var(--dourado)]/60"
+              />
+            </div>
+            <button
+              type="submit"
+              style={{ backgroundImage: "linear-gradient(to right, var(--dourado), var(--dourado-claro))" }}
+              className="rounded-lg text-[var(--dourado-contraste)] font-semibold px-4 py-2 text-sm"
+            >
+              Ver por data
+            </button>
+            {personalizado && (
+              <Link href="/inicio" className="text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 dark:hover:text-white text-sm">
+                Limpar
+              </Link>
+            )}
+          </form>
+        </details>
+      </div>
+
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
         <CartaoEstatistica
           icon={ShoppingCart}
-          label="Faturamento hoje"
-          valor={<Valor>{formatarReais(faturamentoHojeCentavos)}</Valor>}
+          label={`Faturamento — ${labelPeriodo}`}
+          valor={<Valor>{formatarReais(faturamentoCentavos)}</Valor>}
           gradienteDe="var(--dourado-claro)"
           gradienteVia="var(--dourado)"
           gradienteAte="var(--color-orange-700)"
@@ -123,16 +235,16 @@ export default async function InicioBarbeiroPage() {
         />
         <CartaoEstatistica
           icon={Wallet}
-          label="Comissão hoje"
-          valor={<Valor>{formatarReais(comissaoHojeCentavos)}</Valor>}
+          label={`Comissão — ${labelPeriodo}`}
+          valor={<Valor>{formatarReais(comissaoCentavos)}</Valor>}
           gradienteDe="var(--verde-esmeralda)"
           gradienteVia="var(--color-emerald-600)"
           gradienteAte="var(--color-emerald-900)"
         />
         <CartaoEstatistica
           icon={CheckCircle2}
-          label="Atendimentos hoje"
-          valor={`${concluidos.length}/${atendimentosHoje.length}`}
+          label={`Atendimentos — ${labelPeriodo}`}
+          valor={atendimentosPeriodo.length}
           gradienteDe="var(--azul-eletrico)"
           gradienteVia="var(--color-blue-600)"
           gradienteAte="var(--roxo-premium)"
@@ -150,7 +262,7 @@ export default async function InicioBarbeiroPage() {
       <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-6">
         <CartaoEstatistica
           icon={Clock}
-          label="Pendentes"
+          label="Pendentes hoje"
           valor={pendentes.length}
           gradienteDe="var(--color-neutral-500)"
           gradienteVia="var(--color-neutral-600)"
@@ -158,7 +270,7 @@ export default async function InicioBarbeiroPage() {
         />
         <CartaoEstatistica
           icon={XCircle}
-          label="Faltaram"
+          label="Faltaram hoje"
           valor={faltaram.length}
           gradienteDe="var(--vermelho-premium)"
           gradienteVia="var(--color-red-700)"
