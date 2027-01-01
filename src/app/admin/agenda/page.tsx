@@ -215,7 +215,7 @@ export default async function AgendaPage({
     <div>
       <TituloSecao
         icon={Calendar}
-        titulo="Agenda"
+        titulo="Agenda da barbearia"
         subtitulo="Horários marcados pelo link de agendamento, por barbeiro."
         brilho
         acao={

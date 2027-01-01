@@ -27,7 +27,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         // Agenda normal aqui é a visão de todos os barbeiros, não dá pra usar pra isso.
         const indiceAgenda = g.links.findIndex((l) => l.href === "/admin/agenda");
         const links = [...g.links];
-        links.splice(indiceAgenda + 1, 0, { href: "/minha-agenda", label: "Minha Agenda", icone: "agenda" });
+        links.splice(indiceAgenda + 1, 0, { href: "/minha-agenda", label: "Agenda do dono", icone: "agenda" });
         return { ...g, links };
       })
     : gruposBase;

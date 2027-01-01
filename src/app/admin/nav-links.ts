@@ -15,7 +15,7 @@ export function gruposNav(modoOperacao: "ORDEM_CHEGADA" | "AGENDAMENTO" = "ORDEM
       { href: "/admin", label: "Visão geral", icone: "dashboard" },
       { href: "/admin/indicadores", label: "Indicadores", icone: "indicadores" },
       ...(agendamento ? [] : [{ href: "/fila", label: "Fila", icone: "atendimentos" }]),
-      { href: "/admin/agenda", label: "Agenda", icone: "agenda" },
+      { href: "/admin/agenda", label: "Agenda da barbearia", icone: "agenda" },
       { href: "/admin/agenda-configuracoes", label: "Configurações do agendamento", icone: "configuracoes" },
       { href: "/admin/clientes", label: "Clientes", icone: "clientes" },
       { href: "/admin/barbeiros", label: "Barbeiros", icone: "barbeiros" },
