@@ -1,9 +1,11 @@
 export type BarbeiroNavLink = { href: string; label: string; icone: string };
 
-// Ordem de chegada (padrão): "Início" abre a fila de espera (chamar próximo cliente).
-// Agendamento: não tem cliente esperando numa fila, então "Início" vira um painel do dia
-// (resumo de agendamentos, faturamento, comissão e meta) e a Agenda ganha item próprio —
-// a Fila continua no menu (níveis de meta, bônus etc. também vivem lá), só não é mais a entrada.
+// Ordem de chegada (padrão): "Início" abre a fila de espera (chamar próximo cliente) — perfil
+// intacto pra quem trabalha assim, nada muda.
+// Agendamento: é outro perfil inteiro, sem fila de espera — "Início" vira um painel do dia
+// (resumo de agendamentos, faturamento, comissão e meta), a Agenda ganha item próprio, e a Fila
+// nem aparece no menu (as metas por nível/bonificação que viviam lá passam a aparecer dentro de
+// Minhas Metas, pra não perder essa parte).
 export function barbeiroNavLinks(modoOperacao: "ORDEM_CHEGADA" | "AGENDAMENTO"): BarbeiroNavLink[] {
   const agendamento = modoOperacao === "AGENDAMENTO";
 
@@ -12,7 +14,6 @@ export function barbeiroNavLinks(modoOperacao: "ORDEM_CHEGADA" | "AGENDAMENTO"):
       ? { href: "/inicio", label: "Início", icone: "inicio" }
       : { href: "/fila", label: "Início", icone: "inicio" },
     { href: "/minha-agenda", label: "Minha Agenda", icone: "agenda" },
-    ...(agendamento ? [{ href: "/fila", label: "Fila", icone: "inicio" }] : []),
     { href: "/minhas-metas", label: "Minhas Metas", icone: "metas" },
     { href: "/minhas-vendas", label: "Minhas Vendas", icone: "vendas" },
     { href: "/meu-desempenho", label: "Meu Desempenho", icone: "desempenho" },

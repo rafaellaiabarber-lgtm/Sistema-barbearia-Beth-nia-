@@ -5,6 +5,8 @@ import { requireSession } from "@/lib/session";
 import { formatarReais } from "@/lib/format";
 import { buscarResumoMetaFaturamento } from "@/lib/metas-financeiras-server";
 import { gerarSugestoesVenda, type ItemVendavel } from "@/lib/sugestao-vendas";
+import { LABEL_TIPO_META, formatarValorMeta, calcularNiveisAtingidos, nivelAtual, proximoNivel } from "@/lib/metas";
+import { calcularProgressoMeta } from "@/lib/metas-server";
 import { TituloSecao } from "../../admin/ui/section-heading";
 import { Valor } from "../../valor";
 import { CartaoVidro } from "../../admin/ui/glass-card";
@@ -51,6 +53,65 @@ function CardMeta({
   );
 }
 
+function CardNivelMeta({
+  m,
+}: {
+  m: {
+    id: string;
+    tipo: string;
+    valorAtual: number;
+    escopoTexto: string | null;
+    niveisComProgresso: { ordem: number; nome: string; valorAlvo: number; bonificacaoCentavos: number; atingido: boolean }[];
+    atual: { nome: string } | null;
+    proximo: { nome: string; valorAlvo: number } | null;
+    percentualAteProximo: number;
+  };
+}) {
+  return (
+    <CartaoVidro tintColor="var(--dourado)">
+      <div className="flex items-center gap-2 mb-3">
+        <Target className="w-4 h-4" style={{ color: "var(--dourado)" }} />
+        <p className="text-sm font-semibold text-neutral-700 dark:text-neutral-200">
+          {LABEL_TIPO_META[m.tipo]}
+          {m.escopoTexto ? ` — ${m.escopoTexto}` : ""}
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-1 mb-3">
+        {m.niveisComProgresso.map((n) => (
+          <span
+            key={n.ordem}
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
+              n.atingido
+                ? "bg-green-100 dark:bg-green-400/10 text-green-700 dark:text-green-300"
+                : "bg-neutral-100 dark:bg-white/[0.06] text-neutral-500 dark:text-neutral-400"
+            }`}
+          >
+            {n.atingido ? "✓" : "○"} {n.nome} — {formatarValorMeta(m.tipo, n.valorAlvo)}
+            {n.bonificacaoCentavos > 0 && ` (bônus ${formatarReais(n.bonificacaoCentavos)})`}
+          </span>
+        ))}
+      </div>
+      <div className="w-full h-2 bg-neutral-100 dark:bg-white/10 rounded-full overflow-hidden mb-1">
+        <div
+          className="h-full rounded-full"
+          style={{
+            width: `${m.percentualAteProximo}%`,
+            backgroundImage: m.atual
+              ? "linear-gradient(to right, var(--verde-esmeralda), var(--color-emerald-400))"
+              : "linear-gradient(to right, var(--dourado), var(--dourado-claro))",
+          }}
+        />
+      </div>
+      <p className="text-xs text-neutral-500 dark:text-neutral-400">
+        Atual: {formatarValorMeta(m.tipo, m.valorAtual)}
+        {m.proximo &&
+          ` · faltam ${formatarValorMeta(m.tipo, Math.max(m.proximo.valorAlvo - m.valorAtual, 0))} para ${m.proximo.nome}`}
+        {!m.proximo && m.atual && " · todos os níveis atingidos! 🎉"}
+      </p>
+    </CartaoVidro>
+  );
+}
+
 export default async function MinhasMetasPage() {
   const session = await requireSession(["ADMIN", "BARBEIRO"]);
 
@@ -63,20 +124,66 @@ export default async function MinhasMetasPage() {
     );
   }
 
-  const [resumo, barbeiro, servicosAtivos] = await Promise.all([
+  const [resumo, barbeiro, servicosAtivos, barbearia, metasNiveis] = await Promise.all([
     buscarResumoMetaFaturamento(session.barbeariaId, session.barbeiroId),
     prisma.barbeiro.findUnique({ where: { id: session.barbeiroId }, select: { comissaoPercentual: true } }),
     prisma.servico.findMany({ where: { barbeariaId: session.barbeariaId, ativo: true }, orderBy: { nome: "asc" } }),
+    prisma.barbearia.findUnique({ where: { id: session.barbeariaId }, select: { modoOperacao: true } }),
+    prisma.meta.findMany({
+      where: { barbeiroId: session.barbeiroId, barbeariaId: session.barbeariaId, ativa: true },
+      include: { niveis: true, servico: true, produto: true },
+      orderBy: { criadoEm: "asc" },
+    }),
   ]);
+
+  // Metas por nível e bonificação: só aparecem aqui dentro no modo Agendamento, porque lá a Fila
+  // (onde elas sempre apareceram) nem existe mais no perfil do barbeiro. No modo Ordem de chegada
+  // continuam só na Fila, pra não duplicar.
+  const modoAgendamento = barbearia?.modoOperacao === "AGENDAMENTO";
+  const comissaoPadraoNiveis = barbeiro?.comissaoPercentual ?? 0;
+  const progressosMeta = modoAgendamento
+    ? await Promise.all(metasNiveis.map((m) => calcularProgressoMeta(m, comissaoPadraoNiveis)))
+    : [];
+  const minhasMetasNiveis = modoAgendamento
+    ? metasNiveis.map((m, i) => {
+        const valorAtual = progressosMeta[i];
+        const niveisComProgresso = calcularNiveisAtingidos(m.niveis, valorAtual);
+        const atual = nivelAtual(niveisComProgresso);
+        const proximo = proximoNivel(niveisComProgresso);
+        const ultimoNivel = niveisComProgresso[niveisComProgresso.length - 1];
+        const percentualAteProximo = proximo
+          ? Math.min((valorAtual / proximo.valorAlvo) * 100, 100)
+          : ultimoNivel
+            ? 100
+            : 0;
+        return {
+          id: m.id,
+          tipo: m.tipo,
+          valorAtual,
+          escopoTexto: m.tipo === "VENDAS_PRODUTO" ? (m.produto?.nome ?? null) : (m.servico?.nome ?? null),
+          niveisComProgresso,
+          atual,
+          proximo,
+          percentualAteProximo,
+        };
+      })
+    : [];
 
   if (!resumo) {
     return (
       <div className="p-4 md:p-8">
         <TituloSecao icon={Target} titulo="Minhas metas" brilho />
-        <p className="text-neutral-500 dark:text-neutral-400">
+        <p className="text-neutral-500 dark:text-neutral-400 mb-6">
           Você ainda não tem uma meta mensal de comissão cadastrada. Peça pro seu gestor cadastrar em
           Barbeiros, no painel admin.
         </p>
+        {minhasMetasNiveis.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {minhasMetasNiveis.map((m) => (
+              <CardNivelMeta key={m.id} m={m} />
+            ))}
+          </div>
+        )}
       </div>
     );
   }
@@ -140,16 +247,29 @@ export default async function MinhasMetasPage() {
         )}
       </div>
 
+      {minhasMetasNiveis.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+          {minhasMetasNiveis.map((m) => (
+            <CardNivelMeta key={m.id} m={m} />
+          ))}
+        </div>
+      )}
+
       <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-6">
         As metas diária e semanal são calculadas a partir da sua meta mensal, dividida pelos dias úteis do mês
         (segunda a sábado). Acompanhe também{" "}
         <Link href="/minhas-vendas" className="text-orange-600 dark:text-[var(--dourado)] hover:underline">
           suas vendas por produto e serviço
-        </Link>{" "}
-        ou{" "}
-        <Link href="/fila" className="text-orange-600 dark:text-[var(--dourado)] hover:underline">
-          suas metas por nível e bonificação
         </Link>
+        {!modoAgendamento && (
+          <>
+            {" "}
+            ou{" "}
+            <Link href="/fila" className="text-orange-600 dark:text-[var(--dourado)] hover:underline">
+              suas metas por nível e bonificação
+            </Link>
+          </>
+        )}
         .
       </p>
     </div>

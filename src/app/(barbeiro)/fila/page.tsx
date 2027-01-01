@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { Wallet, Target, Quote, ListChecks, BookOpen } from "lucide-react";
 import { requireSession } from "@/lib/session";
@@ -109,6 +110,18 @@ export default async function FilaPage({
   searchParams: Promise<{ periodo?: string; dataInicio?: string; dataFim?: string }>;
 }) {
   const session = await requireSession(["ADMIN", "BARBEIRO"]);
+
+  // Fila de ordem de chegada é outro perfil inteiro — quem trabalha por agendamento nem deveria
+  // ver essa tela (o "Início" dele já é o painel do dia). Só vale pro barbeiro; o admin continua
+  // acessando Fila normalmente, pra gerenciar ou consultar histórico se precisar.
+  if (session.role === "BARBEIRO") {
+    const barbearia = await prisma.barbearia.findUnique({
+      where: { id: session.barbeariaId },
+      select: { modoOperacao: true },
+    });
+    if (barbearia?.modoOperacao === "AGENDAMENTO") redirect("/inicio");
+  }
+
   const headersList = await headers();
   const host = headersList.get("host") ?? "localhost:3000";
   const baseUrl = `${host.includes("localhost") ? "http" : "https"}://${host}`;
