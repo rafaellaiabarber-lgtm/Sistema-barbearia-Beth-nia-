@@ -9,6 +9,7 @@ import type { BarbeiroNavLink } from "./nav-links";
 import { ICONES_NAV_BARBEIRO } from "./nav-icones";
 import { ThemeToggle } from "../theme-toggle";
 import { ValoresToggle } from "../valores-toggle";
+import { NotificacoesSino, type NotificacaoItem } from "./notificacoes-sino";
 
 export function BarbeiroMobileNav({
   links,
@@ -16,12 +17,14 @@ export function BarbeiroMobileNav({
   nomeBarbearia,
   mostrarPainelAdmin,
   logoUrl,
+  notificacoes,
 }: {
   links: BarbeiroNavLink[];
   nome: string;
   nomeBarbearia: string;
   mostrarPainelAdmin: boolean;
   logoUrl: string | null;
+  notificacoes: NotificacaoItem[];
 }) {
   const [aberto, setAberto] = useState(false);
   const pathname = usePathname();
@@ -49,6 +52,7 @@ export function BarbeiroMobileNav({
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
+          <NotificacoesSino notificacoes={notificacoes} className="text-orange-400 hover:text-white hover:bg-orange-500/10" />
           <ValoresToggle className="text-orange-400 hover:text-white hover:bg-orange-500/10" />
           <ThemeToggle className="text-orange-400 hover:text-white hover:bg-orange-500/10" />
         </div>

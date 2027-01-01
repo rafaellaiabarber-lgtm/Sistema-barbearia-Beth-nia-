@@ -180,6 +180,7 @@ model Barbearia {
   ofertasRoleta               OfertaRoleta[]
   girosRoleta                 GiroRoleta[]
   bloqueiosAgenda             BloqueioAgenda[]
+  notificacoesBarbeiro        NotificacaoBarbeiro[]
   asaasWebhookEventos         AsaasWebhookEvento[]
   historicoAcessoAssinatura   HistoricoAcessoAssinatura[]
   solicitacoesAssinatura      SolicitacaoAssinatura[]
@@ -234,6 +235,7 @@ model Barbeiro {
   despesas                DespesaBarbeiro[]
   bloqueiosAgenda         BloqueioAgenda[]
   clientesBloqueados      ClienteBarbeiroBloqueado[]
+  notificacoes            NotificacaoBarbeiro[]
   criadoEm                DateTime                   @default(now())
 }
 
@@ -266,6 +268,23 @@ model BloqueioAgenda {
   criadoEm    DateTime  @default(now())
 
   @@index([barbeariaId, barbeiroId, inicio])
+}
+
+// Avisos dentro do painel do barbeiro (sino no topo) — novo agendamento, cancelamento ou falta
+// lançados pelo admin em nome dele. Não é WhatsApp/push externo, só um log pra ele ver ao entrar
+// no sistema; nunca gerado quando o próprio barbeiro é quem faz a ação.
+model NotificacaoBarbeiro {
+  id          String    @id @default(cuid())
+  barbeariaId String
+  barbearia   Barbearia @relation(fields: [barbeariaId], references: [id])
+  barbeiro    Barbeiro  @relation(fields: [barbeiroId], references: [id], onDelete: Cascade)
+  barbeiroId  String
+  mensagem    String
+  link        String?
+  lida        Boolean   @default(false)
+  criadaEm    DateTime  @default(now())
+
+  @@index([barbeariaId, barbeiroId, lida, criadaEm])
 }
 
 model JornadaTrabalho {

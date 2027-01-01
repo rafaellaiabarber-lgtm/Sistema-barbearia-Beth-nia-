@@ -7,7 +7,8 @@ import { setCurrentBarbearia } from "@/lib/tenant-context";
 import { barbeariaEstaAtiva } from "@/lib/barbearia-status";
 import { normalizarTelefone } from "@/lib/format";
 import { slotsDisponiveisNoDia } from "@/lib/agenda";
-import { meiaNoiteBrasilia, inicioDoDiaBrasilia, fimDoDiaBrasilia, diaDaSemanaBrasilia } from "@/lib/fuso";
+import { meiaNoiteBrasilia, inicioDoDiaBrasilia, fimDoDiaBrasilia, diaDaSemanaBrasilia, formatarDataISOBrasilia } from "@/lib/fuso";
+import { criarNotificacaoBarbeiro } from "@/lib/notificacoes";
 import type { JornadaDia } from "@/lib/jornada";
 
 // Cliente com assinatura cancelada, ou negativada manualmente pelo admin (cobrança automática
@@ -304,6 +305,14 @@ async function criarAgendamentoValidado({
       status: "AGUARDANDO",
     },
   });
+
+  const horarioLabel = horario.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+  await criarNotificacaoBarbeiro(
+    barbeariaId,
+    barbeiro.id,
+    `Novo agendamento: ${cliente.nome} às ${horarioLabel}`,
+    `/minha-agenda?data=${formatarDataISOBrasilia(horario)}`
+  );
 
   revalidatePath("/admin/agenda");
   return { sucesso: true, atendimentoId: atendimento.id };

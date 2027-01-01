@@ -7,6 +7,8 @@ import { setCurrentBarbearia } from "@/lib/tenant-context";
 import { barbeariaEstaAtiva } from "@/lib/barbearia-status";
 import { normalizarTelefone } from "@/lib/format";
 import { diaCobertoHoje, formatarDiasSemana } from "@/lib/assinaturas";
+import { formatarDataISOBrasilia } from "@/lib/fuso";
+import { criarNotificacaoBarbeiro } from "@/lib/notificacoes";
 
 export async function buscarNomePorTelefone(telefone: string): Promise<string | null> {
   if (!telefone) return null;
@@ -327,7 +329,7 @@ export async function cancelarAtendimento(atendimentoId: string) {
 
   const atendimento = await prisma.atendimento.findFirst({
     where: { id: atendimentoId, barbeariaId: session.barbeariaId },
-    select: { clienteId: true, horarioAgendado: true },
+    select: { clienteId: true, horarioAgendado: true, barbeiroId: true, cliente: { select: { nome: true } } },
   });
   if (!atendimento) return;
 
@@ -337,6 +339,22 @@ export async function cancelarAtendimento(atendimentoId: string) {
   });
 
   await aplicarPenalidadeSeNecessario(session.barbeariaId, atendimento);
+
+  // Só avisa o barbeiro quando é o ADMIN cancelando em nome dele — se foi o próprio barbeiro quem
+  // cancelou, ele já sabe.
+  if (session.role === "ADMIN" && atendimento.barbeiroId && atendimento.horarioAgendado) {
+    const horarioLabel = atendimento.horarioAgendado.toLocaleTimeString("pt-BR", {
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "America/Sao_Paulo",
+    });
+    await criarNotificacaoBarbeiro(
+      session.barbeariaId,
+      atendimento.barbeiroId,
+      `Cancelado: ${atendimento.cliente.nome} às ${horarioLabel}`,
+      `/minha-agenda?data=${formatarDataISOBrasilia(atendimento.horarioAgendado)}`
+    );
+  }
 
   revalidatePath("/fila");
   revalidatePath("/admin/agenda");
@@ -355,7 +373,7 @@ export async function marcarNaoCompareceu(atendimentoId: string) {
       status: "AGUARDANDO",
       horarioAgendado: { not: null },
     },
-    select: { clienteId: true, horarioAgendado: true, barbeiroId: true },
+    select: { clienteId: true, horarioAgendado: true, barbeiroId: true, cliente: { select: { nome: true } } },
   });
   if (!atendimento) return;
   if (session.role === "BARBEIRO" && atendimento.barbeiroId !== session.barbeiroId) return;
@@ -366,6 +384,20 @@ export async function marcarNaoCompareceu(atendimentoId: string) {
   });
 
   await aplicarPenalidadeSeNecessario(session.barbeariaId, atendimento);
+
+  if (session.role === "ADMIN" && atendimento.barbeiroId && atendimento.horarioAgendado) {
+    const horarioLabel = atendimento.horarioAgendado.toLocaleTimeString("pt-BR", {
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "America/Sao_Paulo",
+    });
+    await criarNotificacaoBarbeiro(
+      session.barbeariaId,
+      atendimento.barbeiroId,
+      `Não compareceu: ${atendimento.cliente.nome} às ${horarioLabel}`,
+      `/minha-agenda?data=${formatarDataISOBrasilia(atendimento.horarioAgendado)}`
+    );
+  }
 
   revalidatePath("/fila");
   revalidatePath("/admin/agenda");

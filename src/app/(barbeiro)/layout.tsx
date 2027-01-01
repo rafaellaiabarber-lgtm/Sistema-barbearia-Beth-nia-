@@ -8,12 +8,20 @@ import { ValoresToggle } from "../valores-toggle";
 import { BarbeiroSidebarNav } from "./sidebar-nav";
 import { BarbeiroMobileNav } from "./mobile-nav";
 import { barbeiroNavLinks } from "./nav-links";
+import { NotificacoesSino } from "./notificacoes-sino";
 
 export default async function FilaLayout({ children }: { children: React.ReactNode }) {
   const session = await requireSession(["ADMIN", "BARBEIRO"]);
-  const [configuracao, minhaBarbearia] = await Promise.all([
+  const [configuracao, minhaBarbearia, notificacoes] = await Promise.all([
     obterConfiguracaoTotem(session.barbeariaId),
     prisma.barbearia.findUnique({ where: { id: session.barbeariaId }, select: { nome: true, modoOperacao: true } }),
+    session.barbeiroId
+      ? prisma.notificacaoBarbeiro.findMany({
+          where: { barbeariaId: session.barbeariaId, barbeiroId: session.barbeiroId },
+          orderBy: { criadaEm: "desc" },
+          take: 20,
+        })
+      : Promise.resolve([]),
   ]);
   const logoUrl = configuracao?.logoMenuUrl ?? configuracao?.logoUrl ?? null;
   const links = barbeiroNavLinks(minhaBarbearia?.modoOperacao ?? "ORDEM_CHEGADA");
@@ -48,6 +56,7 @@ export default async function FilaLayout({ children }: { children: React.ReactNo
         nomeBarbearia={minhaBarbearia?.nome ?? "Barbearia"}
         mostrarPainelAdmin={session.role === "ADMIN"}
         logoUrl={logoUrl}
+        notificacoes={notificacoes}
       />
 
       <aside className="hidden md:flex w-64 shrink-0 relative overflow-hidden dark:bg-[var(--bg-principal)] bg-gradient-to-b from-neutral-950 via-neutral-900 to-neutral-950 border-r border-white/[0.08] shadow-[4px_0_30px_-10px_rgba(0,0,0,0.6)] p-5 flex-col">
@@ -72,6 +81,7 @@ export default async function FilaLayout({ children }: { children: React.ReactNo
             </div>
           </div>
           <div className="flex items-center gap-1 shrink-0">
+            <NotificacoesSino notificacoes={notificacoes} className="text-orange-400 hover:text-white hover:bg-orange-500/10" />
             <ValoresToggle className="text-orange-400 hover:text-white hover:bg-orange-500/10" />
             <ThemeToggle className="text-orange-400 hover:text-white hover:bg-orange-500/10" />
           </div>
