@@ -16,11 +16,11 @@ export default async function AssinaturasCanceladasPage() {
   const competencia = competenciaAtual();
   const hoje = paraCampoData(new Date());
 
-  const [assinaturas, planosAtivos, contagens] = await Promise.all([
+  const [assinaturas, planosAtivos, barbeirosAtivos, contagens] = await Promise.all([
     prisma.assinatura.findMany({
       where: { barbeariaId: session.barbeariaId, status: "CANCELADA" },
       include: {
-        cliente: true,
+        cliente: { include: { barbeirosBloqueados: { select: { barbeiroId: true } } } },
         plano: true,
         barbeiro: true,
         pagamentos: { orderBy: { competencia: "desc" } },
@@ -28,6 +28,7 @@ export default async function AssinaturasCanceladasPage() {
       orderBy: [{ canceladaEm: "desc" }],
     }),
     prisma.plano.findMany({ where: { ativo: true, barbeariaId: session.barbeariaId }, orderBy: { nome: "asc" } }),
+    prisma.barbeiro.findMany({ where: { ativo: true, barbeariaId: session.barbeariaId }, orderBy: { nome: "asc" } }),
     contarAssinaturasPorCategoria(session.barbeariaId),
   ]);
 
@@ -45,7 +46,14 @@ export default async function AssinaturasCanceladasPage() {
       <p className="text-neutral-400 dark:text-neutral-500 text-sm mb-4">
         Clientes que cancelaram — fica separado das assinaturas ativas. Dá pra reativar a qualquer momento.
       </p>
-      <ListaAssinaturas linhas={linhas} competencia={competencia} hoje={hoje} planos={planosAtivos} mostrarResumo={false} />
+      <ListaAssinaturas
+        linhas={linhas}
+        competencia={competencia}
+        hoje={hoje}
+        planos={planosAtivos}
+        barbeiros={barbeirosAtivos.map((b) => ({ id: b.id, nome: b.nome }))}
+        mostrarResumo={false}
+      />
     </div>
   );
 }

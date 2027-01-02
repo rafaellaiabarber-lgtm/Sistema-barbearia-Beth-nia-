@@ -27,7 +27,7 @@ export default async function AssinaturasPage({
     prisma.assinatura.findMany({
       where: { barbeariaId: session.barbeariaId, status: "ATIVA", situacaoAcesso: "LIBERADO" },
       include: {
-        cliente: true,
+        cliente: { include: { barbeirosBloqueados: { select: { barbeiroId: true } } } },
         plano: true,
         barbeiro: true,
         pagamentos: { orderBy: { competencia: "desc" } },
@@ -76,7 +76,13 @@ export default async function AssinaturasPage({
         nomeInicial={sp.nome}
       />
 
-      <ListaAssinaturas linhas={linhas} competencia={competencia} hoje={hoje} planos={planosAtivos} />
+      <ListaAssinaturas
+        linhas={linhas}
+        competencia={competencia}
+        hoje={hoje}
+        planos={planosAtivos}
+        barbeiros={barbeirosAtivos.map((b) => ({ id: b.id, nome: b.nome }))}
+      />
     </div>
   );
 }

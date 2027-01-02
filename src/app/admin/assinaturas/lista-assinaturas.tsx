@@ -17,6 +17,7 @@ import { EditarPagamento } from "../editar-pagamento";
 import { TrocarPlano } from "./trocar-plano";
 import { EditarVencimento } from "./editar-vencimento";
 import { VincularAsaas } from "./vincular-asaas";
+import { BloqueioBarbeiros } from "../bloqueio-barbeiros";
 import { Valor } from "../../valor";
 
 type Pagamento = { id: string; competencia: string; pagoEm: Date };
@@ -27,7 +28,7 @@ type Assinatura = {
   diaVencimento: number;
   situacaoAcesso: string;
   asaasSubscriptionId: string | null;
-  cliente: { nome: string; telefone: string | null };
+  cliente: { id: string; nome: string; telefone: string | null; barbeirosBloqueados: { barbeiroId: string }[] };
   plano: { id: string; nome: string; precoCentavos: number };
   barbeiro: { nome: string } | null;
 };
@@ -52,12 +53,14 @@ export function ListaAssinaturas({
   competencia,
   hoje,
   planos,
+  barbeiros,
   mostrarResumo = true,
 }: {
   linhas: Linha[];
   competencia: string;
   hoje: string;
   planos: { id: string; nome: string }[];
+  barbeiros: { id: string; nome: string }[];
   mostrarResumo?: boolean;
 }) {
   const [busca, setBusca] = useState("");
@@ -235,6 +238,14 @@ export function ListaAssinaturas({
                   </form>
                 )}
               </div>
+            </div>
+
+            <div className="mt-3">
+              <BloqueioBarbeiros
+                clienteId={a.cliente.id}
+                barbeiros={barbeiros}
+                bloqueadosIniciais={a.cliente.barbeirosBloqueados.map((x) => x.barbeiroId)}
+              />
             </div>
 
             {historicoAberto.has(a.id) && (

@@ -16,11 +16,11 @@ export default async function InadimplentesPage() {
   const competencia = competenciaAtual();
   const hoje = paraCampoData(new Date());
 
-  const [assinaturas, planosAtivos, contagens] = await Promise.all([
+  const [assinaturas, planosAtivos, barbeirosAtivos, contagens] = await Promise.all([
     prisma.assinatura.findMany({
       where: { barbeariaId: session.barbeariaId, status: "ATIVA", situacaoAcesso: { not: "LIBERADO" } },
       include: {
-        cliente: true,
+        cliente: { include: { barbeirosBloqueados: { select: { barbeiroId: true } } } },
         plano: true,
         barbeiro: true,
         pagamentos: { orderBy: { competencia: "desc" } },
@@ -28,6 +28,7 @@ export default async function InadimplentesPage() {
       orderBy: [{ cliente: { nome: "asc" } }],
     }),
     prisma.plano.findMany({ where: { ativo: true, barbeariaId: session.barbeariaId }, orderBy: { nome: "asc" } }),
+    prisma.barbeiro.findMany({ where: { ativo: true, barbeariaId: session.barbeariaId }, orderBy: { nome: "asc" } }),
     contarAssinaturasPorCategoria(session.barbeariaId),
   ]);
 
@@ -46,7 +47,14 @@ export default async function InadimplentesPage() {
         Assinantes com pagamento atrasado ou bloqueados manualmente — o autoagendamento deles fica travado até
         liberar.
       </p>
-      <ListaAssinaturas linhas={linhas} competencia={competencia} hoje={hoje} planos={planosAtivos} mostrarResumo={false} />
+      <ListaAssinaturas
+        linhas={linhas}
+        competencia={competencia}
+        hoje={hoje}
+        planos={planosAtivos}
+        barbeiros={barbeirosAtivos.map((b) => ({ id: b.id, nome: b.nome }))}
+        mostrarResumo={false}
+      />
     </div>
   );
 }
